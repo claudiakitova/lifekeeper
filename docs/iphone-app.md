@@ -16,6 +16,7 @@ This page is the way from here to the App Store, step by step. Steps 1 and 2 are
 - "Now" shows who you're in touch with lately and who you've drifted from, anniversaries coming up, and your plans, written as notes with a date ahead.
 - "People" lists who you wrote to most, the first and the last time, and your busiest year together.
 - In "Where I lived", what you say wins over the guess, as `my_homes.csv` does on a computer.
+- A file made by Lifekeeper on a computer (`lifekeeper exports --snapshot my-life.lifekeeper.json`) opens the same way, so what the computer read, Gmail and very big exports included, goes to the phone. Photos in it are counts by month and place. In months that have photos on the phone, the phone's photos count and the file's don't, so nothing is counted twice.
 - A made-up life (Mira, from the [demo](../demo/)) with her photos, chats, posts and music, to look around before sharing anything.
 
 The phone reads files exactly as the computer does. The app's tests replay every case the toolkit's own tests check, and the demo person's whole folder of exports, and compare the results with the Python code's: places, homes, trips, chats, posts, music and the rest.

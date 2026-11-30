@@ -101,6 +101,7 @@ Most people have photos, a chat app or two, and not much else. The page handles 
 - `--me "Your Name"` tells it which messages are yours. It usually works this out (Telegram knows; in other chats, the person in every chat is you), but repeat `--me` for each spelling if it gets it wrong.
 - `--json life.json` also saves what it found, for your own scripts.
 - `--title "Anna's life"` changes the page title.
+- `--snapshot my-life.lifekeeper.json` also writes a file for the iPhone app. Send it to your phone and add it in the app under Add more. Everything the page shows goes with it, including what the phone can't read itself, such as Gmail. Photos go as counts by month and place, not as pictures.
 
 ## People in your photos
 

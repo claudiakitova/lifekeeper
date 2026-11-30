@@ -64,6 +64,8 @@ export class FileLife {
   skipped: Counter = new Map(); // why something wasn't
   located = new Map<string, Counter>(); // town → day → photos (0 for a day known from the location history)
   toldHomes: [string, string, string][] = []; // (town, from, until) from my_homes.csv
+  photoMonths = new Map<string, { photos: number; places: Counter }>(); // month → photos counted on a computer (from a snapshot)
+  countries = new Map<string, string>(); // town → country, for towns the town list doesn't know (from a snapshot)
 
   constructor(me: string[] = []) {
     for (const name of me) if (name.trim()) this.me.add(casefold(name));
@@ -704,6 +706,7 @@ export async function readFiles(files: ExportFile[], me: string[], towns: Towns,
 
 function readJson(life: FileLife, name: string, data: unknown, threads: [string, Json][], towns: Towns): void {
   const first = Array.isArray(data) && data.length && isDict(data[0]) ? (data[0] as Json) : {};
+  if (isDict(data) && data.lifekeeper === 'snapshot') return mergeSnapshot(life, data);
   if (isDict(data) && ('photoTakenTime' in data || 'geoData' in data)) return; // a photo's own .json
   if (isDict(data) && Array.isArray(data.ig_stories)) return instagramStories(life, data.ig_stories);
   if (isDict(data) && Array.isArray(data.comments_reels_comments)) return instagramComments(life, data.comments_reels_comments);
@@ -760,6 +763,8 @@ export function lifeToJson(life: FileLife): unknown {
     skipped: pairs(life.skipped),
     located: nested(life.located),
     told_homes: life.toldHomes,
+    photo_months: [...life.photoMonths].map(([month, { photos, places }]) => [month, photos, pairs(places)]),
+    countries: pairs(life.countries),
   };
 }
 
@@ -794,7 +799,54 @@ export function lifeFromJson(json: unknown): FileLife {
   life.skipped = maps('skipped');
   life.located = counters('located');
   life.toldHomes = (data.told_homes ?? []) as [string, string, string][];
+  life.photoMonths = new Map(
+    ((data.photo_months ?? []) as [string, number, [string, number][]][]).map(([month, photos, places]) => [month, { photos, places: new Map(places) }]),
+  );
+  life.countries = maps('countries');
   return life;
+}
+
+// ---------- a snapshot from a computer ----------
+
+export const SNAPSHOT_VERSION = 1;
+
+/** A snapshot is what Lifekeeper on a computer read (lifekeeper.py --snapshot, or Claudia), as one file. It is added to
+ * what the downloads on the phone say, like one more download: counts add up, lists join, people's first and last days
+ * widen. Photos in it are counts by month; buildLife uses them only for months without photos on this phone. */
+export function mergeSnapshot(life: FileLife, data: Json): void {
+  if (Number(data.version) > SNAPSHOT_VERSION) throw new Error('This file was made by a newer Lifekeeper.');
+  const other = lifeFromJson(data);
+  for (const name of other.me) life.me.add(name);
+  for (const key of ['visits', 'talk', 'music', 'watched', 'searches', 'hours', 'located'] as const) {
+    for (const [outer, counter] of other[key]) {
+      const into = inner(life[key], outer);
+      for (const [k, n] of counter) bump(into, k, n);
+    }
+  }
+  for (const [month, n] of other.sent) bump(life.sent, month, n);
+  for (const [what, n] of other.read) if (what !== 'photos' && what !== 'trips') bump(life.read, what, n); // worked out again here
+  for (const [why, n] of other.skipped) bump(life.skipped, why, n);
+  for (const key of ['posts', 'notes', 'work', 'books', 'calendar', 'kept', 'asked', 'moods', 'diary', 'stories', 'comments', 'periods'] as const) {
+    for (const [month, items] of other[key] as Map<string, unknown[]>) for (const item of items) add(life[key] as Map<string, unknown[]>, month, item);
+  }
+  for (const [person, card] of other.people) {
+    const mine = life.people.get(person);
+    if (!mine) life.people.set(person, { ...card });
+    else {
+      if (card.first < mine.first) mine.first = card.first;
+      if (card.last > mine.last) mine.last = card.last;
+      mine.messages += card.messages;
+      mine.mine += card.mine;
+    }
+  }
+  life.toldHomes.push(...other.toldHomes);
+  for (const [month, { photos, places }] of other.photoMonths) {
+    const into = within(life.photoMonths, month, () => ({ photos: 0, places: new Map() }));
+    into.photos += photos;
+    for (const [place, n] of places) bump(into.places, place, n);
+  }
+  for (const [town, country] of other.countries) if (!life.countries.has(town)) life.countries.set(town, country);
+  bump(life.read, 'snapshots from a computer');
 }
 
 export { dayFromNumber };

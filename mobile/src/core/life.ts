@@ -90,6 +90,8 @@ export type Life = {
   towns: string[];
   /** photo IDs by day, for "On this day" */
   photosByDay: Map<string, string[]>;
+  /** the country of a town, for trips and the countries you've been to */
+  countryOf: (place: string) => string;
   /** what was read from the downloads, and what wasn't */
   read: Counter;
   skipped: Counter;
@@ -119,8 +121,12 @@ export function placeOf(photo: PhotoRecord, towns: Towns): string | null {
 }
 
 export function buildLife(photos: PhotoRecord[], myNotes: Note[], myHomes: Home[], towns: Towns, files = new FileLife()): Life {
-  // Days in each town: the location history first, then the photos (lifekeeper.py reads them in that order)
-  const located: DaysByPlace = new Map([...files.located].map(([town, days]) => [town, new Map(days)]));
+  // Days in each town: the location history first, then the photos (lifekeeper.py reads them in that order). A snapshot
+  // from a computer counts photos too; in months this phone has photos for, the phone's photos count and the snapshot's don't.
+  const phoneMonths = new Set(photos.map((photo) => photo.day.slice(0, 7)));
+  const located: DaysByPlace = new Map(
+    [...files.located].map(([town, days]) => [town, new Map([...days].map(([day, n]) => [day, phoneMonths.has(day.slice(0, 7)) ? 0 : n]))]),
+  );
   const photoMonths = new Map<string, { photos: number; ids: string[]; places: Counter }>();
   const photosByDay = new Map<string, string[]>();
   for (const photo of photos) {
@@ -141,6 +147,12 @@ export function buildLife(photos: PhotoRecord[], myNotes: Note[], myHomes: Home[
       bump(days, photo.day);
     }
   }
+  for (const [month, counted] of files.photoMonths) {
+    if (!photoMonths.has(month)) photoMonths.set(month, { photos: counted.photos, ids: [], places: new Map(counted.places) });
+  }
+  const photoTotal = [...photoMonths.values()].reduce((sum, entry) => sum + entry.photos, 0);
+  /** The country of a town: from the town list, or from a snapshot for towns the list doesn't know. */
+  const countryOf = (place: string) => towns.countryOf(place) || files.countries.get(place) || '';
 
   const fileNotes: Note[] = [];
   for (const [, items] of files.notes) {
@@ -152,7 +164,7 @@ export function buildLife(photos: PhotoRecord[], myNotes: Note[], myHomes: Home[
     ...files.toldHomes.map(([place, from, until]) => ({ place, from, until })),
     ...myHomes.map(({ place, from, until }) => ({ place, from, until })),
   ];
-  const journeys = located.size ? trips(located, towns, told, noteDays) : [];
+  const journeys = located.size ? trips(located, { countryOf }, told, noteDays) : [];
   const homeByMonth = homes(located, told);
 
   const monthNotes = new Map<string, Note[]>();
@@ -256,7 +268,7 @@ export function buildLife(photos: PhotoRecord[], myNotes: Note[], myHomes: Home[
 
   const summary: string[] = [];
   if (yearKeys.length) summary.push(yearKeys.length > 1 ? `${yearKeys[0]}–${yearKeys[yearKeys.length - 1]}` : yearKeys[0]);
-  if (photos.length) summary.push(count(photos.length, 'photo'));
+  if (photoTotal) summary.push(count(photoTotal, 'photo'));
   if (messages) {
     const groups = people.filter((p) => p.group).length;
     const persons = people.length - groups;
@@ -278,7 +290,8 @@ export function buildLife(photos: PhotoRecord[], myNotes: Note[], myHomes: Home[
     trips: journeys,
     homes: homeByMonth,
     people,
-    photos: photos.length,
+    photos: photoTotal,
+    countryOf,
     notes: notes.length,
     messages,
     posts: postsTotal,
@@ -307,7 +320,7 @@ export function tripPlaces(trip: Trip): string {
   return trip.places.slice(0, 5).join(', ') + (trip.places.length > 5 ? ' and more' : '');
 }
 
-const ORDER = ['photos', 'Telegram chats', 'WhatsApp chats', 'Messenger chats', 'Instagram chats', 'text messages', 'emails I sent',
+const ORDER = ['snapshots from a computer', 'photos', 'Telegram chats', 'WhatsApp chats', 'Messenger chats', 'Instagram chats', 'text messages', 'emails I sent',
   'location history files', 'Facebook posts', 'Instagram posts', 'X posts', 'retweets left out', 'Instagram stories', 'comments I wrote',
   'calendar events', 'songs played (Spotify)', 'YouTube videos watched', 'Netflix titles watched', 'books read', 'Keep notes',
   'searches', 'AI chats', 'time tracker entries', 'mood diary days', 'periods (Flo)', 'LinkedIn positions', 'notes of my own'];

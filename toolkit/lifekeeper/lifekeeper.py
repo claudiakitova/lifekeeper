@@ -734,7 +734,7 @@ def entries(root, opened, left_out=None):
     the folder you opened) are left out and counted in `left_out`."""
     root = Path(root)
     left_out = left_out if left_out is not None else Counter()
-    paths = sorted(root.rglob("*"))
+    paths = sorted(root.rglob("*"), key=lambda path: path.parts)  # the same order on every system: Windows compares paths ignoring case
     samples = {path.parent for path in paths if path.name == SAMPLE_MARKER and path.parent != root}
 
     def kept(folders, name):  # program, cache and hidden folders, and video thumbnails ("…mp4_thumb.jpg"), stay out
@@ -1215,6 +1215,29 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--line); p
 """
 
 
+SNAPSHOT_VERSION = 1
+
+
+def snapshot(life):
+    """Everything the page knows, as one file the iPhone app opens (Add more → Add files), so a life read on a computer can
+    go to the phone. Every dict becomes a list of pairs, so the order things were found in survives JSON, and the phone
+    works out trips and homes exactly as the page does. Photos are counts by month and place, not pictures."""
+    pairs = lambda d: [[key, value] for key, value in d.items()]  # noqa: E731
+    nested = lambda d: [[key, pairs(value)] for key, value in d.items()]  # noqa: E731
+    lists = lambda d: [[key, [list(item) if isinstance(item, tuple) else item for item in items]] for key, items in d.items()]  # noqa: E731
+    towns = {town for town in life.located}
+    return {"lifekeeper": "snapshot", "version": SNAPSHOT_VERSION, "made": datetime.now().strftime("%Y-%m-%d"),
+            "me": sorted(life.me), "visits": nested(life.visits), "sent": pairs(life.sent), "talk": nested(life.talk),
+            "people": pairs(life.people), "posts": lists(life.posts), "notes": lists(life.notes), "work": lists(life.work),
+            "music": nested(life.music), "watched": nested(life.watched), "books": lists(life.books), "calendar": lists(life.calendar),
+            "kept": lists(life.kept), "searches": nested(life.searches), "asked": lists(life.asked), "hours": nested(life.hours),
+            "moods": lists(life.moods), "diary": lists(life.diary), "stories": lists(life.stories), "comments": lists(life.comments),
+            "periods": lists(life.periods), "read": pairs(life.read), "skipped": pairs(life.skipped), "located": nested(life.located),
+            "told_homes": [list(home) for home in life.told_homes],
+            "photo_months": [[month, life.photos[month], pairs(life.places.get(month, {}))] for month in sorted(life.photos)],
+            "countries": sorted([town, places.country_of(town)] for town in towns if places.country_of(town))}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Turn your exports into one readable page about your life. Nothing leaves this computer.")
     parser.add_argument("exports", help="the folder with your exports (zips are read as they are)")
@@ -1222,6 +1245,7 @@ def main():
     parser.add_argument("--json", help="also write what was found as JSON")
     parser.add_argument("--me", action="append", default=[], help="your name as it appears in chats (repeat for each spelling)")
     parser.add_argument("--title", default="My life at a glance")
+    parser.add_argument("--snapshot", help="also write a file for the iPhone app (for example my-life.lifekeeper.json)")
     args = parser.parse_args()
     if not Path(args.exports).is_dir():
         sys.exit(f"Not a folder: {args.exports}")
@@ -1237,6 +1261,8 @@ def main():
             "calendar": life.calendar, "kept": life.kept, "searches": life.searches, "asked_ai": life.asked,
             "hours": life.hours, "moods": life.moods, "diary": life.diary, "stories": life.stories, "comments": life.comments,
             "periods": life.periods, "read": life.read, "not_read": life.skipped}, ensure_ascii=False, indent=1), encoding="utf-8")
+    if args.snapshot:
+        Path(args.snapshot).write_text(json.dumps(snapshot(life), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {args.out}. Read: {counted(life.read)}" + (f". Not read: {counted(life.skipped)}" if life.skipped else ""))
 
 

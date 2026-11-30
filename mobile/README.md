@@ -41,7 +41,7 @@ The readers, places and timeline rules are ports of [`toolkit/lifekeeper/lifekee
 - the demo person's whole folder of exports, and her trips;
 - thousands of locations and made-up years of travel.
 
-`npm test` replays them through the app and fails if it gives a different answer. GitHub makes the fixtures again from the current Python code on every push, so a change on either side that breaks the match shows up. Photos inside downloads and Gmail's `.mbox` are the two things the phone reads differently (it has its own photo library; mail stays on the computer for now).
+`npm test` replays them through the app and fails if it gives a different answer. GitHub makes the fixtures again from the current Python code on every push, so a change on either side that breaks the match shows up. Photos inside downloads and Gmail's `.mbox` are the two things the phone reads differently (it has its own photo library; mail stays on the computer for now). A snapshot (`lifekeeper.py --snapshot`, read by `mergeSnapshot` in `readers.ts`) carries both to the phone: `tests/snapshot.test.ts` checks that the demo's snapshot gives the same months and trips as the demo's folder, and that photos on the phone and in the snapshot are counted once.
 
 When you change a reader, `places.py` or how the page shows things, change both sides, run `npm run fixtures` and `npm test`, and commit both. After changing the demo, run `npm run sample`. `assets/towns.tsv.gz` must stay the same file as `toolkit/lifekeeper/cities.tsv.gz` (a test checks).
 

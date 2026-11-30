@@ -97,9 +97,9 @@ function Reading() {
 }
 
 function Timeline() {
-  const { life, towns, today, source, access, usesPhotos, startWithPhotos, canReadPhotos, readAgain, importing, photos } = useLife();
+  const { life, today, source, access, usesPhotos, startWithPhotos, canReadPhotos, readAgain, importing, photos } = useLife();
   const c = useColors();
-  const sofar = useMemo(() => (life && towns ? lifeSoFar(life, photos, towns) : null), [life, photos, towns]);
+  const sofar = useMemo(() => (life ? lifeSoFar(life, photos) : null), [life, photos]);
   const days = useMemo(() => (life ? onThisDay(life, today) : []), [life, today]);
   if (!life) return <Loading />;
   const sample = source === 'sample';
