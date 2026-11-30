@@ -221,19 +221,23 @@ export function homes(daysByPlace: DaysByPlace, told: ToldHome[] = []): Map<stri
 }
 
 /** Visits away from home, joined into trips when one starts within GAP_DAYS of the last one's end.
- * notes: [day, text] of your own, sorted; one that falls inside a trip describes it. */
+ * notes: [day, text] of your own, sorted; one that falls inside a trip describes it.
+ * toldTrips: [from, until, note] from my_trips.csv: visits within those days are one trip, however long the gaps
+ * between them, and the note, if there is one, describes it. */
 export function trips(
   daysByPlace: DaysByPlace,
   towns: { countryOf(place: string): string },
   told: ToldHome[] = [],
   notes: [string, string][] = [],
+  toldTrips: [string, string, string][] = [],
 ): Trip[] {
   const home = homes(daysByPlace, told);
   const away = visits(daysByPlace).filter((visit) => home.get(visit.start.slice(0, 7)) !== visit.place);
   const journeys: { start: string; end: string; visits: Visit[] }[] = [];
   for (const visit of away) {
     const last = journeys[journeys.length - 1];
-    if (last && dayNumber(visit.start) - dayNumber(last.end) <= GAP_DAYS) {
+    const oneTrip = last && toldTrips.some(([start, end]) => start <= last.start && visit.end <= end);
+    if (last && (dayNumber(visit.start) - dayNumber(last.end) <= GAP_DAYS || oneTrip)) {
       if (visit.end > last.end) last.end = visit.end;
       last.visits.push(visit);
     } else {
@@ -243,6 +247,7 @@ export function trips(
   return journeys.map((journey) => {
     const places = [...new Set(journey.visits.map((visit) => visit.place))];
     const countries = [...new Set(places.map((place) => towns.countryOf(place)).filter(Boolean))];
+    const said = toldTrips.find(([start, end, text]) => text && start <= journey.start && journey.end <= end);
     const note = notes.find(([day]) => day.length === 10 && journey.start <= day && day <= journey.end);
     return {
       ...journey,
@@ -250,7 +255,7 @@ export function trips(
       countries,
       photos: journey.visits.reduce((sum, visit) => sum + visit.photos, 0),
       days: days(journey.start, journey.end),
-      note: note ? note[1] : '',
+      note: said ? said[2] : note ? note[1] : '',
     };
   });
 }

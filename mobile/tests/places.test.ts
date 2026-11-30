@@ -45,6 +45,6 @@ test('visits, homes and trips come out as in the toolkit', () => {
     const byPlace: DaysByPlace = new Map(c.daysByPlace.map(([place, days]: [string, [string, number][]]) => [place, new Map(days)]));
     assert.deepEqual(visits(byPlace), c.visits, `visits in case ${n}`);
     assert.deepEqual([...homes(byPlace, c.told).entries()], c.homes, `homes in case ${n}`);
-    assert.deepEqual(trips(byPlace, towns, c.told, c.notes), c.trips, `trips in case ${n}`);
+    assert.deepEqual(trips(byPlace, towns, c.told, c.notes, c.told_trips), c.trips, `trips in case ${n}`);
   }
 });

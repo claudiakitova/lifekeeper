@@ -64,6 +64,7 @@ export class FileLife {
   skipped: Counter = new Map(); // why something wasn't
   located = new Map<string, Counter>(); // town → day → photos (0 for a day known from the location history)
   toldHomes: [string, string, string][] = []; // (town, from, until) from my_homes.csv
+  toldTrips: [string, string, string][] = []; // (from, until, note) from my_trips.csv: days that were one trip
   photoMonths = new Map<string, { photos: number; places: Counter }>(); // month → photos counted on a computer (from a snapshot)
   countries = new Map<string, string>(); // town → country, for towns the town list doesn't know (from a snapshot)
 
@@ -621,6 +622,17 @@ export function readHomes(content: string): [string, string, string][] {
   return told;
 }
 
+/** my_trips.csv: from,until,note. The days from "from" to "until" were one trip; the note is optional and describes it. */
+export function readTrips(content: string): [string, string, string][] {
+  const told: [string, string, string][] = [];
+  for (const row of csvRecords(content)) {
+    const [start, end, note] = ['from', 'until', 'note'].map((key) => (row[key] || '').trim());
+    const real = (day: string) => /^\d{4}-\d{2}-\d{2}$/.test(day) && realDate(Number(day.slice(0, 4)), Number(day.slice(5, 7)), Number(day.slice(8, 10))) === day;
+    if (real(start) && real(end) && start <= end) told.push([start, end, note]);
+  }
+  return told;
+}
+
 // ---------- which files, in which order ----------
 
 /** A file Lifekeeper might read: its path (as in the export, "instagram.zip/your_activity/…/posts_1.json") and its bytes. */
@@ -670,6 +682,8 @@ export async function readFiles(files: ExportFile[], me: string[], towns: Towns,
         myEvents(life, decode(await read()));
       } else if (base === 'my_homes.csv') {
         life.toldHomes.push(...readHomes(decode(await read())));
+      } else if (base === 'my_trips.csv') {
+        life.toldTrips.push(...readTrips(decode(await read())));
       } else if (base === 'viewingactivity.csv' || base === 'netflixviewinghistory.csv') {
         netflix(life, decode(await read()));
       } else if (base === 'goodreads_library_export.csv') {
@@ -763,6 +777,7 @@ export function lifeToJson(life: FileLife): unknown {
     skipped: pairs(life.skipped),
     located: nested(life.located),
     told_homes: life.toldHomes,
+    told_trips: life.toldTrips,
     photo_months: [...life.photoMonths].map(([month, { photos, places }]) => [month, photos, pairs(places)]),
     countries: pairs(life.countries),
   };
@@ -799,6 +814,7 @@ export function lifeFromJson(json: unknown): FileLife {
   life.skipped = maps('skipped');
   life.located = counters('located');
   life.toldHomes = (data.told_homes ?? []) as [string, string, string][];
+  life.toldTrips = (data.told_trips ?? []) as [string, string, string][];
   life.photoMonths = new Map(
     ((data.photo_months ?? []) as [string, number, [string, number][]][]).map(([month, photos, places]) => [month, { photos, places: new Map(places) }]),
   );
@@ -840,6 +856,7 @@ export function mergeSnapshot(life: FileLife, data: Json): void {
     }
   }
   life.toldHomes.push(...other.toldHomes);
+  life.toldTrips.push(...other.toldTrips);
   for (const [month, { photos, places }] of other.photoMonths) {
     const into = within(life.photoMonths, month, () => ({ photos: 0, places: new Map() }));
     into.photos += photos;

@@ -41,6 +41,7 @@ Put your exports in one folder, as they came. Zips can stay zipped. For step-by-
 | Flo's data download (JSON) | The days your periods started |
 | `my_events.csv` | The main events, in your words |
 | `my_homes.csv` | Where you lived, if Lifekeeper gets it wrong |
+| `my_trips.csv` | Days that were one trip, if Lifekeeper splits it |
 
 Lifekeeper looks for a photo's date in these places:
 - the photo itself;
@@ -87,6 +88,13 @@ Lisbon,2019-09,
 ```
 
 Use the town name as the page shows it. An empty "until" means you still live there.
+
+A long trip with days without photos can show as two trips. To make it one, write its first and last day in `my_trips.csv`, with a note if you like:
+
+```nfrom,until,note
+2023-06-02,2023-06-20,By train: Vienna, Ljubljana and Zagreb
+```n
+Everything away from home between those days becomes one trip, and the note describes it.
 
 ## If you have little data
 

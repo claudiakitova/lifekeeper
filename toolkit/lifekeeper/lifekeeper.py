@@ -163,6 +163,7 @@ class Life:
         self.photo_people = defaultdict(Counter)  # month → person → photos they're in (from the faces add-on)
         self.located = defaultdict(dict)        # town → {day: photos taken there that day} (a phone-only day counts 0)
         self.told_homes = []                    # (town, from, until) from my_homes.csv
+        self.told_trips = []                    # (from, until, note) from my_trips.csv: days that were one trip
         self.trips = []                         # trips away from home (places.trips)
 
     def message(self, day, person, mine):
@@ -797,6 +798,8 @@ def read_all(root, me, opened):
                 my_events(life, read().decode("utf-8-sig", "replace"))
             elif base == "my_homes.csv":
                 life.told_homes += places.read_homes(read().decode("utf-8-sig", "replace"))
+            elif base == "my_trips.csv":
+                life.told_trips += places.read_trips(read().decode("utf-8-sig", "replace"))
             elif base in ("viewingactivity.csv", "netflixviewinghistory.csv"):
                 netflix(life, read().decode("utf-8-sig", "replace"))
             elif base == "goodreads_library_export.csv":
@@ -895,7 +898,7 @@ def read_all(root, me, opened):
             life.skipped["unreadable photos"] += 1
     people_in_photos(life, root)
     notes = sorted((day, title) for items in life.notes.values() for day, title, _ in items)
-    life.trips = places.trips(life.located, life.told_homes, notes) if life.located else []
+    life.trips = places.trips(life.located, life.told_homes, notes, life.told_trips) if life.located else []
     life.read["trips"] = len(life.trips)
     return life
 
@@ -1233,7 +1236,7 @@ def snapshot(life):
             "kept": lists(life.kept), "searches": nested(life.searches), "asked": lists(life.asked), "hours": nested(life.hours),
             "moods": lists(life.moods), "diary": lists(life.diary), "stories": lists(life.stories), "comments": lists(life.comments),
             "periods": lists(life.periods), "read": pairs(life.read), "skipped": pairs(life.skipped), "located": nested(life.located),
-            "told_homes": [list(home) for home in life.told_homes],
+            "told_homes": [list(home) for home in life.told_homes], "told_trips": [list(trip) for trip in life.told_trips],
             "photo_months": [[month, life.photos[month], pairs(life.places.get(month, {}))] for month in sorted(life.photos)],
             "countries": sorted([town, places.country_of(town)] for town in towns if places.country_of(town))}
 

@@ -147,14 +147,17 @@ def homes(days_by_place, told=()):
     return result
 
 
-def trips(days_by_place, told_homes=(), notes=()):
+def trips(days_by_place, told_homes=(), notes=(), told_trips=()):
     """Visits away from home, joined into trips when one starts within GAP_DAYS of the last one's end.
-    notes: (day, text) of your own; one that falls inside a trip describes it."""
+    notes: (day, text) of your own; one that falls inside a trip describes it.
+    told_trips: (from, until, note) from my_trips.csv: visits within those days are one trip, however long the gaps
+    between them, and the note, if there is one, describes it."""
     home = homes(days_by_place, told_homes)
     away = [visit for visit in visits(days_by_place) if home.get(visit["start"][:7]) != visit["place"]]
     journeys = []
     for visit in away:
-        if journeys and (date.fromisoformat(visit["start"]) - date.fromisoformat(journeys[-1]["end"])).days <= GAP_DAYS:
+        if journeys and ((date.fromisoformat(visit["start"]) - date.fromisoformat(journeys[-1]["end"])).days <= GAP_DAYS
+                         or any(start <= journeys[-1]["start"] and visit["end"] <= end for start, end, _ in told_trips)):
             journey = journeys[-1]
             journey["end"] = max(journey["end"], visit["end"])
             journey["visits"].append(visit)
@@ -165,8 +168,24 @@ def trips(days_by_place, told_homes=(), notes=()):
         countries = list(dict.fromkeys(filter(None, (country_of(place) for place in places))))
         journey.update(places=places, countries=countries, photos=sum(visit["photos"] for visit in journey["visits"]),
                        days=(date.fromisoformat(journey["end"]) - date.fromisoformat(journey["start"])).days + 1,
-                       note=next((text for day, text in notes if len(day) == 10 and journey["start"] <= day <= journey["end"]), ""))
+                       note=next((note for start, end, note in told_trips if note and start <= journey["start"] and journey["end"] <= end),
+                                 next((text for day, text in notes if len(day) == 10 and journey["start"] <= day <= journey["end"]), "")))
     return journeys
+
+
+def read_trips(text):
+    """my_trips.csv: from,until,note. The days from "from" to "until" (2023-06-02, 2023-06-20) were one trip; the note is
+    optional and describes it."""
+    told = []
+    for row in csv.DictReader(io.StringIO(text)):
+        start, end, note = ((row.get(key) or "").strip() for key in ("from", "until", "note"))
+        try:
+            date.fromisoformat(start), date.fromisoformat(end)
+        except ValueError:
+            continue
+        if start <= end:
+            told.append((start, end, note))
+    return told
 
 
 def read_homes(text):
