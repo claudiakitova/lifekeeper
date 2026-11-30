@@ -2,6 +2,7 @@
 // program, cache and hidden folders and the made-up sample data left out. The tests feed the result to readFiles.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { bump, kept, SAMPLE_MARKER, suffixOf, type Counter, type ExportFile } from '../src/core/readers.ts';
 import { listZip, readZipEntry, type ZipSource } from '../src/core/zip.ts';
@@ -11,7 +12,8 @@ export function bufferSource(bytes: Uint8Array): ZipSource {
 }
 
 /** Every file under a folder on disk: relative path → bytes. */
-export function folderFiles(root: string): Map<string, Uint8Array> {
+export function folderFiles(where: string | URL): Map<string, Uint8Array> {
+  const root = where instanceof URL ? fileURLToPath(where) : where; // a file: link becomes a path on every system
   const out = new Map<string, Uint8Array>();
   const walk = (dir: string, prefix: string) => {
     for (const name of readdirSync(dir)) {

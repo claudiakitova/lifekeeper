@@ -137,18 +137,16 @@ def demo_photos():
 
 
 def dump(life):
-    """What the files said, every list and count in its order (dicts become lists of pairs, so order survives JSON)."""
-    pairs = lambda d: [[k, v] for k, v in d.items()]  # noqa: E731
-    nested = lambda d: [[k, pairs(v)] for k, v in d.items()]  # noqa: E731
-    lists = lambda d: [[k, [list(x) if isinstance(x, tuple) else x for x in v]] for k, v in d.items()]  # noqa: E731
-    return {"me": sorted(life.me), "visits": nested(life.visits), "sent": pairs(life.sent), "talk": nested(life.talk),
-            "people": pairs(life.people), "posts": lists(life.posts), "notes": lists(life.notes), "work": lists(life.work),
-            "music": nested(life.music), "watched": nested(life.watched), "books": lists(life.books),
-            "calendar": lists(life.calendar), "kept": lists(life.kept), "searches": nested(life.searches),
-            "asked": lists(life.asked), "hours": nested(life.hours), "moods": lists(life.moods), "diary": lists(life.diary),
-            "stories": lists(life.stories), "comments": lists(life.comments), "periods": lists(life.periods),
-            "read": pairs(life.read), "skipped": pairs(life.skipped), "located": nested(life.located),
-            "told_homes": [list(home) for home in life.told_homes]}
+    """What the files said, every list and count in its order: the toolkit's snapshot without its header and photo counts."""
+    data = lifekeeper.snapshot(life)
+    for key in ("lifekeeper", "version", "made", "photo_months", "countries"):
+        data.pop(key)
+    return data
+
+
+def demo_snapshot():
+    """The demo person's snapshot, as the toolkit writes it for the iPhone app (the date it was made is fixed)."""
+    return dict(lifekeeper.snapshot(lifekeeper.build(ROOT / "demo" / "exports", [])), made="2026-01-01")
 
 
 def formats():
@@ -203,7 +201,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     zip64()
     for name, make in (("towns", towns), ("journeys", journeys), ("dates", dates), ("demo-photos", demo_photos),
-                       ("formats", formats), ("demo-life", demo_life)):
+                       ("formats", formats), ("demo-life", demo_life), ("demo-snapshot", demo_snapshot)):
         (OUT / f"{name}.json").write_text(json.dumps(make(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"wrote {name}.json")
 

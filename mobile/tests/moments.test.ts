@@ -27,7 +27,7 @@ test('on this day: the same date in earlier years, latest first', () => {
 });
 
 test('your life so far', () => {
-  const sofar = lifeSoFar(life, photoMap, towns);
+  const sofar = lifeSoFar(life, photoMap);
   assert.ok(sofar);
   assert.equal(sofar.span, '2019–2025');
   assert.deepEqual([...sofar.countries].sort(), ['Germany', 'Japan', 'Poland', 'Portugal', 'Turkey']);

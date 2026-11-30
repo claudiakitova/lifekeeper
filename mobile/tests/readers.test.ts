@@ -48,13 +48,13 @@ test('every format the toolkit tests reads the same on the phone', async () => {
 
 test("the demo person's exports read the same on the phone", async () => {
   const demo = JSON.parse(read('fixtures/demo-life.json').toString());
-  const life = await readCase(folderFiles(new URL('../../demo/exports', import.meta.url).pathname), []);
+  const life = await readCase(folderFiles(new URL('../../demo/exports', import.meta.url)), []);
   compare(lifeToJson(life) as Record<string, unknown>, demo.life, 'demo');
   assert.equal(life.talk.size > 50, true);
 });
 
 test('what was read survives being kept and loaded again', async () => {
-  const life = await readCase(folderFiles(new URL('../../demo/exports', import.meta.url).pathname), []);
+  const life = await readCase(folderFiles(new URL('../../demo/exports', import.meta.url)), []);
   const again = lifeFromJson(JSON.parse(JSON.stringify(lifeToJson(life))));
   assert.deepEqual(lifeToJson(again), lifeToJson(life));
 });

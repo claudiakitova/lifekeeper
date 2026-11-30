@@ -319,6 +319,21 @@ class Formats(unittest.TestCase):
         self.assertIn("Leo", page)
         self.assertNotIn("2021-03-14", page.split("<main>")[1])  # no machine dates on the page
 
+    def test_snapshot_for_the_phone(self):
+        self.write("my_events.csv", "date,title,note\n2021-03-14,Met Leo,At a party\n")
+        self.write("WhatsApp Chat with Leo.txt", "14.03.2021, 21:00 - Leo: hi\n14.03.2021, 21:01 - Me: hi!\n")
+        with zipfile.ZipFile(self.root / "takeout.zip", "w") as archive:
+            archive.writestr("Takeout/Google Photos/IMG_1.jpg", b"not really a picture")
+            archive.writestr("Takeout/Google Photos/IMG_1.jpg.json", json.dumps({
+                "photoTakenTime": {"timestamp": "1628935200"}, "geoData": {"latitude": 38.72, "longitude": -9.14}}))
+        life = self.build("Me")
+        data = json.loads(json.dumps(lifekeeper.snapshot(life)))  # it survives being written and read as JSON
+        self.assertEqual((data["lifekeeper"], data["version"]), ("snapshot", 1))
+        self.assertEqual(data["notes"], [["2021-03", [["2021-03-14", "Met Leo", "At a party"]]]])
+        self.assertEqual(data["people"][0][0], "Leo")
+        self.assertEqual(data["photo_months"], [["2021-08", 1, [["Lisbon", 1]]]])
+        self.assertEqual(data["countries"], [["Lisbon", "Portugal"]])
+
 
 class Places(unittest.TestCase):
     def test_names(self):

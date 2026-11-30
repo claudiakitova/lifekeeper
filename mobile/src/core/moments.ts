@@ -3,7 +3,7 @@
 
 import { addDays, count, dayNumber, monthTitle, thousands, when } from './dates.ts';
 import { homeRuns, mostCommon, tripPlaces, type Life, type Note, type PhotoRecord } from './life.ts';
-import type { Towns, Trip } from './places.ts';
+import type { Trip } from './places.ts';
 
 export type Moment = { kind: string; text: string; photoIds?: string[] };
 export type Day = { year: string; yearsAgo: number; day: string; moments: Moment[] };
@@ -48,13 +48,13 @@ export type SoFar = {
 };
 
 /** Your life so far, in a few numbers and firsts. */
-export function lifeSoFar(life: Life, photos: Map<string, PhotoRecord>, towns: Towns): SoFar | null {
+export function lifeSoFar(life: Life, photos: Map<string, PhotoRecord>): SoFar | null {
   if (!life.years.length) return null;
   const first = life.years[0].year;
   const last = life.years[life.years.length - 1].year;
   const homes = [...new Set(homeRuns(life.homes).map((run) => run.place))];
   const countries = [
-    ...new Set([...homes.map((home) => towns.countryOf(home)), ...life.trips.flatMap((trip) => trip.countries)].filter(Boolean)),
+    ...new Set([...homes.map((home) => life.countryOf(home)), ...life.trips.flatMap((trip) => trip.countries)].filter(Boolean)),
   ];
   const music = new Map<string, number>();
   for (const month of life.months.values()) for (const [artist, minutes] of month.music) music.set(artist, (music.get(artist) ?? 0) + minutes);

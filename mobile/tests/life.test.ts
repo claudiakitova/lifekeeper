@@ -58,7 +58,7 @@ test("the demo person's photos and downloads together: the toolkit's trips, mont
   const { exportEntries, folderFiles } = await import('./walk.ts');
   const full = JSON.parse(read('fixtures/demo-life.json').toString());
   const files = new FileLife();
-  await readFiles(await exportEntries(folderFiles(new URL('../../demo/exports', import.meta.url).pathname), files.skipped), [], towns, files);
+  await readFiles(await exportEntries(folderFiles(new URL('../../demo/exports', import.meta.url)), files.skipped), [], towns, files);
   const life = buildLife(demo.photos, [], [], towns, files);
   assert.deepEqual(life.trips, full.trips);
   for (const [month, want] of Object.entries<{ photos: number; places: [string, number][] }>(full.months)) {

@@ -224,7 +224,7 @@ export function homes(daysByPlace: DaysByPlace, told: ToldHome[] = []): Map<stri
  * notes: [day, text] of your own, sorted; one that falls inside a trip describes it. */
 export function trips(
   daysByPlace: DaysByPlace,
-  towns: Towns,
+  towns: { countryOf(place: string): string },
   told: ToldHome[] = [],
   notes: [string, string][] = [],
 ): Trip[] {
