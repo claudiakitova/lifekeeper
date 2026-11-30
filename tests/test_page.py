@@ -46,6 +46,12 @@ class Formats(unittest.TestCase):
         self.assertEqual(life.people["Sam"]["first"], "2020-02-03")
         self.assertEqual(life.people["Pat"]["mine"], 1)  # "Me" is in both chats, so it's me
 
+    def test_whatsapp_from_an_iphone_still_zipped(self):
+        with zipfile.ZipFile(self.root / "WhatsApp Chat - Leo Hart.zip", "w") as archive:
+            archive.writestr("_chat.txt", "[14.03.21, 19:02:11] Leo Hart: Hi!\n[14.03.21, 19:03:40] Me: Hello\n")
+        life = self.build("Me")
+        self.assertEqual(list(life.people), ["Leo Hart"])  # not "Leo Hart.zip"
+
     def test_telegram_owner_from_the_export(self):
         self.write("result.json", json.dumps({"personal_information": {"user_id": 1, "first_name": "Ana"}, "chats": {"list": [
             {"name": "Bo", "type": "personal_chat", "messages": [
