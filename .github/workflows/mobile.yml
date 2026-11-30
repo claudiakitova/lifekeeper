@@ -1,0 +1,37 @@
+name: iphone-app
+
+# Checks the iPhone app (mobile/) on every change: its readers, places and timeline must give the same answers as the
+# Python toolkit, so the fixtures are made again from the toolkit here and the app is tested against them.
+on:
+  push:
+    paths: ["mobile/**", "toolkit/lifekeeper/**", "tests/**", "demo/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    paths: ["mobile/**", "toolkit/lifekeeper/**", "tests/**", "demo/**", ".github/workflows/mobile.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - name: the app gives the same answers as the toolkit
+        run: |
+          python3 scripts/make_fixtures.py
+          npm test
+      - name: types
+        run: npm run typecheck
+      - name: lint
+        run: npx expo lint
+      - name: the app builds
+        run: npx expo export --platform web --output-dir /tmp/web

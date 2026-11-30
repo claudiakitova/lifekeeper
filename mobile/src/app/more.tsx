@@ -1,0 +1,222 @@
+// Add more: the services that hold the rest of your life. Plain steps and a button to each one's download page, then
+// "Add files" to bring the download in. Lifekeeper reads it on the phone and keeps only the text parts.
+
+import { useState } from 'react';
+import { Alert, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
+
+import { count, localDay, thousands, when } from '../core/dates.ts';
+import { counted } from '../core/life.ts';
+import { SOURCES, type Source } from '../core/sources.ts';
+import { Button, Card, Chip, Screen, T } from '../ui/kit';
+import { useLife } from '../ui/LifeContext';
+import { useColors } from '../ui/theme';
+
+export default function More() {
+  const { checklist, life, source, canAddFiles, addDownloads, importing, downloads, removeDownload, startWithDownloads } = useLife();
+  const c = useColors();
+  const [message, setMessage] = useState<string | null>(null);
+  const [showSkipped, setShowSkipped] = useState(false);
+  const sample = source === 'sample';
+  const onTimeline = (s: Source) => s.reads.some((key) => (life?.read.get(key) ?? 0) > 0);
+  const skipped = SOURCES.filter((s) => checklist[s.id]?.status === 'skip' && !onTimeline(s));
+  const shown = SOURCES.filter((s) => !skipped.includes(s));
+  const groups: [string, Source[]][] = [
+    ['Ask first: these take days', shown.filter((s) => s.slow)],
+    ['Quick ones', shown.filter((s) => !s.slow && !s.computer)],
+    ['On a computer', shown.filter((s) => s.computer)],
+  ];
+  const add = async () => {
+    setMessage(null);
+    setMessage(await addDownloads());
+  };
+  return (
+    <Screen padTop={false}>
+      <T soft>
+        Your chats, posts and music are held by the services you use, and each one lets you download a copy. Ask for
+        yours, then add the file here. Lifekeeper reads it on this iPhone.
+      </T>
+
+      <Card>
+        <T kind="subheading">Add your downloads</T>
+        {sample ? (
+          <>
+            <T kind="small" soft>
+              This is the made-up life. Start your own to add your downloads: Mira stays here to look at, under About.
+            </T>
+            {canAddFiles ? <Button title="Start my own life" kind="plain" onPress={startWithDownloads} /> : null}
+          </>
+        ) : (
+          <T kind="small" soft>
+            Pick the files from Files or iCloud Drive: zips as they came, a WhatsApp chat, Telegram&apos;s result.json. You
+            can pick several at once. Lifekeeper keeps only the text parts, never the photos or videos inside.
+          </T>
+        )}
+        {importing ? (
+          <T kind="small">
+            Reading {importing.label}
+            {importing.total ? ` · ${thousands(importing.done)} of ${thousands(importing.total)} files` : '…'}
+          </T>
+        ) : (
+          <Button title="Add files" onPress={add} disabled={sample || !canAddFiles} />
+        )}
+        {message ? <T kind="small" style={{ color: c.bad }}>{message}</T> : null}
+        {life && life.read.size ? (
+          <T kind="small" soft>
+            Read so far: {counted(life.read)}.
+          </T>
+        ) : null}
+      </Card>
+
+      {downloads.length && !sample ? (
+        <Card>
+          <T kind="subheading">My downloads</T>
+          {downloads.map((d) => (
+            <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <T kind="small" lines={1}>
+                  {d.label}
+                </T>
+                <T kind="tiny" soft>
+                  added {when(d.added)} · {count(d.files.length, 'file')} kept
+                </T>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${d.label}`}
+                hitSlop={10}
+                onPress={() =>
+                  Alert.alert(`Remove ${d.label}?`, 'What it added leaves your timeline. The file in Files stays where it is.', [
+                    { text: 'Keep it', style: 'cancel' },
+                    { text: 'Remove', style: 'destructive', onPress: () => removeDownload(d.id) },
+                  ])
+                }
+              >
+                <T kind="small" soft style={{ textDecorationLine: 'underline' }}>
+                  remove
+                </T>
+              </Pressable>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+
+      {!sample ? <MyName /> : null}
+
+      {groups.map(([title, list]) =>
+        list.length ? (
+          <View key={title} style={{ gap: 12 }}>
+            <T kind="heading" style={{ marginTop: 8 }}>
+              {title}
+            </T>
+            {list.map((s) => (
+              <SourceCard key={s.id} source={s} read={onTimeline(s)} add={sample || !canAddFiles ? undefined : add} />
+            ))}
+          </View>
+        ) : null,
+      )}
+      {skipped.length ? (
+        <Pressable accessibilityRole="button" onPress={() => setShowSkipped(!showSkipped)}>
+          <T kind="small" soft style={{ textDecorationLine: 'underline' }}>
+            {showSkipped ? 'Hide' : 'Show'} the ones I don&apos;t use ({skipped.length})
+          </T>
+        </Pressable>
+      ) : null}
+      {showSkipped && skipped.map((s) => <SourceCard key={s.id} source={s} read={false} />)}
+    </Screen>
+  );
+}
+
+function MyName() {
+  const { me, setMe } = useLife();
+  const c = useColors();
+  const [value, setValue] = useState(me.join(', '));
+  const changed = value.split(',').map((n) => n.trim()).filter(Boolean).join(', ') !== me.join(', ');
+  return (
+    <Card>
+      <T kind="subheading">My name in chats</T>
+      <T kind="small" soft>
+        Lifekeeper usually works out which messages are yours. If it gets it wrong, write your name as it appears in your
+        chats. Several spellings can go with commas between them.
+      </T>
+      <TextInput
+        style={[styles.field, { backgroundColor: c.field, color: c.ink }]}
+        value={value}
+        onChangeText={setValue}
+        placeholder="Your name (you can leave it empty)"
+        placeholderTextColor={c.faint}
+        autoCapitalize="words"
+        accessibilityLabel="My name in chats"
+      />
+      {changed ? <Button title="Save and read again" kind="plain" onPress={() => setMe(value.split(','))} /> : null}
+    </Card>
+  );
+}
+
+function SourceCard({ source, read, add }: { source: Source; read: boolean; add?: () => void }) {
+  const { checklist, mark } = useLife();
+  const [open, setOpen] = useState(false);
+  const state = checklist[source.id];
+  const today = () => localDay(Date.now()); // read when a chip is pressed, not while drawing
+  const status = read
+    ? 'On your timeline'
+    : state?.status === 'asked'
+      ? `Asked for on ${when(state.on)}`
+      : state?.status === 'have'
+        ? 'Downloaded: add it above'
+        : state?.status === 'skip'
+          ? "I don't use it"
+          : `Ready in ${source.wait}`;
+  return (
+    <Card>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <T kind="subheading" style={{ flex: 1 }}>
+            {read ? '✓ ' : ''}
+            {source.name}
+          </T>
+          <T soft>{open ? '⌃' : '⌄'}</T>
+        </View>
+        <T kind="small">{source.gives}</T>
+        <T kind="small" soft>
+          {status}
+        </T>
+      </Pressable>
+      {open ? (
+        <View style={{ gap: 10 }}>
+          {source.steps.map((step, i) => (
+            <View key={step} style={{ flexDirection: 'row', gap: 8 }}>
+              <T kind="small" soft style={{ width: 18 }}>
+                {i + 1}.
+              </T>
+              <T kind="small" style={{ flex: 1 }}>
+                {step}
+              </T>
+            </View>
+          ))}
+          {source.url ? <Button title={`Open ${source.name}`} kind={add ? 'plain' : 'primary'} onPress={() => Linking.openURL(source.url as string)} /> : null}
+          {add ? <Button title="Add the file" onPress={add} /> : null}
+          {!read ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {!source.computer ? (
+                <Chip
+                  title="I asked for it"
+                  on={state?.status === 'asked'}
+                  onPress={() => mark(source.id, state?.status === 'asked' ? null : { status: 'asked', on: today() })}
+                />
+              ) : null}
+              <Chip
+                title="I don't use it"
+                on={state?.status === 'skip'}
+                onPress={() => mark(source.id, state?.status === 'skip' ? null : { status: 'skip', on: today() })}
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, fontSize: 17 },
+});

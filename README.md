@@ -61,6 +61,10 @@ Then on your own exports:
 python toolkit/lifekeeper/lifekeeper.py path/to/your/exports --out my-life.html
 ```
 
+## On your iPhone
+
+An iPhone app is on the way: your photos, chats, posts and music in one place, month by month, with your trips, where you lived, the people you talked to, On this day, and notes and plans in your own words. It reads the same exports as the computer version, and nothing leaves the phone. You can try it now with the free Expo Go app. [How to try it, and the way to the App Store](docs/iphone-app.md).
+
 ## People in your photos
 
 Lifekeeper can find the faces in your photos, group the same person across photos, and let you name each group once. After that, your page shows who is in your photos each month, and you can ask about them. It runs on your computer with OpenCV's face models; no photo leaves it. In the app, press **Find faces** after making your page. [Details](toolkit/lifekeeper/#people-in-your-photos).

@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Lifekeeper",
+    "slug": "lifekeeper",
+    "version": "0.1.0",
+    "scheme": "lifekeeper",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "io.github.claudiakitova.lifekeeper",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-asset",
+      "expo-image",
+      "expo-web-browser",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Lifekeeper reads the day and place of your photos to put your life together month by month. Your photos stay on this iPhone and are never sent anywhere.",
+          "savePhotosPermission": false,
+          "preventAutomaticLimitedAccessAlert": true,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#f6f5f2",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#141416"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    }
+  }
+}
