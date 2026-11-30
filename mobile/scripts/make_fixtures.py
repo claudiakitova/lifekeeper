@@ -87,22 +87,27 @@ def scenario(seed):
                      rng.choice(["", str(year + 1), f"{year + 2}-{rng.randint(1, 12):02d}", f"{year + 1}-03-15"])))
     notes = sorted((date.fromordinal(rng.randint(start.toordinal(), end.toordinal())).isoformat()[:rng.choice([4, 7, 10, 10])],
                     f"note {n}") for n in range(rng.randint(0, 12)))
-    return by_place, told, notes
+    told_trips = []  # days I say were one trip, some with a note
+    for _ in range(rng.randint(0, 3)):
+        first = date.fromordinal(rng.randint(start.toordinal(), end.toordinal()))
+        told_trips.append((first.isoformat(), (first + timedelta(days=rng.randint(5, 40))).isoformat(), rng.choice(["", "one trip"])))
+    return by_place, told, notes, told_trips
 
 
 def journeys():
     cases = []
     for seed in range(30):
-        by_place, told, notes = scenario(seed)
+        by_place, told, notes, told_trips = scenario(seed)
         if not by_place:
             continue
         cases.append({
             "daysByPlace": [[place, list(days.items())] for place, days in by_place.items()],
             "told": [{"place": p, "from": f, "until": u} for p, f, u in told],
             "notes": [list(note) for note in notes],
+            "told_trips": [list(trip) for trip in told_trips],
             "visits": places.visits(by_place),
             "homes": list(places.homes(by_place, told).items()),
-            "trips": places.trips(by_place, told, notes),
+            "trips": places.trips(by_place, told, notes, told_trips),
         })
     return cases
 

@@ -13,7 +13,7 @@ const towns = new Towns(gunzipSync(read('../assets/towns.tsv.gz')).toString('utf
 const demo = JSON.parse(read('fixtures/demo-life.json').toString());
 const phonePhotos = JSON.parse(read('fixtures/demo-photos.json').toString()).photos;
 const SAME = ['me', 'visits', 'sent', 'talk', 'people', 'posts', 'notes', 'work', 'music', 'watched', 'books', 'calendar', 'kept',
-  'searches', 'asked', 'hours', 'moods', 'diary', 'stories', 'comments', 'periods', 'told_homes', 'located'];
+  'searches', 'asked', 'hours', 'moods', 'diary', 'stories', 'comments', 'periods', 'told_homes', 'told_trips', 'located'];
 
 async function opened(): Promise<FileLife> {
   const bytes = new Uint8Array(read('fixtures/demo-snapshot.json'));

@@ -319,6 +319,10 @@ class Formats(unittest.TestCase):
         self.assertIn("Leo", page)
         self.assertNotIn("2021-03-14", page.split("<main>")[1])  # no machine dates on the page
 
+    def test_my_trips(self):
+        self.write("notes/my_trips.csv", "from,until,note\n2023-06-02,2023-06-20,By train\n")
+        self.assertEqual(self.build().told_trips, [("2023-06-02", "2023-06-20", "By train")])
+
     def test_snapshot_for_the_phone(self):
         self.write("my_events.csv", "date,title,note\n2021-03-14,Met Leo,At a party\n")
         self.write("WhatsApp Chat with Leo.txt", "14.03.2021, 21:00 - Leo: hi\n14.03.2021, 21:01 - Me: hi!\n")
@@ -357,6 +361,16 @@ class Places(unittest.TestCase):
         self.assertIn("Berlin", [p for t in told for p in t["places"]])
         self.assertEqual(lifekeeper.span("2021-08-28", "2021-09-03"), "Aug 28 – Sep 3, 2021")
         self.assertEqual(lifekeeper.span("2021-08-13", "2021-08-21"), "Aug 13–21, 2021")
+
+    def test_days_you_say_were_one_trip(self):
+        located = {"Berlin": {f"2023-{m:02d}-{d:02d}": 1 for m in range(1, 13) for d in (3, 23)},
+                   "Vienna": {"2023-06-02": 3, "2023-06-03": 2}, "Ljubljana": {"2023-06-12": 4}, "Zagreb": {"2023-06-20": 1}}
+        self.assertEqual(len(places.trips(located)), 3)  # a week or more with no photos in between: three trips
+        one = places.trips(located, told_trips=[("2023-06-02", "2023-06-20", "By train")])
+        self.assertEqual([(t["places"], t["start"], t["end"], t["note"]) for t in one],
+                         [(["Vienna", "Ljubljana", "Zagreb"], "2023-06-02", "2023-06-20", "By train")])
+        self.assertEqual(places.read_trips("from,until,note\n2023-06-02,2023-06-20,By train\n2023-06-25,2023-06-01,backwards\nsoon,later,\n"),
+                         [("2023-06-02", "2023-06-20", "By train")])
 
 
 if __name__ == "__main__":
