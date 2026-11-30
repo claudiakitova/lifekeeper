@@ -18,6 +18,10 @@ The most useful contributions are new sources for Lifekeeper, fixes for exports 
 4. Add it to [docs/sources.md](docs/sources.md) and [toolkit/lifekeeper/README.md](toolkit/lifekeeper/README.md).
 5. Run `python -m unittest discover -s tests`.
 
+## The iPhone app
+
+The app in [`mobile/`](mobile/) reads exports and works out places, homes and trips the same way as the toolkit, and its tests check that it gives the same answers: they replay every case in `tests/test_page.py` and the demo folder through the app's readers. So a new reader goes in both places: in `lifekeeper.py`, and ported to `mobile/src/core/readers.ts`. Then run `npm run fixtures` and `npm test` in `mobile/`. See [mobile/README.md](mobile/README.md).
+
 ## Guides in other languages
 
 Copy [`docs/download-your-data/README.md`](docs/download-your-data/README.md), translate it, save it in the same folder under the language's name (for example `es.md`), and link to it from the top of that README. Menu names should match what the apps show in that language.

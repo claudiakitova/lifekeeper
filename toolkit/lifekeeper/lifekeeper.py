@@ -200,7 +200,7 @@ def telegram(life, data):
     if not owner and not life.me:  # the one who writes in every chat is the owner
         senders = Counter()
         for chat in chats:
-            senders.update({message.get("from_id") for message in chat.get("messages", []) if message.get("from_id")})
+            senders.update(list(dict.fromkeys(message.get("from_id") for message in chat.get("messages", []) if message.get("from_id"))))
         owner = senders.most_common(1)[0][0] if senders and len(chats) > 1 else None
     for chat in chats:
         kind = chat.get("type")
@@ -255,7 +255,8 @@ CHAT_NAME = [  # how WhatsApp names an exported chat in different languages; the
 
 
 def whatsapp_chat_name(name, senders, me):
-    for text in (Path(name).stem, Path(name).parent.name):  # iPhone exports (_chat.txt) carry the name on the folder
+    # iPhone exports (_chat.txt) carry the name on their folder, or on the zip they came in ("WhatsApp Chat - Sam.zip")
+    for text in (Path(name).stem, re.sub(r"(?i)\.zip$", "", Path(name).parent.name)):
         for pattern in CHAT_NAME:
             match = pattern.match(text.strip())
             if match:
@@ -271,7 +272,7 @@ def whatsapp(life, files):
     if not life.me:
         presence = Counter()
         for _, rows in parsed:
-            presence.update({sender for _, sender in rows})
+            presence.update(list(dict.fromkeys(sender for _, sender in rows)))
         if presence and len(parsed) > 1:
             life.me.add(presence.most_common(1)[0][0].casefold())
     for name, rows in parsed:
@@ -344,7 +345,7 @@ def meta_threads(life, threads):
     if not life.me:
         presence = Counter()
         for _, data in threads:
-            presence.update({readable(p.get("name", "")) for p in data.get("participants", [])})
+            presence.update(list(dict.fromkeys(readable(p.get("name", "")) for p in data.get("participants", []))))
         if presence and len(threads) > 1:
             life.me.add(presence.most_common(1)[0][0].casefold())
     for name, data in threads:
