@@ -20,7 +20,7 @@ python lifekeeper.py path/to/your/exports --out my-life.html
 
 ## Getting your data
 
-Services don't let any app download your data for you: you ask on each one's page, and they email you a link when your copy is ready. In the app, the Get your data card opens those pages in the order to ask them (the slow ones first) and remembers the day you asked. If you let it watch your Downloads folder, it shows each export when it arrives and moves it into your exports folder when you press Move to my folder, into a folder named after the service and the month (`google-2026-12`), as it came. It looks only at file names and at the list of files inside zips. From the command line:
+Services don't let any app download your data for you: you ask on each one's page, and they email you a link when your copy is ready. In the app, the Get your data card opens those pages with the quick ones first and remembers the day you asked. If you let it watch your Downloads folder, it shows each export when it arrives and moves it into your exports folder when you press Move to my folder, into a folder named after the service and the month (`google-2026-12`), as it came. It looks only at file names and at the list of files inside zips. From the command line:
 
 ```
 python collect.py                            # the exports waiting in your Downloads folder

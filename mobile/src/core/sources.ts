@@ -14,7 +14,7 @@ export type Source = {
   /** the steps on an Android phone, where they differ */
   android?: string[];
   url?: string;
-  /** ask first: these take days */
+  /** takes days: listed after the quick ones */
   slow?: boolean;
   /** only a computer can make this export */
   computer?: boolean;

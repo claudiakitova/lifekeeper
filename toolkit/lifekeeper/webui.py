@@ -107,7 +107,7 @@ PAGE = r"""<!doctype html>
 
   <section class="card">
     <h2>Get your data</h2>
-    <p class="hint">Services don't let an app download your data for you. Ask on each one's page, and they email you a link when your copy is ready. The slow ones are at the top.</p>
+    <p class="hint">Services don't let an app download your data for you. Ask on each one's page, and they email you a link when your copy is ready. The quick ones are at the top; the ones below take hours to days.</p>
     <details class="fold" id="fold">
       <summary>Ask each service for your copy <span class="when" id="foldCount"></span></summary>
       <div class="services" id="services"></div>

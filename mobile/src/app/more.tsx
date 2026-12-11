@@ -22,8 +22,8 @@ export default function More() {
   const skipped = SOURCES.filter((s) => checklist[s.id]?.status === 'skip' && !onTimeline(s));
   const shown = SOURCES.filter((s) => !skipped.includes(s));
   const groups: [string, Source[]][] = [
-    ['Ask first: these take days', shown.filter((s) => s.slow)],
     ['Quick ones', shown.filter((s) => !s.slow && !s.computer)],
+    ['These take days', shown.filter((s) => s.slow)],
     ['On a computer', shown.filter((s) => s.computer)],
   ];
   const add = async () => {

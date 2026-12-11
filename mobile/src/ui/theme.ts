@@ -1,6 +1,7 @@
 // The same calm look as the computer app and the page: few colors, plain type, light and dark.
 
-import { useColorScheme } from 'react-native';
+import { useSyncExternalStore } from 'react';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 
 const light = {
   bg: '#f6f5f2',
@@ -32,8 +33,27 @@ const dark: typeof light = {
 
 export type Colors = typeof light;
 
+/** Dark mode: like the phone, always on, or always off. */
+export type Look = 'phone' | 'dark' | 'light';
+
+let look: Look = 'phone';
+const watchers = new Set<() => void>();
+const watch = (watcher: () => void) => {
+  watchers.add(watcher);
+  return () => void watchers.delete(watcher);
+};
+
+export function setLook(next: Look) {
+  look = next;
+  // The tab bar, the alerts and the keyboard follow too (in a browser only the app's own colors change).
+  if (Platform.OS !== 'web') Appearance.setColorScheme(next === 'phone' ? 'auto' : next);
+  for (const watcher of watchers) watcher();
+}
+
 export function useColors(): Colors {
-  return useColorScheme() === 'dark' ? dark : light;
+  const phone = useColorScheme();
+  const chosen = useSyncExternalStore(watch, () => look, () => look);
+  return (chosen === 'phone' ? phone : chosen) === 'dark' ? dark : light;
 }
 
 export const space = { gutter: 20, gap: 12, radius: 16 };

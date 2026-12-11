@@ -22,10 +22,13 @@ import {
 import { askForPhotos, canReadPhotos, libraryFingerprint, photoAccess, readPhotos, type Access } from '../data/photos';
 import { forgetEverything, load, save } from '../data/store';
 import { loadTowns } from '../data/towns';
+import { setLook, type Look } from './theme';
 
 type Mode = 'loading' | 'welcome' | 'reading' | 'ready';
 type Source = 'mine' | 'sample';
 type Settings = { source: Source | null; photos: boolean; me: string[]; library?: string };
+/** How the app looks, kept apart from the life so Start again doesn't change it. */
+type Prefs = { look: Look; newestFirst: boolean };
 /** A photo as it's kept on the phone: [id, day, lat, lon, place]. */
 type Kept = [string, string, number | null, number | null, string | null];
 
@@ -49,6 +52,10 @@ type Value = {
   problem: string | null;
   canReadPhotos: boolean;
   canAddFiles: boolean;
+  look: Look;
+  /** years on My life: the latest at the top, or the first */
+  newestFirst: boolean;
+  changePrefs: (change: Partial<Prefs>) => void;
   startWithPhotos: () => Promise<void>;
   startWithDownloads: () => Promise<void>;
   startWithSample: () => Promise<void>;
@@ -98,6 +105,16 @@ export function LifeProvider({ children }: { children: ReactNode }) {
   const [sampleHomes, setSampleHomes] = useState<Home[]>([]);
   const reading = useRef(false);
   const [today, setToday] = useState(() => localDay(Date.now()));
+  const [prefs, setPrefs] = useState<Prefs>({ look: 'phone', newestFirst: true });
+  const prefsNow = useRef(prefs);
+
+  const changePrefs = useCallback((change: Partial<Prefs>) => {
+    const next = { ...prefsNow.current, ...change };
+    prefsNow.current = next;
+    setPrefs(next);
+    if (change.look) setLook(change.look);
+    void save('prefs', next);
+  }, []);
 
   const keepSettings = useCallback(async (next: Settings) => {
     setSettings(next);
@@ -148,7 +165,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
   // Start: what was kept from last time shows at once; the library is checked again quietly for new photos.
   useEffect(() => {
     (async () => {
-      const [raw, kept, notes, homes, marks, list, cached] = await Promise.all([
+      const [raw, kept, notes, homes, marks, list, cached, looks] = await Promise.all([
         load<{ source?: string | null; photos?: boolean; me?: string[]; library?: string }>('settings', {}),
         load<Kept[]>('photos', []),
         load<Note[]>('notes', []),
@@ -156,7 +173,15 @@ export function LifeProvider({ children }: { children: ReactNode }) {
         load<Record<string, SourceState>>('checklist', {}),
         loadDownloads(),
         load<unknown>('files-life', null),
+        load<Partial<Prefs>>('prefs', {}),
       ]);
+      const chosen: Prefs = {
+        look: looks.look === 'dark' || looks.look === 'light' ? looks.look : 'phone',
+        newestFirst: looks.newestFirst !== false,
+      };
+      prefsNow.current = chosen;
+      setPrefs(chosen);
+      setLook(chosen.look);
       // the first version kept { source: 'photos' }
       const now: Settings =
         raw.source === 'photos'
@@ -358,6 +383,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
 
   const startAgain = useCallback(async () => {
     await forgetEverything();
+    await save('prefs', prefsNow.current);
     setSettings({ source: null, photos: false, me: [] });
     setPhotoList([]);
     setFiles(new FileLife());
@@ -391,6 +417,9 @@ export function LifeProvider({ children }: { children: ReactNode }) {
     problem,
     canReadPhotos,
     canAddFiles: Platform.OS !== 'web',
+    look: prefs.look,
+    newestFirst: prefs.newestFirst,
+    changePrefs,
     startWithPhotos,
     startWithDownloads,
     startWithSample,

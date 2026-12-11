@@ -2,16 +2,16 @@
 
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 
 import { counted } from '../../core/life.ts';
 import { SAMPLE_PERSON } from '../../core/sample.ts';
 import { PHONE } from '../../ui/device';
-import { Button, Card, Gap, Label, Screen, T, Title } from '../../ui/kit';
+import { Button, Card, Chip, Gap, Label, Screen, T, Title } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
 
 export default function MyData() {
-  const { startAgain, source, usesPhotos, startWithSample, startWithPhotos, canReadPhotos, readAgain, life } = useLife();
+  const { startAgain, source, usesPhotos, startWithSample, startWithPhotos, canReadPhotos, readAgain, life, look, changePrefs } = useLife();
   const sample = source === 'sample';
   const read = life ? counted(new Map([...(life.photos ? [['photos', life.photos] as [string, number]] : []), ...life.read])) : '';
   const skipped = life ? counted(life.skipped) : '';
@@ -29,6 +29,15 @@ export default function MyData() {
         ) : null}
         <Button title="Add chats, posts and music" onPress={() => router.push('/more')} />
         {!sample && usesPhotos ? <Button title="Read my photos again" kind="plain" onPress={readAgain} /> : null}
+      </Card>
+
+      <Card>
+        <Label>Dark mode</Label>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Chip title={`Same as ${PHONE}`} on={look === 'phone'} onPress={() => changePrefs({ look: 'phone' })} />
+          <Chip title="On" on={look === 'dark'} onPress={() => changePrefs({ look: 'dark' })} />
+          <Chip title="Off" on={look === 'light'} onPress={() => changePrefs({ look: 'light' })} />
+        </View>
       </Card>
 
       <Card>

@@ -37,9 +37,9 @@ Download a copy of your data instead of only giving a service access to it. A co
 - Choose "all time" for the date range and "high quality" for media.
 - Include photos, voice messages and videos if they matter to you. They make the export big.
 
-### Start with the slow ones
+### Ask for all of them on the first day
 
-Google Takeout, Facebook and Instagram take hours to days. Request them first, then do the quick ones while you wait. [Step-by-step guides](download-your-data/). The Lifekeeper app's Get your data card lists them in this order and moves each one into your folder when it arrives.
+Most services give you a copy within minutes. Google Takeout, Facebook and Instagram take hours to days, so ask for them on the same day as the quick ones. [Step-by-step guides](download-your-data/). The Lifekeeper app's Get your data card lists the quick ones first and moves each one into your folder when it arrives.
 
 ### Keep originals exactly as they came
 

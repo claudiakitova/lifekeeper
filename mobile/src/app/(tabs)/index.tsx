@@ -9,15 +9,15 @@ import { tripPlaces, type YearView } from '../../core/life.ts';
 import { lifeSoFar, onThisDay } from '../../core/moments.ts';
 import { SAMPLE_PERSON } from '../../core/sample.ts';
 import { choosePhotos } from '../../data/photos';
-import { Button, Card, Gap, Label, Pill, Screen, T, Thumb, Title } from '../../ui/kit';
+import { Button, Card, Chip, Gap, Label, Pill, Screen, T, Thumb, Title } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
 import { Fact, pickAcross, Strip, yearFacts } from '../../ui/parts';
 import { Loading } from '../../ui/start';
 import { space, useColors } from '../../ui/theme';
 
 export default function MyLife() {
-  const { life, today, source, access, usesPhotos, startWithPhotos, canReadPhotos, readAgain, importing, photos } = useLife();
-  const c = useColors();
+  const { life, today, source, access, usesPhotos, startWithPhotos, canReadPhotos, readAgain, importing, photos, newestFirst, changePrefs } =
+    useLife();
   const sofar = useMemo(() => (life ? lifeSoFar(life, photos) : null), [life, photos]);
   const days = useMemo(() => (life ? onThisDay(life, today) : []), [life, today]);
   if (!life) return <Loading />;
@@ -83,16 +83,18 @@ export default function MyLife() {
       ) : (
         <>
           <Gap size={4} />
-          <Label>Year by year</Label>
-          {life.years.map((year) => (
+          <View style={styles.order}>
+            <View style={{ flex: 1 }}>
+              <Label>Year by year</Label>
+            </View>
+            <Chip title="Newest first" on={newestFirst} onPress={() => changePrefs({ newestFirst: true })} />
+            <Chip title="Oldest first" on={!newestFirst} onPress={() => changePrefs({ newestFirst: false })} />
+          </View>
+          {(newestFirst ? [...life.years].reverse() : life.years).map((year) => (
             <YearCard key={year.year} year={year} />
           ))}
         </>
       )}
-      <Gap />
-      <T kind="tiny" soft style={{ textAlign: 'center', color: c.soft }}>
-        Oldest first, as a story is told.
-      </T>
     </Screen>
   );
 }
@@ -223,6 +225,7 @@ function YearCard({ year }: { year: YearView }) {
 }
 
 const styles = StyleSheet.create({
+  order: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stat: { flexBasis: '30%', flexGrow: 1, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, gap: 1 },
   year: { borderWidth: 1, borderRadius: space.radius, padding: 18, gap: 8 },
