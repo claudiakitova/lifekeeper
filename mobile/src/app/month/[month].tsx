@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useWindowDimensions, View } from 'react-native';
 
 import { count, monthTitle } from '../../core/dates.ts';
-import { Button, Screen, T, Thumb } from '../../ui/kit';
+import { Button, Label, Screen, T, Thumb } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
 import { MonthFacts } from '../../ui/parts';
 import { space } from '../../ui/theme';
@@ -35,9 +35,7 @@ export default function Month() {
       />
       {month.photoIds.length ? (
         <>
-          <T kind="small" soft>
-            {count(month.photos, 'photo')}
-          </T>
+          <Label>{count(month.photos, 'photo')}</Label>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
             {month.photoIds.slice(0, SHOWN).map((id) => (
               <Thumb

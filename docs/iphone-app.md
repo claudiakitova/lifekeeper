@@ -2,20 +2,21 @@
 
 Lifekeeper for iPhone puts your life together in one place: your photos, chats, posts and music, month by month, with where you lived, your trips, the people you talked to, and notes in your own words. It looks back (On this day), around (who you're in touch with now) and ahead (anniversaries and your plans). Nothing leaves the phone. The code is in [`mobile/`](../mobile/).
 
-<p align="center"><img src="images/iphone-app.png" alt="The iPhone app with a made-up life: your life so far and On this day, a year, a month, people, Now, and Add more" width="800"></p>
+<p align="center"><img src="images/iphone-app.png" alt="The iPhone app with a made-up life: My life with the years, a year, a month, People, Places and Now" width="800"></p>
 
 This page is the way from here to the App Store, step by step. Steps 1 and 2 are free. You can stop after any step.
 
 ## What it does
 
+- Five tabs at the bottom: My life (the years, then months, then photos), Now, People, Places (where I lived and trips) and My data (what it has read and keeps, adding more, starting over).
 - It reads the day and place of every photo in the library, except screenshots. Photos aren't copied or sent anywhere.
-- "Add more" has plain steps for each service, a button to its download page, and "Add files" to bring the download in from Files or iCloud Drive. It reads the same exports as the computer version: WhatsApp (zipped or not), Telegram (`result.json`), Messenger and Instagram chats, Google location history and Timeline, Facebook, Instagram and X posts, stories and comments, calendars, Google Keep, LinkedIn, Spotify, YouTube, Netflix, Goodreads, Google searches, ChatGPT, time trackers, mood diaries, Flo, Android texts, and `my_events.csv`, `my_homes.csv` and `my_trips.csv`. Zips can be any size: only the text files inside are taken out, never the photos or videos. Gmail's `.mbox` is read on a computer for now.
+- "Add chats, posts and music" (under My data) has plain steps for each service, a button to its download page, and "Add files" to bring the download in from Files or iCloud Drive. It reads the same exports as the computer version: WhatsApp (zipped or not), Telegram (`result.json`), Messenger and Instagram chats, Google location history and Timeline, Facebook, Instagram and X posts, stories and comments, calendars, Google Keep, LinkedIn, Spotify, YouTube, Netflix, Goodreads, Google searches, ChatGPT, time trackers, mood diaries, Flo, Android texts, and `my_events.csv`, `my_homes.csv` and `my_trips.csv`. Zips can be any size: only the text files inside are taken out, never the photos or videos. Gmail's `.mbox` is read on a computer for now.
 - Each year and month shows things in the page's order: your notes first, then trips, work, where you were, who you talked to, what you listened to, watched and read, and your posts, diary, calendar and searches, folded until opened.
 - "Your life so far" lists the years, photos, people, messages, trips, countries and homes, your first photo, your longest trip, who you wrote to most.
 - "On this day" shows what happened on today's date in other years: notes, trips, photos, first messages, posts.
 - "Now" shows who you're in touch with lately and who you've drifted from, anniversaries coming up, and your plans, written as notes with a date ahead.
 - "People" lists who you wrote to most, the first and the last time, and your busiest year together.
-- In "Where I lived", what you say wins over the guess, as `my_homes.csv` does on a computer.
+- Under Places, what you say about where you lived wins over the guess, as `my_homes.csv` does on a computer.
 - A file made by Lifekeeper on a computer (`lifekeeper exports --snapshot my-life.lifekeeper.json`) opens the same way, so what the computer read, Gmail and very big exports included, goes to the phone. Photos in it are counts by month and place. In months that have photos on the phone, the phone's photos count and the file's don't, so nothing is counted twice.
 - A made-up life (Mira, from the [demo](../demo/)) with her photos, chats, posts and music, to look around before sharing anything.
 
@@ -93,7 +94,7 @@ In App Store Connect, open the app and fill in:
 | Price | Free |
 | Screenshots | See below |
 
-App Store Connect asks for screenshots at the largest iPhone size it lists. The easiest way: on the biggest iPhone you can borrow (a Pro Max or Plus), open Lifekeeper, choose the made-up life, and take screenshots of the timeline, a year, a month, Trips and Where I lived (side button + volume up). Made-up data keeps your own life out of the store.
+App Store Connect asks for screenshots at the largest iPhone size it lists. The easiest way: on the biggest iPhone you can borrow (a Pro Max or Plus), open Lifekeeper, choose the made-up life, and take screenshots of My life, a year, a month, Places and People (side button + volume up). Made-up data keeps your own life out of the store.
 
 ## What comes next
 

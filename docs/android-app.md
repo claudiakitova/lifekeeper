@@ -6,7 +6,7 @@ On Android:
 - Reading where your photos were taken takes longer than on an iPhone, because Android gives each photo's place only with its full details.
 - Screenshots are left out by their names ("Screenshot_…"), since Android doesn't mark them.
 - Downloads are added from your Downloads folder or Google Drive. Lifekeeper reads them and never deletes them.
-- The service steps under "Add more" are Android's where they differ, for example WhatsApp's "⋮ → More → Export chat".
+- The service steps under My data → "Add chats, posts and music" are Android's where they differ, for example WhatsApp's "⋮ → More → Export chat".
 
 ## 1. Try it on your Android phone (free)
 

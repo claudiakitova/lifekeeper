@@ -29,7 +29,7 @@ The tests need nothing but Node 22.
 | `src/core/` | Plain TypeScript with no phone code, tested with Node: the export readers (`readers.ts`), zips of any size (`zip.ts`), Python-like text and CSV (`text.ts`), places, homes and trips (`places.ts`), the timeline (`life.ts`), On this day, life so far, lately and coming up (`moments.ts`), the made-up life and the list of services. |
 | `src/data/` | The phone: reading the photo library, taking in downloads from Files (`imports.ts`), keeping JSON files in the app's folder, loading the town list, and Mira's made-up life (`sample-life.json`, made by `npm run sample`). |
 | `src/ui/` | Shared pieces: the colors, text, cards, buttons, and the state every screen shares (`LifeContext`). |
-| `src/app/` | The screens, one file each ([Expo Router](https://docs.expo.dev/router/introduction/)). |
+| `src/app/` | The screens, one file each ([Expo Router](https://docs.expo.dev/router/introduction/)): the five tabs in `(tabs)/`, and the year, month, photo, note, Where I lived and Add chats screens that open over them. |
 | `tests/` | Node tests, and `fixtures/`: what the Python toolkit answers, made by `scripts/make_fixtures.py`. `walk.ts` walks a folder of exports the way the toolkit does. |
 | `store/` | App Store texts, the privacy policy, notes for App Review. |
 

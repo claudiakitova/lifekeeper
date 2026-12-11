@@ -3,17 +3,12 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { noteDate, SHORT, when } from '../core/dates.ts';
+import { noteDate, SHORT } from '../core/dates.ts';
 import { homeRuns } from '../core/life.ts';
 import { Button, Card, Chip, Screen, T } from '../ui/kit';
 import { newId, useLife } from '../ui/LifeContext';
+import { period } from '../ui/parts';
 import { useColors } from '../ui/theme';
-
-function period(from: string, until: string): string {
-  const a = when(from);
-  const b = until ? when(until) : 'now';
-  return a === b ? a : `${a} – ${b}`;
-}
 
 export default function Homes() {
   const { life, homes, saveHome, deleteHome } = useLife();

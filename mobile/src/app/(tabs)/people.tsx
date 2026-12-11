@@ -4,10 +4,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { count, when } from '../core/dates.ts';
-import { Button, Card, Chip, Screen, T } from '../ui/kit';
-import { useLife } from '../ui/LifeContext';
-import { useColors } from '../ui/theme';
+import { count, when } from '../../core/dates.ts';
+import { Button, Card, Chip, Screen, T, Title } from '../../ui/kit';
+import { useLife } from '../../ui/LifeContext';
+import { useColors } from '../../ui/theme';
 
 export default function People() {
   const { life } = useLife();
@@ -16,21 +16,25 @@ export default function People() {
   const people = (life?.people ?? []).filter((p) => groups || !p.group).slice(0, 60);
   if (!life?.people.length) {
     return (
-      <Screen padTop={false}>
+      <Screen tab>
+        <Title title="People" />
         <Card>
           <T kind="subheading">No chats yet</T>
           <T kind="small" soft>
-            Add your WhatsApp, Telegram, Messenger or Instagram chats under Add more. Lifekeeper reads who you talked to and
-            when, not what you wrote.
+            Add your WhatsApp, Telegram, Messenger or Instagram chats. Lifekeeper reads who you talked to and when, not what
+            you wrote.
           </T>
-          <Button title="Add more" kind="plain" onPress={() => router.push('/more')} />
+          <Button title="Add my chats" kind="plain" onPress={() => router.push('/more')} />
         </Card>
       </Screen>
     );
   }
   return (
-    <Screen padTop={false}>
-      <T soft>The people you wrote to most, with the first and the last time.</T>
+    <Screen tab>
+      <Title title="People" />
+      <T kind="small" soft>
+        The people you wrote to most, with the first and the last time. Tap someone to open the year you wrote most.
+      </T>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip title="People" on={!groups} onPress={() => setGroups(false)} />
         <Chip title="With group chats" on={groups} onPress={() => setGroups(true)} />

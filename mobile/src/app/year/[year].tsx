@@ -1,15 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { count, MONTH_NAMES } from '../../core/dates.ts';
-import { Button, Card, Screen, T, Thumb } from '../../ui/kit';
+import type { MonthView } from '../../core/life.ts';
+import { Button, Screen, T } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
-import { MonthFacts, NoteLine } from '../../ui/parts';
-import { useColors } from '../../ui/theme';
+import { MonthFacts, NoteLine, Strip } from '../../ui/parts';
+import { space, useColors } from '../../ui/theme';
 
 export default function Year() {
   const { year: key } = useLocalSearchParams<{ year: string }>();
-  const { life, photos, source } = useLife();
+  const { life } = useLife();
   const c = useColors();
   const year = life?.years.find((y) => y.year === key);
   if (!year) {
@@ -26,40 +27,12 @@ export default function Year() {
     <Screen padTop={false}>
       <T kind="title">{year.year}</T>
       {year.line ? <T>{year.line}</T> : null}
-      {year.home ? <T soft>Home: {year.home}</T> : null}
+      {year.home ? <T kind="small" soft>Home: {year.home}</T> : null}
       {year.yearNotes.map((note) => (
         <NoteLine key={note.id} note={note} showDate={false} />
       ))}
       {year.months.map((month) => (
-        <Card key={month.month}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push(`/month/${month.month}`)}
-            style={{ flexDirection: 'row', alignItems: 'baseline' }}
-          >
-            <T kind="subheading" style={{ flex: 1 }}>
-              {MONTH_NAMES[Number(month.month.slice(5)) - 1]}
-            </T>
-            <T kind="small" soft>
-              {month.photos ? `${count(month.photos, 'photo')} ›` : '›'}
-            </T>
-          </Pressable>
-          <MonthFacts month={month} />
-          {month.photoIds.length ? (
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              {month.photoIds.slice(0, 5).map((id) => (
-                <Thumb
-                  key={id}
-                  id={id}
-                  size={56}
-                  sample={source === 'sample'}
-                  place={photos.get(id)?.place}
-                  onPress={() => router.push({ pathname: '/photo/[id]', params: { id } })}
-                />
-              ))}
-            </View>
-          ) : null}
-        </Card>
+        <MonthCard key={month.month} month={month} />
       ))}
       <Button title={`Add a note for ${year.year}`} kind="plain" onPress={() => router.push({ pathname: '/note', params: { date: year.year } })} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
@@ -79,3 +52,33 @@ export default function Year() {
     </Screen>
   );
 }
+
+/** A month of the year: tap anywhere on it to open the month with all its photos. */
+function MonthCard({ month }: { month: MonthView }) {
+  const c = useColors();
+  const name = MONTH_NAMES[Number(month.month.slice(5)) - 1];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}${month.photos ? `, ${count(month.photos, 'photo')}` : ''}`}
+      accessibilityHint="Opens the month"
+      onPress={() => router.push(`/month/${month.month}`)}
+      style={({ pressed }) => [styles.month, { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.8 : 1 }]}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+        <T kind="subheading" style={{ flex: 1 }}>
+          {name}
+        </T>
+        <T kind="small" soft>
+          {month.photos ? `${count(month.photos, 'photo')} ›` : '›'}
+        </T>
+      </View>
+      <Strip ids={month.photoIds} n={5} />
+      <MonthFacts month={month} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  month: { borderWidth: 1, borderRadius: space.radius, padding: 18, gap: 10 },
+});

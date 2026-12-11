@@ -3,13 +3,68 @@
 
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { count, span, when } from '../core/dates.ts';
-import { moodLine, tripPlaces, type MonthView, type Note } from '../core/life.ts';
+import { moodLine, tripPlaces, type Life, type MonthView, type Note, type YearView } from '../core/life.ts';
 import type { Trip } from '../core/places.ts';
-import { T } from './kit';
-import { useColors } from './theme';
+import { T, Thumb } from './kit';
+import { useLife } from './LifeContext';
+import { space, useColors } from './theme';
+
+/** A row of photos that fills the width it's given: the same size in every card, however many there are. */
+export function Strip({ ids, n = 4, onPress }: { ids: string[]; n?: number; onPress?: (id: string) => void }) {
+  const { photos, source } = useLife();
+  const window = useWindowDimensions();
+  const [width, setWidth] = useState(Math.min(window.width, 700) - space.gutter * 2 - 38); // a card's inside, until measured
+  const gap = 6;
+  const size = Math.max(0, Math.floor((width - gap * (n - 1)) / n));
+  if (!ids.length) return null;
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', gap }}>
+      {ids.slice(0, n).map((id) => (
+        <Thumb
+          key={id}
+          id={id}
+          size={size}
+          sample={source === 'sample'}
+          place={photos.get(id)?.place}
+          onPress={onPress ? () => onPress(id) : undefined}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** A few photos spread across the year, not four from January. */
+export function pickAcross(year: YearView, n: number): string[] {
+  const months = year.months.filter((m) => m.photoIds.length);
+  if (!months.length) return [];
+  const picked: string[] = [];
+  for (let i = 0; i < n && i < months.length * 3; i++) {
+    const month = months[Math.floor((i * months.length) / n) % months.length];
+    const id = month.photoIds[Math.floor((month.photoIds.length * ((i % 3) + 1)) / 4)];
+    if (id && !picked.includes(id)) picked.push(id);
+  }
+  return picked;
+}
+
+/** A few photos from a trip's days, spread from the first day to the last. */
+export function tripPhotos(trip: Trip, life: Life, photos: Map<string, { day: string }>, n: number): string[] {
+  const ids: string[] = [];
+  let month = trip.start.slice(0, 7);
+  const last = trip.end.slice(0, 7);
+  while (month <= last) {
+    for (const id of life.months.get(month)?.photoIds ?? []) {
+      const day = photos.get(id)?.day;
+      if (day && trip.start <= day && day <= trip.end) ids.push(id);
+    }
+    const [y, m] = month.split('-').map(Number);
+    month = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+  }
+  if (ids.length <= n) return ids;
+  return Array.from({ length: n }, (_, i) => ids[Math.floor((i * ids.length) / n)]);
+}
 
 export function NoteLine({ note, showDate = true }: { note: Note; showDate?: boolean }) {
   const c = useColors();
@@ -36,10 +91,10 @@ export function NoteLine({ note, showDate = true }: { note: Note; showDate?: boo
 }
 
 /** "label  value": the page's way of showing a fact in a month ("where Berlin (12 photos)"). */
-export function Fact({ label, children }: { label: string; children: ReactNode }) {
+export function Fact({ label, children, width = 80 }: { label: string; children: ReactNode; width?: number }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
-      <T kind="small" soft style={{ width: 80 }}>
+      <T kind="small" soft style={{ width }}>
         {label}
       </T>
       <T kind="small" style={{ flex: 1 }}>
@@ -79,6 +134,13 @@ export function Folded({ label, items, glimpse }: { label: string; items: { key:
         : null}
     </View>
   );
+}
+
+/** "Jan 2019 – Aug 2025", or "Jan 2019 – now" while it lasts. */
+export function period(from: string, until: string): string {
+  const a = when(from);
+  const b = until ? when(until) : 'now';
+  return a === b ? a : `${a} – ${b}`;
 }
 
 export function tripLine(trip: Trip): string {

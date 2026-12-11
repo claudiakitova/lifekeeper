@@ -4,11 +4,11 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { count, monthTitle, when } from '../core/dates.ts';
-import { comingUp, inWords, lately, plans } from '../core/moments.ts';
-import { Button, Card, Screen, T } from '../ui/kit';
-import { useLife } from '../ui/LifeContext';
-import { NoteLine } from '../ui/parts';
+import { count, monthTitle, when } from '../../core/dates.ts';
+import { comingUp, inWords, lately, plans } from '../../core/moments.ts';
+import { Button, Card, Label, Screen, T, Title } from '../../ui/kit';
+import { useLife } from '../../ui/LifeContext';
+import { NoteLine } from '../../ui/parts';
 
 export default function Now() {
   const { life, today } = useLife();
@@ -19,11 +19,10 @@ export default function Now() {
   const period = recent ? (recent.since === recent.until ? monthTitle(recent.until) : `${monthTitle(recent.since)} – ${monthTitle(recent.until)}`) : '';
   const stale = recent && recent.until < today.slice(0, 7);
   return (
-    <Screen padTop={false}>
+    <Screen tab>
+      <Title title="Now" />
       <Card>
-        <T kind="tiny" soft>
-          LATELY
-        </T>
+        <Label>Lately</Label>
         {recent ? (
           <View style={{ gap: 6 }}>
             <T kind="small" soft>
@@ -48,9 +47,7 @@ export default function Now() {
       </Card>
 
       <Card>
-        <T kind="tiny" soft>
-          COMING UP
-        </T>
+        <Label>Coming up</Label>
         {soon.length ? (
           soon.slice(0, 10).map((item, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
@@ -70,9 +67,7 @@ export default function Now() {
       </Card>
 
       <Card>
-        <T kind="tiny" soft>
-          MY PLANS
-        </T>
+        <Label>My plans</Label>
         {ahead.length ? (
           ahead.map((note) => <NoteLine key={note.id} note={note} />)
         ) : (
