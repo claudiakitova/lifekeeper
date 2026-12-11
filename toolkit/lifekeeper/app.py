@@ -6,7 +6,7 @@ a web engine it falls back to a plain Tk window.
     python app.py                         # the window
     python app.py EXPORTS --out my.html   # no window: the same as lifekeeper.py
 
-.github/workflows/release.yml builds this into a double-click app for Windows and Mac. Nothing is sent anywhere unless you choose Google Gemini for answers.
+.github/workflows/release.yml builds this into a double-click app for Windows and Mac. Nothing is sent anywhere unless you choose Google Gemini for answers, or press Send to my phone (then only to your phone, over your Wi-Fi).
 """
 import json
 import sys
@@ -321,7 +321,7 @@ class Api(FacesApi, CollectApi):
     """What the window's page can ask Python to do. Each call runs in its own thread, so the window stays responsive."""
 
     def __init__(self):
-        self._window, self._out, self._records = None, None, None
+        self._window, self._out, self._records, self._life, self._offer = None, None, None, None, None
 
     def choose_folder(self):
         import webview
@@ -329,6 +329,8 @@ class Api(FacesApi, CollectApi):
         return chosen[0] if chosen else None
 
     def make_page(self, folder, name):
+        if self._offer:  # a link from before has the old page in it
+            self._offer.stop()
         try:
             out, life = make_page(folder, name or "")
         except Exception as error:  # said in plain words in the window, not as a crash
@@ -337,13 +339,35 @@ class Api(FacesApi, CollectApi):
             from . import ask
         except ImportError:
             import ask
-        self._out, self._records = out, ask.records(life)
+        self._out, self._records, self._life = out, ask.records(life), life
         webbrowser.open(out.as_uri())
         return {"out": str(out)}
 
     def open_page(self):
         if self._out:
             webbrowser.open(self._out.as_uri())
+
+    def send_to_phone(self):
+        """Puts everything on the page into one file next to it and offers it on the home Wi-Fi (send.py): a QR code to scan."""
+        try:
+            from . import qr, send
+        except ImportError:
+            import qr
+            import send
+        if not self._life:
+            return {"error": "Make your page first."}
+        if self._offer:
+            self._offer.stop()
+        path = self._out.with_name("my-life.lifekeeper.json")
+        try:
+            path.write_text(json.dumps(lifekeeper.snapshot(self._life), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            self._offer = send.Offer(path)
+        except OSError as error:
+            return {"error": str(error)}
+        return {"qr": qr.svg(self._offer.link), "link": self._offer.link, "until": self._offer.until}
+
+    def phone_status(self):
+        return self._offer.status if self._offer else "none"
 
     def ask(self, question, mode, value):
         try:

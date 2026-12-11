@@ -1424,7 +1424,7 @@ SNAPSHOT_VERSION = 1
 
 
 def snapshot(life):
-    """Everything the page knows, as one file the iPhone app opens (Add more → Add files), so a life read on a computer can
+    """Everything the page knows, as one file the phone app opens (from Send to my phone, or Add files), so a life read on a computer can
     go to the phone. Every dict becomes a list of pairs, so the order things were found in survives JSON, and the phone
     works out trips and homes exactly as the page does. Photos are counts by month and place, not pictures."""
     pairs = lambda d: [[key, value] for key, value in d.items()]  # noqa: E731
@@ -1450,7 +1450,8 @@ def main():
     parser.add_argument("--json", help="also write what was found as JSON")
     parser.add_argument("--me", action="append", default=[], help="your name as it appears in chats (repeat for each spelling)")
     parser.add_argument("--title", default="My life at a glance")
-    parser.add_argument("--snapshot", help="also write a file for the iPhone app (for example my-life.lifekeeper.json)")
+    parser.add_argument("--snapshot", help="also write a file for the phone app (for example my-life.lifekeeper.json)")
+    parser.add_argument("--phone", action="store_true", help="then send that file to your phone over the home Wi-Fi: scan the code with its camera")
     args = parser.parse_args()
     if not Path(args.exports).is_dir():
         sys.exit(f"Not a folder: {args.exports}")
@@ -1466,9 +1467,16 @@ def main():
             "calendar": life.calendar, "kept": life.kept, "searches": life.searches, "asked_ai": life.asked,
             "hours": life.hours, "moods": life.moods, "diary": life.diary, "stories": life.stories, "comments": life.comments,
             "periods": life.periods, "read": life.read, "not_read": life.skipped}, ensure_ascii=False, indent=1), encoding="utf-8")
-    if args.snapshot:
-        Path(args.snapshot).write_text(json.dumps(snapshot(life), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    phone_file = args.snapshot or (Path(args.out).with_name("my-life.lifekeeper.json") if args.phone else None)
+    if phone_file:
+        Path(phone_file).write_text(json.dumps(snapshot(life), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {args.out}. Read: {counted(life.read)}" + (f". Not read: {counted(life.skipped)}" if life.skipped else ""))
+    if args.phone:
+        try:
+            from . import send
+        except ImportError:
+            import send
+        send.offer_in_terminal(phone_file)
 
 
 if __name__ == "__main__":

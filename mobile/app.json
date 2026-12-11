@@ -12,6 +12,12 @@
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Lifekeeper gets your life from Lifekeeper on your computer over your Wi-Fi, when you open the link your computer shows.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
       }
     },
     "android": {
@@ -59,6 +65,7 @@
         }
       ],
       "./plugins/with-android-signing.js",
+      "./plugins/with-home-network.js",
       "expo-font"
     ],
     "experiments": {

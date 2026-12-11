@@ -10,10 +10,15 @@ import type { Towns } from '../core/places.ts';
 import { bump, FileLife, lifeFromJson, lifeToJson, readFiles } from '../core/readers.ts';
 import { sampleFromJson } from '../core/sample.ts';
 import type { SourceState } from '../core/sources.ts';
+import type { File } from 'expo-file-system';
+
+import { isLifeFile, type ComputerLink } from '../core/link.ts';
 import {
   addDownload,
   downloadFiles,
+  fetchFromComputer,
   forgetDownload,
+  forgetFetched,
   loadDownloads,
   pickDownloads,
   saveDownloads,
@@ -61,6 +66,8 @@ type Value = {
   startWithSample: () => Promise<void>;
   readAgain: () => Promise<void>;
   addDownloads: () => Promise<string | null>;
+  /** The file from Send to my phone on a computer: null when it's in, or what went wrong. */
+  addFromComputer: (link: ComputerLink) => Promise<string | null>;
   removeDownload: (id: string) => Promise<void>;
   setMe: (names: string[]) => Promise<void>;
   saveNote: (note: Note) => void;
@@ -260,10 +267,12 @@ export function LifeProvider({ children }: { children: ReactNode }) {
     setMode('ready');
   }, [keepSettings, settings]);
 
-  const addDownloads = useCallback(async () => {
-    const picked = await pickDownloads();
-    if (!picked.length) return null;
+  /** Takes in files: the text parts of each are kept on the phone, then everything is read again together. A newer
+   * file from Lifekeeper on a computer replaces the older one, so nothing is counted twice. */
+  const addThese = useCallback(async (picked: File[]) => {
     let list = downloads;
+    const replaced = picked.some((file) => isLifeFile(file.name)) ? list.filter((d) => d.files.some((f) => isLifeFile(f.name))) : [];
+    list = list.filter((d) => !replaced.includes(d));
     const added: Download[] = [];
     try {
       for (const file of picked) {
@@ -274,18 +283,44 @@ export function LifeProvider({ children }: { children: ReactNode }) {
         setDownloads(list);
         await saveDownloads(list);
       }
+      for (const d of replaced) forgetDownload(d); // only once the newer one is safely in
       setImporting({ label: 'everything together', done: 0, total: 0 });
       const before = files.read;
       const life = await readDownloads(list, settings.me);
       const gained = [...life.read].filter(([key, n]) => n > (before.get(key) ?? 0));
       if (!added.some((d) => d.files.length)) return 'Lifekeeper found nothing it reads in that file.';
-      return gained.length ? null : 'Lifekeeper kept the file, but found nothing with a date in it yet.';
+      return gained.length || replaced.length ? null : 'Lifekeeper kept the file, but found nothing with a date in it yet.';
     } catch (error) {
       return `That file couldn't be read. ${error instanceof Error ? error.message : ''}`.trim();
     } finally {
       setImporting(null);
     }
   }, [downloads, files, readDownloads, settings.me]);
+
+  const addDownloads = useCallback(async () => {
+    const picked = await pickDownloads();
+    return picked.length ? addThese(picked) : null;
+  }, [addThese]);
+
+  const addFromComputer = useCallback(
+    async (link: ComputerLink) => {
+      setImporting({ label: 'your life from the computer', done: 0, total: 0 });
+      let file: File;
+      try {
+        file = await fetchFromComputer(link.url, link.name);
+      } catch {
+        setImporting(null);
+        forgetFetched();
+        return 'Your phone couldn’t reach the computer. Check that both are on the same Wi-Fi and that the computer still shows the code, then try again.';
+      }
+      try {
+        return await addThese([file]);
+      } finally {
+        forgetFetched();
+      }
+    },
+    [addThese],
+  );
 
   const removeDownload = useCallback(
     async (id: string) => {
@@ -425,6 +460,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
     startWithSample,
     readAgain,
     addDownloads,
+    addFromComputer,
     removeDownload,
     setMe,
     saveNote,

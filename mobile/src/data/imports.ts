@@ -145,6 +145,28 @@ export function forgetDownload(download: Download): void {
   if (dir.exists) dir.delete();
 }
 
+function fetched(): Directory {
+  return new Directory(Paths.cache, 'lifekeeper', 'from-computer');
+}
+
+/** Downloads the file Lifekeeper on a computer offers on the home Wi-Fi (Send to my phone) into the app's cache, to be
+ * taken in like a picked file. Only links checked by fromComputer() come here. */
+export async function fetchFromComputer(url: string, name: string): Promise<File> {
+  const dir = new Directory(fetched(), Date.now().toString(36));
+  dir.create({ intermediates: true, idempotent: true });
+  return File.downloadFileAsync(url, new File(dir, name));
+}
+
+/** The downloaded copy goes once it's taken in: what Lifekeeper keeps of it is with the other downloads. */
+export function forgetFetched(): void {
+  try {
+    const dir = fetched();
+    if (dir.exists) dir.delete();
+  } catch {
+    // it's only the cache
+  }
+}
+
 /** Python sorts paths part by part ("a/b" before "a-b/c"); the files are read in that order, as on a computer. */
 function byParts(a: string, b: string): number {
   const x = a.split('/');

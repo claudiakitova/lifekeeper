@@ -27,6 +27,7 @@ export default function Layout() {
           <Stack.Screen name="photo/[id]" options={{ title: '' }} />
           <Stack.Screen name="homes" options={{ title: 'Where I lived' }} />
           <Stack.Screen name="more" options={{ title: 'Add chats, posts, music' }} />
+          <Stack.Screen name="add" options={{ title: 'From my computer' }} />
           <Stack.Screen name="note" options={{ presentation: 'modal', title: 'A note of my own' }} />
         </Stack>
       </LifeProvider>
