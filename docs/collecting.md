@@ -39,7 +39,7 @@ Download a copy of your data instead of only giving a service access to it. A co
 
 ### Start with the slow ones
 
-Google Takeout, Facebook and Instagram take hours to days. Request them first, then do the quick ones while you wait. [Step-by-step guides](download-your-data/).
+Google Takeout, Facebook and Instagram take hours to days. Request them first, then do the quick ones while you wait. [Step-by-step guides](download-your-data/). The Lifekeeper app's Get your data card lists them in this order and moves each one into your folder when it arrives.
 
 ### Keep originals exactly as they came
 

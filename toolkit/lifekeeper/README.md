@@ -4,7 +4,7 @@ Lifekeeper reads a folder of exports and writes one HTML page: your years, month
 
 ## The app (Windows, Mac)
 
-Download it from [Releases](https://github.com/claudiakitova/lifekeeper/releases), double-click it, choose your exports folder, and press "Make my page". The page is saved next to that folder as `my-life.html` and opens in your browser. After that you can find the people in your photos and ask questions in the same window.
+Download it from [Releases](https://github.com/claudiakitova/lifekeeper/releases), double-click it, choose your exports folder, and press "Make my page". The page is saved next to that folder as `my-life.html` and opens in your browser. The first card, Get your data, helps you collect your exports ([how](#getting-your-data)). After that you can find the people in your photos and ask questions in the same window.
 
 The app is not signed. The first time, Windows says "Windows protected your PC" (choose **More info** → **Run anyway**), and a Mac asks you to right-click the app and choose **Open**.
 
@@ -18,6 +18,29 @@ python lifekeeper.py path/to/your/exports --out my-life.html
 
 `python app.py` opens the same window as the app.
 
+## Getting your data
+
+Services don't let any app download your data for you: you ask on each one's page, and they email you a link when your copy is ready. In the app, the Get your data card opens those pages in the order to ask them (the slow ones first) and remembers the day you asked. If you let it watch your Downloads folder, it shows each export when it arrives and moves it into your exports folder when you press Move to my folder, into a folder named after the service and the month (`google-2026-12`), as it came. It looks only at file names and at the list of files inside zips. From the command line:
+
+```
+python collect.py                            # the exports waiting in your Downloads folder
+python collect.py path/to/your/exports --move   # move them into your exports folder
+```
+
+### iPhone messages
+
+An iPhone backup on your computer holds your iMessages, texts and every WhatsApp chat. To make one, connect the iPhone and open the Apple Devices app or iTunes (Windows) or Finder (Mac), choose "Back up all of the data on your iPhone to this computer", then "Back Up Now". Then press Find backups in the app, or:
+
+```
+python iphone.py                             # the iPhone backups on this computer
+python iphone.py path/to/your/exports        # copy the newest one's messages into your exports folder
+python iphone.py path/to/your/exports --mac  # on a Mac: Messages and Contacts from the Mac itself
+```
+
+The messages, the WhatsApp chats and your contacts (which put names on numbers) are copied into `iphone-2026-12`, the month of the backup. The backup isn't changed. An encrypted backup needs its password and `pip install iphone_backup_decrypt`. On a Mac, Lifekeeper needs Full Disk Access to read backups and Messages. Photos aren't copied: with iCloud Photos on, they aren't in the backup.
+
+Lifekeeper reads `sms.db`, `chat.db` and `ChatStorage.sqlite` wherever they are in your folder, without changing them. Reactions and group notices aren't counted, and people not in your contacts show as "an unknown number". Keep older copies: a message that is in two of them counts once, and a WhatsApp chat you also exported by hand is read from the backup only.
+
 ## What it reads
 
 Put your exports in one folder, as they came. Zips can stay zipped. For step-by-step instructions see [Download your data](../../docs/download-your-data/), and for the full list of sources see [Sources](../../docs/sources.md).
@@ -28,6 +51,7 @@ Put your exports in one folder, as they came. Zips can stay zipped. For step-by-
 | Google location history (Takeout, or the phone's Timeline export) | Places you visited |
 | Telegram (`result.json`), WhatsApp (`.txt`), Messenger and Instagram (`message_1.json`) | Who you talked to, and when |
 | Android texts (the "SMS Backup & Restore" app's `.xml`) | The same, by contact. Phone numbers are not shown on the page |
+| iPhone messages and every WhatsApp chat (`sms.db`, `ChatStorage.sqlite`, copied from an iPhone backup), Messages on a Mac (`chat.db`) | Who you talked to, and when, with names from your contacts. Phone numbers are not shown on the page |
 | Gmail (Takeout's `.mbox`, unzipped) | The people you wrote to (only mail you sent) |
 | Facebook, Instagram and X posts | Your posts, with dates. Retweets are left out |
 | Calendars (`.ics`), Google Keep | Appointments, trips, notes |
