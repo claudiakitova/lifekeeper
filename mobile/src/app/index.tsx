@@ -111,6 +111,17 @@ function Timeline() {
         <T kind="title" style={{ flex: 1 }}>
           {sample ? `${SAMPLE_PERSON.split(' ')[0]}'s life` : 'My life'}
         </T>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="My data: what's kept, read again, start over"
+          onPress={() => router.push('/about')}
+          hitSlop={8}
+          style={({ pressed }) => [styles.mine, { backgroundColor: c.accent, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <T kind="small" style={{ color: c.onAccent, fontWeight: '600' }}>
+            My data
+          </T>
+        </Pressable>
       </View>
 
       {sample ? (
@@ -153,7 +164,6 @@ function Timeline() {
         <Action title="Trips" detail={life.trips.length ? count(life.trips.length, 'trip') : 'none yet'} onPress={() => router.push('/trips')} />
         <Action title="Where I lived" detail="homes, by year" onPress={() => router.push('/homes')} />
         <Action title="Add more" detail="chats, posts, music" onPress={() => router.push('/more')} />
-        <Action title="My data" detail="what's kept, read again, start over" onPress={() => router.push('/about')} />
       </View>
 
       {!sample && !usesPhotos && canReadPhotos ? (
@@ -323,6 +333,7 @@ function pickAcross(year: YearView, n: number): string[] {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  mine: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999 },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden', marginVertical: 8 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   action: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: space.radius, padding: 14, gap: 2 },
