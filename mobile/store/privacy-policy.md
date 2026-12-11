@@ -1,6 +1,6 @@
 # Lifekeeper for iPhone: privacy policy
 
-Last updated: Nov 30, 2026
+Last updated: Dec 11, 2026
 
 Lifekeeper doesn't collect any information about you. Everything it reads and keeps stays on your iPhone.
 
@@ -37,7 +37,7 @@ Lifekeeper collects nothing from anyone, children included.
 
 ## Changes
 
-If this policy changes, the new version will be posted here with its date. Earlier versions stay in this repository's history.
+If this policy changes, the new version will be posted on https://nubifere.com/lifekeeper/privacy/ with its date. Earlier versions stay in the history of this file on GitHub.
 
 ## Contact
 

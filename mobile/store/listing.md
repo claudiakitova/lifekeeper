@@ -51,9 +51,9 @@ Primary: Lifestyle. Secondary: Photo & Video.
 
 ## URLs
 
-- Support: https://github.com/claudiakitova/lifekeeper/issues
-- Marketing: https://github.com/claudiakitova/lifekeeper
-- Privacy policy: https://github.com/claudiakitova/lifekeeper/blob/main/mobile/store/privacy-policy.md
+- Support: https://nubifere.com/lifekeeper/
+- Marketing: https://nubifere.com/lifekeeper/
+- Privacy policy: https://nubifere.com/lifekeeper/privacy/
 
 ## Copyright
 
