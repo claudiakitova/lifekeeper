@@ -144,7 +144,7 @@ function MyName() {
         value={value}
         onChangeText={setValue}
         placeholder="Your name (you can leave it empty)"
-        placeholderTextColor={c.faint}
+        placeholderTextColor={c.soft}
         autoCapitalize="words"
         accessibilityLabel="My name in chats"
       />

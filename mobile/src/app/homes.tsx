@@ -102,7 +102,7 @@ export default function Homes() {
             value={place}
             onChangeText={setPlace}
             placeholder="Town"
-            placeholderTextColor={c.faint}
+            placeholderTextColor={c.soft}
             accessibilityLabel="Town"
             autoCapitalize="words"
           />
@@ -148,7 +148,7 @@ function YearMonth({
         onChangeText={(v) => setYear(v.replace(/\D/g, '').slice(0, 4))}
         keyboardType="number-pad"
         placeholder="Year"
-        placeholderTextColor={c.faint}
+        placeholderTextColor={c.soft}
         accessibilityLabel="Year"
       />
       {year.length === 4 ? (

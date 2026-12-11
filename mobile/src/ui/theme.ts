@@ -98,7 +98,7 @@ export const type = {
   subheading: { fontSize: 17, lineHeight: 22, fontWeight: '600' as const },
   body: { fontSize: 17, lineHeight: 24 },
   small: { fontSize: 15, lineHeight: 21 },
-  tiny: { fontSize: 13, lineHeight: 18 },
+  tiny: { fontSize: 14, lineHeight: 19 },
   number: { fontFamily: rounded, fontSize: 24, lineHeight: 28, fontWeight: '700' as const },
 };
 

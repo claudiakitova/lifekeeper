@@ -25,7 +25,18 @@ export default function MyData() {
 
       <Card>
         <Label color={c.accent}>{sample ? `What Lifekeeper read for ${SAMPLE_PERSON.split(' ')[0]}` : 'What Lifekeeper has read'}</Label>
-        <T kind="small">{read ? `${read}.` : 'Nothing yet.'}</T>
+        {read ? (
+          // one count a line, in two columns: easier to take in than one long sentence
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
+            {read.split(', ').map((item) => (
+              <T key={item} kind="small" style={{ width: '50%', paddingRight: 8 }}>
+                {item}
+              </T>
+            ))}
+          </View>
+        ) : (
+          <T kind="small">Nothing yet.</T>
+        )}
         {skipped ? (
           <T kind="tiny" soft>
             Not read: {skipped}.

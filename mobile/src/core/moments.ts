@@ -71,7 +71,7 @@ export function lifeSoFar(life: Life, photos: Map<string, PhotoRecord>): SoFar |
   const longest = [...life.trips].sort((a, b) => b.days - a.days)[0] ?? null;
   const facts = [
     life.photos ? count(life.photos, 'photo') : '',
-    life.people.length ? count(life.people.filter((p) => !p.group).length, 'person', 'people') + ' you wrote to' : '',
+    life.people.length ? count(life.people.filter((p) => !p.group).length, 'person', 'people') + ' I wrote to' : '',
     life.messages ? count(life.messages, 'message') : '',
     life.trips.length ? count(life.trips.length, 'trip') : '',
     countries.length ? count(countries.length, 'country', 'countries') : '',
