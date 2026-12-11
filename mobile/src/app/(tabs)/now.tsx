@@ -4,11 +4,25 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { count, monthTitle, when } from '../../core/dates.ts';
+import { count, monthTitle, SHORT, when } from '../../core/dates.ts';
 import { comingUp, inWords, lately, plans } from '../../core/moments.ts';
-import { Button, Card, Label, Screen, T, Title } from '../../ui/kit';
+import { Button, Card, DateBadge, Heading, Icon, Screen, T, Title, type IconName } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
 import { NoteLine } from '../../ui/parts';
+import { hue, type Hue } from '../../ui/theme';
+
+function Line({ icon, tint, children }: { icon: IconName; tint: Hue; children: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+      <View style={{ width: 20, alignItems: 'center', paddingTop: 2 }}>
+        <Icon name={icon} size={16} color={hue[tint]} />
+      </View>
+      <T kind="small" style={{ flex: 1 }}>
+        {children}
+      </T>
+    </View>
+  );
+}
 
 export default function Now() {
   const { life, today } = useLife();
@@ -20,24 +34,28 @@ export default function Now() {
   const stale = recent && recent.until < today.slice(0, 7);
   return (
     <Screen tab>
-      <Title title="Now" />
+      <Title title="Now" sub={when(today)} />
+
+      <Heading title="Lately" detail={period || undefined} />
       <Card>
-        <Label>Lately</Label>
         {recent ? (
-          <View style={{ gap: 6 }}>
-            <T kind="small" soft>
-              {period}
-              {stale ? '. Add newer downloads to see your life now.' : ''}
-            </T>
-            {recent.people.length ? <T kind="small">In touch most with {recent.people.map(([name]) => name).join(', ')}.</T> : null}
-            {recent.newer.length ? <T kind="small">New in your life: {recent.newer.join(', ')}.</T> : null}
-            {recent.drifted.map((d) => (
-              <T kind="small" key={d.name}>
-                You wrote to {d.name} {count(d.then, 'time')} in these months a year before, and {d.now ? count(d.now, 'time') : 'not at all'} now.
+          <View style={{ gap: 10 }}>
+            {stale ? (
+              <T kind="tiny" soft>
+                Add newer downloads to see your life now.
               </T>
+            ) : null}
+            {recent.people.length ? (
+              <Line icon="message" tint="people">{`In touch most with ${recent.people.map(([name]) => name).join(', ')}.`}</Line>
+            ) : null}
+            {recent.newer.length ? <Line icon="ai" tint="trip">{`New in your life: ${recent.newer.join(', ')}.`}</Line> : null}
+            {recent.drifted.map((d) => (
+              <Line key={d.name} icon="past" tint="plain">
+                {`You wrote to ${d.name} ${count(d.then, 'time')} in these months a year before, and ${d.now ? count(d.now, 'time') : 'not at all'} now.`}
+              </Line>
             ))}
-            {recent.music.length ? <T kind="small">Listening to {recent.music.join(', ')}.</T> : null}
-            {recent.places.length ? <T kind="small">Photos from {recent.places.join(', ')}.</T> : null}
+            {recent.music.length ? <Line icon="music" tint="music">{`Listening to ${recent.music.join(', ')}.`}</Line> : null}
+            {recent.places.length ? <Line icon="place" tint="place">{`Photos from ${recent.places.join(', ')}.`}</Line> : null}
           </View>
         ) : (
           <T kind="small" soft>
@@ -46,17 +64,18 @@ export default function Now() {
         )}
       </Card>
 
+      <Heading title="Coming up" detail="next few weeks" />
       <Card>
-        <Label>Coming up</Label>
         {soon.length ? (
           soon.slice(0, 10).map((item, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
-              <T kind="small" soft style={{ width: 92 }}>
-                {inWords(item.day, today)}
-              </T>
-              <T kind="small" style={{ flex: 1 }}>
-                {item.text}
-              </T>
+            <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <DateBadge month={SHORT[Number(item.day.slice(5, 7)) - 1]} day={String(Number(item.day.slice(8, 10)))} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <T kind="small">{item.text}</T>
+                <T kind="tiny" soft>
+                  {item.kind === 'plan' ? `Plan · ${inWords(item.day, today)}` : inWords(item.day, today)}
+                </T>
+              </View>
             </View>
           ))
         ) : (
@@ -66,8 +85,8 @@ export default function Now() {
         )}
       </Card>
 
+      <Heading title="My plans" />
       <Card>
-        <Label>My plans</Label>
         {ahead.length ? (
           ahead.map((note) => <NoteLine key={note.id} note={note} />)
         ) : (
@@ -78,13 +97,10 @@ export default function Now() {
         )}
         <Button
           title="Add a plan"
-          kind="plain"
+          icon="plus"
           onPress={() => router.push({ pathname: '/note', params: { date: String(Number(today.slice(0, 4)) + 1) } })}
         />
       </Card>
-      <T kind="tiny" soft>
-        {when(today)}
-      </T>
     </Screen>
   );
 }

@@ -1,19 +1,34 @@
-// My life: the timeline. Your life so far, this day in past years, and every year with a few of its photos.
+// My life: the timeline. This day in past years, your life so far, and every year with a cover of its photos.
 
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { count, span, thousands, when } from '../../core/dates.ts';
 import { tripPlaces, type YearView } from '../../core/life.ts';
 import { lifeSoFar, onThisDay } from '../../core/moments.ts';
 import { SAMPLE_PERSON } from '../../core/sample.ts';
 import { choosePhotos } from '../../data/photos';
-import { Button, Card, Chip, Gap, Label, Pill, Screen, T, Thumb, Title } from '../../ui/kit';
+import {
+  Button,
+  Card,
+  Heading,
+  Icon,
+  IconTile,
+  Label,
+  Pill,
+  Screen,
+  Segmented,
+  T,
+  TapCard,
+  Thumb,
+  Title,
+  type IconName,
+} from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
-import { Fact, pickAcross, Strip, yearFacts } from '../../ui/parts';
+import { Mosaic, pickAcross, YearFacts, yearFacts } from '../../ui/parts';
 import { Loading } from '../../ui/start';
-import { space, useColors } from '../../ui/theme';
+import { hue, space, useColors, type Hue } from '../../ui/theme';
 
 export default function MyLife() {
   const { life, today, source, access, usesPhotos, startWithPhotos, canReadPhotos, readAgain, importing, photos, newestFirst, changePrefs } =
@@ -22,19 +37,26 @@ export default function MyLife() {
   const days = useMemo(() => (life ? onThisDay(life, today) : []), [life, today]);
   if (!life) return <Loading />;
   const sample = source === 'sample';
+  const years = newestFirst ? [...life.years].reverse() : life.years;
   return (
     <Screen tab>
-      <Title title={sample ? `${SAMPLE_PERSON.split(' ')[0]}'s life` : 'My life'}>
-        <Pill title="Add a note" label="Add a note: a moment, or a plan" onPress={() => router.push('/note')} />
+      <Title
+        title={sample ? `${SAMPLE_PERSON.split(' ')[0]}'s life` : 'My life'}
+        sub={sofar ? [sofar.span, life.photos ? count(life.photos, 'photo') : ''].filter(Boolean).join(' · ') : undefined}
+      >
+        <Pill title="Note" icon="plus" label="Add a note: a moment, or a plan" onPress={() => router.push('/note')} />
       </Title>
 
       {sample ? (
-        <Card tint="note">
-          <T kind="small">
-            This is {SAMPLE_PERSON}, a made-up person. Look around: tap a year, then a month. Notes you add here are only for
-            trying things out.
-          </T>
-          {canReadPhotos ? <Button title="Start my own life" onPress={startWithPhotos} /> : null}
+        <Card tint="accent" style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <IconTile name="ai" tint="people" />
+          <View style={{ flex: 1, gap: 10 }}>
+            <T kind="small">
+              This is {SAMPLE_PERSON}, a made-up person. Tap a year, then a month. Notes you add here are only for trying
+              things out.
+            </T>
+            {canReadPhotos ? <Button title="Start my own life" icon="camera" onPress={startWithPhotos} /> : null}
+          </View>
         </Card>
       ) : null}
       {!sample && usesPhotos && access === 'limited' ? (
@@ -58,8 +80,8 @@ export default function MyLife() {
         </Card>
       ) : null}
 
+      {days.length ? <OnThisDay days={days} sample={sample} today={today} /> : null}
       {sofar ? <SoFarCard sofar={sofar} /> : null}
-      {days.length ? <OnThisDay days={days} sample={sample} /> : null}
 
       {!sample && !usesPhotos && canReadPhotos ? (
         <Card>
@@ -67,7 +89,7 @@ export default function MyLife() {
           <T kind="small" soft>
             Photos show where you were each month, your trips and your homes. Lifekeeper reads only their day and place.
           </T>
-          <Button title="Use my photos" kind="plain" onPress={startWithPhotos} />
+          <Button title="Use my photos" icon="camera" kind="plain" onPress={startWithPhotos} />
         </Card>
       ) : null}
 
@@ -75,22 +97,24 @@ export default function MyLife() {
         <Card>
           <T kind="subheading">Nothing with a date yet</T>
           <T kind="small" soft>
-            Add your chats, posts and music under My data, or write a note of your own. Your timeline starts with the first
-            thing that has a date.
+            Add your chats, posts and music, or write a note of your own. Your timeline starts with the first thing that has
+            a date.
           </T>
-          <Button title="Add chats, posts and music" kind="plain" onPress={() => router.push('/more')} />
+          <Button title="Add chats, posts and music" icon="download" kind="plain" onPress={() => router.push('/more')} />
         </Card>
       ) : (
         <>
-          <Gap size={4} />
-          <View style={styles.order}>
-            <View style={{ flex: 1 }}>
-              <Label>Year by year</Label>
-            </View>
-            <Chip title="Newest first" on={newestFirst} onPress={() => changePrefs({ newestFirst: true })} />
-            <Chip title="Oldest first" on={!newestFirst} onPress={() => changePrefs({ newestFirst: false })} />
-          </View>
-          {(newestFirst ? [...life.years].reverse() : life.years).map((year) => (
+          <Heading title="Year by year">
+            <Segmented
+              value={newestFirst}
+              onChange={(value) => changePrefs({ newestFirst: value })}
+              options={[
+                { title: 'Oldest first', value: false },
+                { title: 'Newest first', value: true },
+              ]}
+            />
+          </Heading>
+          {years.map((year) => (
             <YearCard key={year.year} year={year} />
           ))}
         </>
@@ -99,21 +123,109 @@ export default function MyLife() {
   );
 }
 
+/** This day in other years, as cards to swipe through: a photo from that day, or what happened. */
+function OnThisDay({ days, sample, today }: { days: ReturnType<typeof onThisDay>; sample: boolean; today: string }) {
+  const { photos } = useLife();
+  const c = useColors();
+  return (
+    <View style={{ gap: 10 }}>
+      <Heading title="On this day" detail={when(today).replace(/, \d{4}$/, '')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.gutter }}>
+        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: space.gutter, paddingBottom: 8, paddingTop: 2 }}>
+          {days.slice(0, 8).map((day) => {
+            const shots = day.moments.find((m) => m.kind === 'photos')?.photoIds ?? [];
+            const words = day.moments.filter((m) => m.kind !== 'photos');
+            return (
+              <Pressable
+                key={day.day}
+                accessibilityRole="button"
+                accessibilityLabel={`${count(day.yearsAgo, 'year')} ago, ${when(day.day)}. ${words.map((m) => m.text).join('. ')}`}
+                accessibilityHint="Opens that month"
+                onPress={() => router.push(`/month/${day.day.slice(0, 7)}`)}
+                style={({ pressed }) => [styles.day, { backgroundColor: c.card, boxShadow: c.shadow, opacity: pressed ? 0.85 : 1 }]}
+              >
+                {shots.length ? (
+                  <Thumb id={shots[0]} size={168} height={132} radius={0} sample={sample} place={photos.get(shots[0])?.place} />
+                ) : (
+                  <View style={[styles.dayBlank, { backgroundColor: c.note }]}>
+                    <Icon name={iconFor(words[0]?.kind)} size={30} color={hue[tintFor(words[0]?.kind)]} />
+                  </View>
+                )}
+                <View style={{ padding: 12, gap: 2 }}>
+                  <T kind="subheading">{count(day.yearsAgo, 'year')} ago</T>
+                  <T kind="tiny" soft lines={2}>
+                    {words.length ? words[0].text : `${count(shots.length, 'photo')} · ${day.day.slice(0, 4)}`}
+                  </T>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function iconFor(kind?: string): IconName {
+  const icons: Record<string, IconName> = { trip: 'trip', note: 'note', first: 'message', post: 'post', book: 'book', calendar: 'calendar' };
+  return icons[kind ?? ''] ?? 'past';
+}
+
+function tintFor(kind?: string): Hue {
+  const tints: Record<string, Hue> = { trip: 'trip', note: 'note', first: 'people', post: 'post', book: 'book', calendar: 'calendar' };
+  return tints[kind ?? ''] ?? 'plain';
+}
+
+const STAT: Record<string, [IconName, Hue]> = {
+  photo: ['photo', 'photo'],
+  person: ['people', 'people'],
+  people: ['people', 'people'],
+  message: ['message', 'people'],
+  trip: ['trip', 'trip'],
+  countr: ['globe', 'place'],
+  home: ['home', 'home'],
+  post: ['post', 'post'],
+  note: ['note', 'note'],
+};
+
 function SoFarCard({ sofar }: { sofar: NonNullable<ReturnType<typeof lifeSoFar>> }) {
   const c = useColors();
-  // "4,514 messages" → a big number with its word under it; the longer ones ("6 people you wrote to") keep their words.
+  // "4,514 messages" → a big number with its word under it and an icon in its color.
   const stats = sofar.facts.slice(0, 6).map((fact) => {
     const cut = fact.indexOf(' ');
-    return { n: fact.slice(0, cut), what: fact.slice(cut + 1) };
+    const what = fact.slice(cut + 1);
+    const key = Object.keys(STAT).find((k) => what.startsWith(k)) ?? 'note';
+    return { n: fact.slice(0, cut), what, icon: STAT[key][0], tint: STAT[key][1] };
   });
+  const highlights: { icon: IconName; tint: Hue; label: string; text: string }[] = [];
+  if (sofar.firstPhoto) {
+    const place = sofar.firstPhoto.place ? `, ${sofar.firstPhoto.place}` : '';
+    highlights.push({ icon: 'camera', tint: 'photo', label: 'First photo', text: `${when(sofar.firstPhoto.day)}${place}` });
+  }
+  if (sofar.longestTrip) {
+    const t = sofar.longestTrip;
+    highlights.push({ icon: 'trip', tint: 'trip', label: 'Longest trip', text: `${tripPlaces(t)}, ${count(t.days, 'day')} (${span(t.start, t.end)})` });
+  }
+  if (sofar.closest) {
+    highlights.push({
+      icon: 'message',
+      tint: 'people',
+      label: 'Wrote most to',
+      text: `${sofar.closest.name}, ${count(sofar.closest.messages, 'message')} since ${when(sofar.closest.since)}`,
+    });
+  }
+  if (sofar.favouriteArtist) highlights.push({ icon: 'music', tint: 'music', label: 'Listened to most', text: sofar.favouriteArtist.name });
   return (
-    <Card>
-      <Label>My life so far</Label>
-      <T kind="heading">{sofar.span}</T>
+    <Card style={{ gap: 14 }}>
+      <View style={{ gap: 2 }}>
+        <Label color={c.accent}>My life so far</Label>
+        <T kind="display">{sofar.span}</T>
+      </View>
       <View style={styles.stats}>
         {stats.map((stat) => (
-          <View key={stat.what} style={[styles.stat, { backgroundColor: c.field }]}>
-            <T kind="subheading" lines={1}>
+          <View key={stat.what} style={[styles.stat, { backgroundColor: c.bg }]}>
+            <Icon name={stat.icon} size={15} color={hue[stat.tint]} />
+            <T kind="number" lines={1}>
               {stat.n}
             </T>
             <T kind="tiny" soft lines={2}>
@@ -122,111 +234,61 @@ function SoFarCard({ sofar }: { sofar: NonNullable<ReturnType<typeof lifeSoFar>>
           </View>
         ))}
       </View>
-      <View style={{ gap: 6 }}>
-        {sofar.firstPhoto ? (
-          <Fact label="first photo" width={104}>
-            {when(sofar.firstPhoto.day)}
-            {sofar.firstPhoto.place ? `, ${sofar.firstPhoto.place}` : ''}
-          </Fact>
-        ) : null}
-        {sofar.longestTrip ? (
-          <Fact label="longest trip" width={104}>
-            {tripPlaces(sofar.longestTrip)}, {count(sofar.longestTrip.days, 'day')}
-            <T kind="small" soft>{` (${span(sofar.longestTrip.start, sofar.longestTrip.end)})`}</T>
-          </Fact>
-        ) : null}
-        {sofar.closest ? (
-          <Fact label="wrote most to" width={104}>
-            {sofar.closest.name}
-            <T kind="small" soft>{`, ${count(sofar.closest.messages, 'message')} since ${when(sofar.closest.since)}`}</T>
-          </Fact>
-        ) : null}
-        {sofar.favouriteArtist ? <Fact label="listened most" width={104}>{sofar.favouriteArtist.name}</Fact> : null}
-      </View>
-    </Card>
-  );
-}
-
-function OnThisDay({ days, sample }: { days: ReturnType<typeof onThisDay>; sample: boolean }) {
-  const { photos } = useLife();
-  return (
-    <Card tint="note">
-      <Label>On this day</Label>
-      {days.slice(0, 4).map((day) => (
-        <Pressable
-          key={day.day}
-          accessibilityRole="button"
-          accessibilityHint="Opens that month"
-          onPress={() => router.push(`/month/${day.day.slice(0, 7)}`)}
-          style={({ pressed }) => ({ gap: 4, opacity: pressed ? 0.7 : 1 })}
-        >
-          <T kind="subheading">
-            {count(day.yearsAgo, 'year')} ago
-            <T kind="small" soft>{`  ${when(day.day)}`}</T>
-          </T>
-          {day.moments
-            .filter((m) => m.kind !== 'photos')
-            .slice(0, 3)
-            .map((m, i) => (
-              <T kind="small" key={i} lines={2}>
-                {m.text}
+      <View style={{ gap: 12 }}>
+        {highlights.map((h) => (
+          <View key={h.label} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+            <IconTile name={h.icon} tint={h.tint} size={34} />
+            <View style={{ flex: 1 }}>
+              <T kind="tiny" soft>
+                {h.label}
               </T>
-            ))}
-          {day.moments
-            .filter((m) => m.kind === 'photos')
-            .map((m) => (
-              <View key="photos" style={{ flexDirection: 'row', gap: 6 }}>
-                {(m.photoIds ?? []).slice(0, 5).map((id) => (
-                  <Thumb key={id} id={id} size={52} sample={sample} place={photos.get(id)?.place} />
-                ))}
-              </View>
-            ))}
-        </Pressable>
-      ))}
+              <T kind="small">{h.text}</T>
+            </View>
+          </View>
+        ))}
+      </View>
     </Card>
   );
 }
 
 function YearCard({ year }: { year: YearView }) {
-  const c = useColors();
-  const facts = yearFacts(year);
+  const cover = pickAcross(year, 3);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${year.year}. ${year.line} ${facts}`}
+    <TapCard
+      label={`${year.year}. ${year.line} ${yearFacts(year)}`}
       onPress={() => router.push(`/year/${year.year}`)}
-      style={({ pressed }) => [styles.year, { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.8 : 1 }]}
+      style={{ padding: 0, gap: 0, overflow: 'hidden' }}
     >
-      <Strip ids={pickAcross(year, 4)} />
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-        <T kind="heading" style={{ flex: 1 }}>
-          {year.year}
-        </T>
-        {year.home ? (
-          <T kind="small" soft lines={1}>
-            {year.home}
+      <Mosaic ids={cover} height={cover.length > 1 ? 178 : 150} />
+      <View style={{ padding: 16, gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <T kind="display" style={{ flex: 1 }}>
+            {year.year}
+          </T>
+          {year.home ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <Icon name="home" size={13} color={hue.home} />
+              <T kind="small" soft lines={1}>
+                {year.home}
+              </T>
+            </View>
+          ) : null}
+        </View>
+        {year.yearNotes.length ? <T kind="small" style={{ fontWeight: '600' }}>{year.yearNotes.map((n) => n.title).join(' · ')}</T> : null}
+        {year.line ? (
+          <T kind="small" soft lines={3}>
+            {year.line}
           </T>
         ) : null}
-        <T soft style={{ fontSize: 22 }}>›</T>
+        <YearFacts year={year} />
       </View>
-      {year.yearNotes.length ? <T kind="small">{year.yearNotes.map((n) => n.title).join(' · ')}</T> : null}
-      {year.line ? (
-        <T kind="small" lines={3}>
-          {year.line}
-        </T>
-      ) : null}
-      {facts ? (
-        <T kind="tiny" soft>
-          {facts}
-        </T>
-      ) : null}
-    </Pressable>
+    </TapCard>
   );
 }
 
 const styles = StyleSheet.create({
-  order: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  stat: { flexBasis: '30%', flexGrow: 1, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, gap: 1 },
-  year: { borderWidth: 1, borderRadius: space.radius, padding: 18, gap: 8 },
+  stat: { flexBasis: '30%', flexGrow: 1, borderRadius: 14, borderCurve: 'continuous', paddingVertical: 11, paddingHorizontal: 12, gap: 3 },
+  day: { width: 168, borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' },
+  dayBlank: { width: 168, height: 132, alignItems: 'center', justifyContent: 'center' },
 });

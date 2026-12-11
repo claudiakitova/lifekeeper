@@ -58,7 +58,8 @@
           }
         }
       ],
-      "./plugins/with-android-signing.js"
+      "./plugins/with-android-signing.js",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": false

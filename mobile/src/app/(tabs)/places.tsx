@@ -2,47 +2,72 @@
 
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 
 import { homeRuns, tripPlaces } from '../../core/life.ts';
 import type { Trip } from '../../core/places.ts';
-import { Button, Card, Gap, Label, Screen, T, Title } from '../../ui/kit';
+import { Button, Card, Heading, Icon, Screen, T, TapCard, Title } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
-import { period, Strip, tripLine, tripPhotos } from '../../ui/parts';
-import { space, useColors } from '../../ui/theme';
+import { Mosaic, period, tripLine, tripPhotos } from '../../ui/parts';
+import { hue, useColors } from '../../ui/theme';
 
 export default function Places() {
   const { life, homes } = useLife();
+  const c = useColors();
   const runs = life ? [...homeRuns(life.homes)].reverse() : []; // the latest home first, like the trips
   const trips = [...(life?.trips ?? [])].reverse(); // the latest first, like the page's Trips table
   return (
     <Screen tab>
-      <Title title="Places" />
+      <Title title="Places" sub="Where I've lived and everywhere I've been." />
 
-      <Label>Where I lived, newest first</Label>
-      <Card>
+      <Heading title="Where I lived" detail="newest first" />
+      <Card style={{ gap: 0 }}>
         {runs.length ? (
-          runs.map((run) => (
-            <T key={`${run.place}${run.from}`}>
-              {run.place}
-              <T kind="small" soft>{`  ${period(run.from, run.until)}`}</T>
-            </T>
+          runs.map((run, i) => (
+            <View key={`${run.place}${run.from}`} style={{ flexDirection: 'row', gap: 14 }}>
+              <View style={{ alignItems: 'center', width: 14 }}>
+                <View
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: 6,
+                    marginTop: 5,
+                    backgroundColor: i ? c.card : hue.home,
+                    borderWidth: 2,
+                    borderColor: hue.home,
+                  }}
+                />
+                {i < runs.length - 1 ? <View style={{ flex: 1, width: 2, backgroundColor: c.line, marginVertical: 2 }} /> : null}
+              </View>
+              <View style={{ flex: 1, paddingBottom: i < runs.length - 1 ? 16 : 4 }}>
+                <T kind="subheading">{run.place}</T>
+                <T kind="small" soft>
+                  {period(run.from, run.until)}
+                </T>
+              </View>
+            </View>
           ))
         ) : (
           <T kind="small" soft>
             No guess yet: it needs photos with places.
           </T>
         )}
-        <T kind="tiny" soft>
+        <T kind="tiny" soft style={{ marginTop: 10 }}>
           {homes.length
             ? 'What you said, and Lifekeeper’s guess for the other years.'
             : 'Lifekeeper’s guess: the town your photos were taken in across the most months of each year.'}
         </T>
-        <Button title={homes.length ? 'Change where I lived' : 'Say where I lived'} kind="plain" onPress={() => router.push('/homes')} />
+        <View style={{ marginTop: 12 }}>
+          <Button
+            title={homes.length ? 'Change where I lived' : 'Say where I lived'}
+            icon="home"
+            kind="plain"
+            onPress={() => router.push('/homes')}
+          />
+        </View>
       </Card>
 
-      <Gap size={4} />
-      <Label>{trips.length ? `Trips · ${trips.length}, newest first` : 'Trips'}</Label>
+      <Heading title="Trips" detail={trips.length ? `${trips.length} · newest first` : undefined} />
       {trips.length === 0 ? (
         <Card>
           <T kind="small" soft>
@@ -65,28 +90,32 @@ export default function Places() {
 
 function TripCard({ trip }: { trip: Trip }) {
   const { life, photos } = useLife();
-  const c = useColors();
-  const shown = useMemo(() => (life ? tripPhotos(trip, life, photos, 4) : []), [trip, life, photos]);
+  const shown = useMemo(() => (life ? tripPhotos(trip, life, photos, 3) : []), [trip, life, photos]);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityHint="Opens the month it started"
+    <TapCard
+      hint="Opens the month it started"
       onPress={() => router.push(`/month/${trip.start.slice(0, 7)}`)}
-      style={({ pressed }) => [styles.trip, { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.8 : 1 }]}
+      style={{ padding: 0, gap: 0, overflow: 'hidden' }}
     >
-      <Strip ids={shown} />
-      <T kind="subheading">
-        {tripPlaces(trip)}
-        {trip.countries.length ? <T soft>{` (${trip.countries.slice(0, 3).join(', ')})`}</T> : null}
-      </T>
-      <T kind="small" soft>
-        {tripLine(trip)}
-      </T>
-      {trip.note ? <T kind="small">{trip.note}</T> : null}
-    </Pressable>
+      <Mosaic ids={shown} height={shown.length > 1 ? 150 : 130} />
+      <View style={{ padding: 16, gap: 6 }}>
+        <T kind="heading">{tripPlaces(trip)}</T>
+        {trip.countries.length ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Icon name="globe" size={13} color={hue.place} />
+            <T kind="small" soft>
+              {trip.countries.slice(0, 3).join(', ')}
+            </T>
+          </View>
+        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="calendar" size={13} color={hue.trip} />
+          <T kind="small" soft>
+            {tripLine(trip)}
+          </T>
+        </View>
+        {trip.note ? <T kind="small">{trip.note}</T> : null}
+      </View>
+    </TapCard>
   );
 }
-
-const styles = StyleSheet.create({
-  trip: { borderWidth: 1, borderRadius: space.radius, padding: 18, gap: 8 },
-});

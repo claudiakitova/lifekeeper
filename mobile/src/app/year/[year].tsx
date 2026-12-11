@@ -1,12 +1,14 @@
+// A year: its cover, the line that sums it up, and each month with its photos and what happened.
+
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { count, MONTH_NAMES } from '../../core/dates.ts';
 import type { MonthView } from '../../core/life.ts';
-import { Button, Screen, T } from '../../ui/kit';
+import { Button, Card, Icon, Screen, T, TapCard } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
-import { MonthFacts, NoteLine, Strip } from '../../ui/parts';
-import { space, useColors } from '../../ui/theme';
+import { Mosaic, MonthFacts, NoteLine, pickAcross, Strip, YearFacts } from '../../ui/parts';
+import { hue, useColors } from '../../ui/theme';
 
 export default function Year() {
   const { year: key } = useLocalSearchParams<{ year: string }>();
@@ -23,29 +25,58 @@ export default function Year() {
   const index = life?.years.indexOf(year) ?? -1;
   const before = index > 0 ? life?.years[index - 1] : undefined;
   const after = life && index < life.years.length - 1 ? life.years[index + 1] : undefined;
+  const cover = pickAcross(year, 3);
   return (
     <Screen padTop={false}>
-      <T kind="title">{year.year}</T>
-      {year.line ? <T>{year.line}</T> : null}
-      {year.home ? <T kind="small" soft>Home: {year.home}</T> : null}
+      <View style={{ gap: 6 }}>
+        <T kind="title">{year.year}</T>
+        {year.home ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Icon name="home" size={14} color={hue.home} />
+            <T kind="small" soft>
+              Home: {year.home}
+            </T>
+          </View>
+        ) : null}
+      </View>
+      {cover.length ? (
+        <Card style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
+          <Mosaic ids={cover} height={200} />
+          <View style={{ padding: 16, gap: 10 }}>
+            {year.line ? <T kind="small">{year.line}</T> : null}
+            <YearFacts year={year} />
+          </View>
+        </Card>
+      ) : year.line ? (
+        <T>{year.line}</T>
+      ) : null}
       {year.yearNotes.map((note) => (
         <NoteLine key={note.id} note={note} showDate={false} />
       ))}
       {year.months.map((month) => (
         <MonthCard key={month.month} month={month} />
       ))}
-      <Button title={`Add a note for ${year.year}`} kind="plain" onPress={() => router.push({ pathname: '/note', params: { date: year.year } })} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+      <Button
+        title={`Add a note for ${year.year}`}
+        icon="note"
+        kind="plain"
+        onPress={() => router.push({ pathname: '/note', params: { date: year.year } })}
+      />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
         {before ? (
-          <Pressable accessibilityRole="button" onPress={() => router.replace(`/year/${before.year}`)} hitSlop={10}>
-            <T soft style={{ color: c.soft }}>‹ {before.year}</T>
+          <Pressable accessibilityRole="button" onPress={() => router.replace(`/year/${before.year}`)} hitSlop={12}>
+            <T kind="subheading" style={{ color: c.accent }}>
+              ‹ {before.year}
+            </T>
           </Pressable>
         ) : (
           <View />
         )}
         {after ? (
-          <Pressable accessibilityRole="button" onPress={() => router.replace(`/year/${after.year}`)} hitSlop={10}>
-            <T soft>{after.year} ›</T>
+          <Pressable accessibilityRole="button" onPress={() => router.replace(`/year/${after.year}`)} hitSlop={12}>
+            <T kind="subheading" style={{ color: c.accent }}>
+              {after.year} ›
+            </T>
           </Pressable>
         ) : null}
       </View>
@@ -58,27 +89,21 @@ function MonthCard({ month }: { month: MonthView }) {
   const c = useColors();
   const name = MONTH_NAMES[Number(month.month.slice(5)) - 1];
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}${month.photos ? `, ${count(month.photos, 'photo')}` : ''}`}
-      accessibilityHint="Opens the month"
+    <TapCard
+      label={`${name}${month.photos ? `, ${count(month.photos, 'photo')}` : ''}`}
+      hint="Opens the month"
       onPress={() => router.push(`/month/${month.month}`)}
-      style={({ pressed }) => [styles.month, { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.8 : 1 }]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-        <T kind="subheading" style={{ flex: 1 }}>
+        <T kind="display" style={{ flex: 1, fontSize: 22, lineHeight: 28 }}>
           {name}
         </T>
-        <T kind="small" soft>
+        <T kind="small" style={{ color: c.accent, fontWeight: '600' }}>
           {month.photos ? `${count(month.photos, 'photo')} ›` : '›'}
         </T>
       </View>
       <Strip ids={month.photoIds} n={5} />
       <MonthFacts month={month} />
-    </Pressable>
+    </TapCard>
   );
 }
-
-const styles = StyleSheet.create({
-  month: { borderWidth: 1, borderRadius: space.radius, padding: 18, gap: 10 },
-});

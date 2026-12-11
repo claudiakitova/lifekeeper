@@ -15,11 +15,11 @@ export default function TabsLayout() {
   if (mode === 'reading') return <Reading />;
   return (
     <NativeTabs
-      tintColor={c.ink}
-      iconColor={{ default: c.soft, selected: c.ink }}
-      labelStyle={{ default: { color: c.soft }, selected: { color: c.ink } }}
+      tintColor={c.accent}
+      iconColor={{ default: c.soft, selected: c.accent }}
+      labelStyle={{ default: { color: c.soft }, selected: { color: c.accent } }}
       backgroundColor={c.card}
-      indicatorColor={c.field}
+      indicatorColor={c.accentSoft}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="auto_stories" />
