@@ -30,6 +30,7 @@ A real version is signed with Lifekeeper's own key, so every later version insta
 
 ## 3. Google Play
 
-Google Play needs a developer account, $25 once. Upload the `.aab` from a release in Play Console. Google then keeps the key that signs the app for phones, and Lifekeeper's own key becomes the key for uploads.
-
-A personal account made after November 13, 2023 has to run a closed test first: at least 12 people opted in for 14 days in a row before the app can go public. Play Console also asks for a privacy policy address and the Data safety answers, which are "no data collected" and "no data shared".
+1. Make a developer account at play.google.com/console: a personal account, $25 once. Google asks for your ID and a card in your legal name, checks your email and phone with a code, and asks you to confirm an Android phone in the Play Console app. The developer name shown on Google Play is your choice; Google also shows your legal name, your country and the account's email.
+2. Make a release with Lifekeeper's own key (section 2), and upload its `.aab` in Play Console. Google then keeps the key that signs the app for phones, and Lifekeeper's own key becomes the key for uploads.
+3. Fill in the listing and Play Console's questions: everything to paste, and the graphics, are in [`mobile/store/play-listing.md`](../mobile/store/play-listing.md). That includes the declaration for reading the whole photo library, which Google reviews.
+4. A personal account made after November 13, 2023 has to run a closed test first: at least 12 people opted in for 14 days in a row. Then apply for production. The steps, and a message for testers, are in the same file.
