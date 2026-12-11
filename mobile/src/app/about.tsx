@@ -7,7 +7,7 @@ import { Button, Card, Screen, T } from '../ui/kit';
 import { PHONE } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
 
-export default function About() {
+export default function MyData() {
   const { startAgain, source, usesPhotos, startWithSample, readAgain, life } = useLife();
   const read = life ? counted(new Map([...(life.photos ? [['photos', life.photos] as [string, number]] : []), ...life.read])) : '';
   const skipped = life ? counted(life.skipped) : '';

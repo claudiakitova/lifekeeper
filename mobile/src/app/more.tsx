@@ -42,7 +42,7 @@ export default function More() {
         {sample ? (
           <>
             <T kind="small" soft>
-              This is the made-up life. Start your own to add your downloads: Mira stays here to look at, under About.
+              This is the made-up life. Start your own to add your downloads: Mira stays here to look at, under My data.
             </T>
             {canAddFiles ? <Button title="Start my own life" kind="plain" onPress={startWithDownloads} /> : null}
           </>
