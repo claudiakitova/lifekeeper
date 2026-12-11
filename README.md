@@ -26,7 +26,7 @@ It reads photos, Telegram, WhatsApp, Messenger and Instagram chats, Android text
 ### The app (Windows, Mac)
 
 1. Download it from [Releases](https://github.com/claudiakitova/lifekeeper/releases) and unzip.
-2. Double-click it. Under **Get your data**, ask each service for a copy of your data. The app moves each export into your folder when it arrives, and copies your messages from an iPhone backup.
+2. Double-click it. Under **Get your data**, ask each service for a copy of your data. The app moves each export into your folder when it arrives, and copies your messages and photos from an iPhone backup.
 3. Choose the folder with your exports, and press "Make my page". The page opens in your browser.
 4. To find the people in your photos, press **Find faces**.
 5. To ask a question about your life, type it in the same window.
@@ -49,7 +49,7 @@ lifekeeper-collect    # the exports waiting in your Downloads folder
 lifekeeper-iphone path/to/your/exports    # copy your messages from an iPhone backup
 ```
 
-Or run it from a copy of this repository. It needs Python 3.10 or newer and nothing else. With Pillow (`pip install pillow`), it also reads the dates and places stored inside photos.
+Or run it from a copy of this repository. It needs Python 3.10 or newer and nothing else. With Pillow and pillow-heif (`pip install pillow pillow-heif`), it also reads the dates and places stored inside photos, iPhone photos included.
 
 Try it on the made-up [demo](demo/) data:
 

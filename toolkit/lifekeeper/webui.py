@@ -93,6 +93,7 @@ PAGE = r"""<!doctype html>
   .backup { padding: 10px 0 0; }
   .backup .row { margin-top: 8px; }
   .backup .row input { flex: 1; }
+  .backup .tick { margin-top: 6px; }
   .hidden { display: none; }
   .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--soft);
           border-radius: 50%; animation: s .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
@@ -112,7 +113,7 @@ PAGE = r"""<!doctype html>
       <div class="services" id="services"></div>
     </details>
     <div class="svc">
-      <div class="svc-text"><b>iPhone</b><div class="how">iMessage, texts and every WhatsApp chat, copied from an iPhone backup on this computer</div></div>
+      <div class="svc-text"><b>iPhone</b><div class="how">iMessage, texts, every WhatsApp chat and photos, copied from an iPhone backup on this computer</div></div>
       <div class="svc-actions"><button class="small" id="findBackups">Find backups</button></div>
     </div>
     <div class="hidden" id="backups"></div>
@@ -339,15 +340,21 @@ function watch(on) {
 $("watch").onchange = () => { pywebview.api.set_watch($("watch").checked); watch($("watch").checked); };
 
 window.iphoneProgress = text => { $("collectStatus").className = "status"; $("collectStatus").innerHTML = '<span class="spin"></span>' + text; };
-async function copyPhone(id, button, password) {
+async function copyPhone(id, button, password, photos) {
   const target = await needFolder(); if (!target) return;
   button.disabled = true; iphoneProgress("Copying. A big backup can take a few minutes");
-  const r = await pywebview.api.iphone_copy(id, target, password || "");
+  const r = await pywebview.api.iphone_copy(id, target, password || "", !!photos);
   button.disabled = false;
   if (r.error) { collectSaid(r.error, true); return; }
-  const parts = [`${r.messages.toLocaleString("en-US")} messages`];
-  if (r.whatsapp) parts.push(`${r.whatsapp.toLocaleString("en-US")} WhatsApp messages`);
-  collectSaid(`Copied ${parts.join(" and ")} into ${r.folder.split(/[\\/]/).pop()} in your folder`); newData();
+  const n = x => x.toLocaleString("en-US"), said = [];
+  if (r.folder) {
+    const parts = [`${n(r.messages)} messages`];
+    if (r.whatsapp) parts.push(`${n(r.whatsapp)} WhatsApp messages`);
+    said.push(`Copied ${parts.join(" and ")} into ${r.folder.split(/[\\/]/).pop()}`);
+  }
+  if (r.photos != null) said.push(r.photos ? `${said.length ? "added" : "Added"} ${n(r.photos)} photo${r.photos === 1 ? "" : "s"} to iphone-photos`
+    : `${said.length ? "no" : "No"} new photos (${n(r.photos_before)} were already there)`);
+  collectSaid(said.join(", and ") + " in your folder"); newData();
 }
 $("findBackups").onclick = async () => {
   const box = $("backups"); box.classList.remove("hidden"); box.innerHTML = "";
@@ -365,8 +372,11 @@ $("findBackups").onclick = async () => {
     const row = el("div", "row"), copy = el("button", "small", "Copy messages");
     let password = null;
     if (b.encrypted) { password = document.createElement("input"); password.type = "password"; password.placeholder = "The backup's password (not saved)"; row.appendChild(password); }
-    copy.onclick = () => copyPhone(b.id, copy, password && password.value);
-    row.appendChild(copy); div.append(line, row); box.appendChild(div);
+    const tick = el("label", "tick"), photos = document.createElement("input"); photos.type = "checkbox";
+    tick.append(photos, document.createTextNode("Also copy its photos. They can take a lot of space"));
+    photos.onchange = () => { copy.textContent = photos.checked ? "Copy messages and photos" : "Copy messages"; };
+    copy.onclick = () => copyPhone(b.id, copy, password && password.value, photos.checked);
+    row.appendChild(copy); div.append(line, tick, row); box.appendChild(div);
   });
 };
 $("copyMac").onclick = () => copyPhone("mac", $("copyMac"));

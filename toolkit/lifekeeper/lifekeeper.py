@@ -9,7 +9,8 @@ It looks everywhere inside EXPORTS_FOLDER, including inside .zip files, for:
   - iPhone messages and texts (sms.db) and all WhatsApp chats (ChatStorage.sqlite) copied from an iPhone backup by
     iphone.py, Messages on a Mac (chat.db), and the contacts that name the people in them (AddressBook)
   - photos (.jpg .jpeg .png .heic .webp): date and place from Google Takeout's .json files next to them, from the
-    photo's own data when Pillow is installed (pip install pillow), or else the date in the file name
+    photo's own data when Pillow is installed (pip install pillow; iPhone .heic photos also need pillow-heif), or else
+    the date in the file name
   - Google location history: Takeout's "Semantic Location History" and the newer phone Timeline export
   - Google searches (Takeout's My Activity), ChatGPT conversations (conversations.json), a time tracker's CSV
     (aTimeLogger), and a mood diary's CSV (Daylio, DailyBean)
@@ -48,6 +49,11 @@ except ImportError:  # run as a script from this folder
 try:
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None  # only a photo's header is read, never its pixels: a huge scan is no danger
+    try:  # iPhone photos (.heic): their date and place too, when the reader for them is installed (pip install pillow-heif)
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+    except ImportError:
+        pass
 except ImportError:  # dates still come from Takeout's .json files and from file names
     Image = None
 

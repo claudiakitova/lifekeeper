@@ -301,7 +301,7 @@ class CollectApi:
         except iphone.Problem as problem:
             return {"error": str(problem)}
 
-    def iphone_copy(self, backup_id, folder, password):
+    def iphone_copy(self, backup_id, folder, password, photos=False):
         _, iphone = self._modules()
         report = lambda text: self._window.evaluate_js(f"iphoneProgress({json.dumps(text)})")  # noqa: E731
         try:
@@ -310,7 +310,7 @@ class CollectApi:
             chosen = [item for item in iphone.backups() if item["id"] == backup_id]
             if not chosen:
                 return {"error": "That backup isn't on this computer anymore."}
-            return iphone.copy_backup(chosen[0], folder, password or None, progress=report)
+            return iphone.copy_backup(chosen[0], folder, password or None, progress=report, photos=bool(photos))
         except iphone.Problem as problem:
             return {"error": str(problem)}
         except Exception as error:  # a damaged backup or a full disk, said in plain words

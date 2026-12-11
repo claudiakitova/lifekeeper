@@ -17,12 +17,12 @@ The Lifekeeper app can help. Its first card, Get your data, opens each service's
 - **Android:** open a chat → **⋮ → More → Export chat** → **Include media**.
 - **Every chat at once, from an iPhone:** see the next section.
 
-## Messages on an iPhone (iMessage, texts and every WhatsApp chat at once)
+## Messages and photos on an iPhone (iMessage, texts and every WhatsApp chat at once)
 1. Connect the iPhone to your computer. On Windows, open the **Apple Devices** app (or **iTunes**). On a Mac, open **Finder** and click the iPhone.
 2. Choose **Back up all of the data on your iPhone to this computer** (**to this Mac** on a Mac), then **Back Up Now**. If **Encrypt local backup** is on, you'll need its password.
-3. In the Lifekeeper app, under **Get your data**, press **Find backups**, then **Copy messages**.
+3. In the Lifekeeper app, under **Get your data**, press **Find backups**, then **Copy messages**. Tick **Also copy its photos** to add the backup's photos too.
 
-The copy goes into your exports folder as `iphone-` and the month of the backup. The backup itself isn't changed. Keep the older copies: an iPhone set to keep messages for a year forgets older ones, and Lifekeeper counts each message once.
+The copy goes into your exports folder as `iphone-` and the month of the backup. The backup itself isn't changed. Keep the older copies: an iPhone set to keep messages for a year forgets older ones, and Lifekeeper counts each message once. Photos go into `iphone-photos`, and each later backup adds only the new ones. With iCloud Photos on, the photos aren't in the backup: download them from iCloud.com instead.
 
 On a Mac, **Messages on this Mac** copies everything Messages keeps there. First turn on Lifekeeper in **System Settings → Privacy & Security → Full Disk Access**, or the Mac won't let it read Messages.
 
