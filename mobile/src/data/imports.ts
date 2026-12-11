@@ -3,6 +3,7 @@
 // A big zip is never loaded whole: only the files inside that Lifekeeper reads are taken out of it.
 
 import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
 
 import { bump, kept, suffixOf, wanted, type Counter, type ExportFile } from '../core/readers.ts';
 import { listZip, readZipEntry, type ZipSource } from '../core/zip.ts';
@@ -48,6 +49,21 @@ function fileSource(file: File): { source: ZipSource; close: () => void } {
   };
 }
 
+/** A zip starts with "PK\x03\x04": how a zip is known when Android hands over a name without ".zip". */
+async function looksLikeZip(file: File): Promise<boolean> {
+  try {
+    const handle = file.open();
+    try {
+      const start = await handle.readBytes(4);
+      return start.length === 4 && start[0] === 0x50 && start[1] === 0x4b && start[2] === 0x03 && start[3] === 0x04;
+    } finally {
+      handle.close();
+    }
+  } catch {
+    return false;
+  }
+}
+
 /** Takes in one picked file: the text parts of a zip, or the file itself if Lifekeeper reads it. */
 export async function addDownload(
   file: File,
@@ -62,7 +78,7 @@ export async function addDownload(
   const left: Counter = new Map();
   const files: Download['files'] = [];
   try {
-    if (suffixOf(file.name) === '.zip') {
+    if (suffixOf(file.name) === '.zip' || (!suffixOf(file.name) && (await looksLikeZip(file)))) {
       const { source, close } = fileSource(file);
       try {
         const entries = (await listZip(source)).filter((e) => !e.name.endsWith('/'));
@@ -92,7 +108,13 @@ export async function addDownload(
     } else if (wanted(file.name)) {
       if (file.size > TOO_BIG) bump(left, 'files too big for the phone (Lifekeeper on a computer reads them)');
       else {
-        await file.copy(new File(dir, '0.bin'));
+        const copy = new File(dir, '0.bin');
+        try {
+          await file.copy(copy);
+        } catch {
+          copy.create({ overwrite: true }); // a file Android hands over from another app: read it, then write it
+          await copy.write(await file.bytes());
+        }
         files.push({ name: label, stored: '0.bin', size: file.size });
       }
     } else {
@@ -102,10 +124,14 @@ export async function addDownload(
     dir.delete();
     throw error;
   }
-  try {
-    file.delete(); // the picker's temporary copy; the original stays where it was
-  } catch {
-    // it wasn't a copy, or it's already gone
+  if (Platform.OS === 'ios') {
+    // On iPhone the picker hands over a temporary copy, so it's deleted. On Android it hands over the original file
+    // itself, which must stay where it is.
+    try {
+      file.delete();
+    } catch {
+      // it's already gone
+    }
   }
   return { id, label, added: new Date().toISOString().slice(0, 10), files, left: [...left] };
 }
