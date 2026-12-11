@@ -10,7 +10,7 @@ The app is not signed. The first time, Windows says "Windows protected your PC" 
 
 ## The script
 
-Needs Python 3.10 or newer. Pillow is optional (`pip install pillow`); with it, Lifekeeper reads the dates and places stored inside photos.
+Needs Python 3.10 or newer. Pillow and pillow-heif are optional (`pip install pillow pillow-heif`); with them, Lifekeeper reads the dates and places stored inside photos, iPhone photos (`.heic`) included.
 
 ```
 python lifekeeper.py path/to/your/exports --out my-life.html
@@ -27,17 +27,20 @@ python collect.py                            # the exports waiting in your Downl
 python collect.py path/to/your/exports --move   # move them into your exports folder
 ```
 
-### iPhone messages
+### iPhone messages and photos
 
-An iPhone backup on your computer holds your iMessages, texts and every WhatsApp chat. To make one, connect the iPhone and open the Apple Devices app or iTunes (Windows) or Finder (Mac), choose "Back up all of the data on your iPhone to this computer", then "Back Up Now". Then press Find backups in the app, or:
+An iPhone backup on your computer holds your iMessages, texts, every WhatsApp chat and, unless iCloud Photos is on, your photos. To make one, connect the iPhone and open the Apple Devices app or iTunes (Windows) or Finder (Mac), choose "Back up all of the data on your iPhone to this computer", then "Back Up Now". Then press Find backups in the app, or:
 
 ```
 python iphone.py                             # the iPhone backups on this computer
 python iphone.py path/to/your/exports        # copy the newest one's messages into your exports folder
+python iphone.py path/to/your/exports --photos   # and its photos
 python iphone.py path/to/your/exports --mac  # on a Mac: Messages and Contacts from the Mac itself
 ```
 
-The messages, the WhatsApp chats and your contacts (which put names on numbers) are copied into `iphone-2026-12`, the month of the backup. The backup isn't changed. An encrypted backup needs its password and `pip install iphone_backup_decrypt`. On a Mac, Lifekeeper needs Full Disk Access to read backups and Messages. Photos aren't copied: with iCloud Photos on, they aren't in the backup.
+The messages, the WhatsApp chats and your contacts (which put names on numbers) are copied into `iphone-2026-12`, the month of the backup. The backup isn't changed. An encrypted backup needs its password and `pip install iphone_backup_decrypt`. On a Mac, Lifekeeper needs Full Disk Access to read backups and Messages.
+
+With Also copy its photos ticked (or `--photos`), the backup's photos are added to `iphone-photos/<the phone>`, as they are and in the phone's own folders. Each later backup adds only the photos that aren't there yet, so none is counted twice. Videos stay in the backup. With iCloud Photos on, the photos aren't in the backup: download them from iCloud instead.
 
 Lifekeeper reads `sms.db`, `chat.db` and `ChatStorage.sqlite` wherever they are in your folder, without changing them. Reactions and group notices aren't counted, and people not in your contacts show as "an unknown number". Keep older copies: a message that is in two of them counts once, and a WhatsApp chat you also exported by hand is read from the backup only.
 
@@ -68,7 +71,7 @@ Put your exports in one folder, as they came. Zips can stay zipped. For step-by-
 | `my_trips.csv` | Days that were one trip, if Lifekeeper splits it |
 
 Lifekeeper looks for a photo's date in these places:
-- the photo itself;
+- the photo itself (iPhone `.heic` photos need pillow-heif);
 - Google's `.json` next to it;
 - the export's own records (Instagram and Facebook remove dates from pictures but keep them in their JSON);
 - the post number in an X archive's picture names;

@@ -15,6 +15,7 @@ import time
 import types
 import unittest
 import zipfile
+from unittest import mock
 from datetime import datetime
 from pathlib import Path
 
@@ -22,6 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "toolkit" / "lif
 import collect  # noqa: E402
 import iphone  # noqa: E402
 import lifekeeper  # noqa: E402
+
+try:  # iPhone photos (.heic) are dated only when Pillow and pillow-heif are installed
+    from PIL import Image
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+except ImportError:
+    pillow_heif = None
 
 APPLE = 978307200
 
@@ -228,6 +236,36 @@ class Backups(unittest.TestCase):
         self.assertEqual(sorted(path.name for path in self.exports.iterdir()), ["iphone-2026-12", "iphone-2026-12-2"])
         self.assertEqual(lifekeeper.build(self.exports, []).read["text messages"], 6)  # the same messages, counted once
 
+    def photo_files(self):
+        files = self.plain_files()
+        for name, content in (("IMG_0001.HEIC", b"heic"), ("IMG_0002.JPG", b"jpeg"), ("IMG_0003.MOV", b"video")):
+            (self.sources / name).write_bytes(content)
+            files[("CameraRollDomain", f"Media/DCIM/100APPLE/{name}")] = self.sources / name
+        return files
+
+    def test_photos_are_added_once(self):
+        write_backup(self.base / "Backup", "00008110-000A", self.photo_files())
+        backup = iphone.backups([self.base / "Backup"])[0]
+        result = iphone.copy_backup(backup, self.exports, progress=lambda text: None, photos=True)
+        folder = self.exports / "iphone-photos" / "00008110"
+        self.assertEqual((result["photos"], result["photos_before"]), (2, 0))
+        self.assertEqual(sorted(path.name for path in (folder / "100APPLE").iterdir()), ["IMG_0001.HEIC", "IMG_0002.JPG"])  # no video
+        self.assertEqual((folder / "100APPLE" / "IMG_0001.HEIC").read_bytes(), b"heic")
+        self.assertIn("00008110-000A", (folder / "About these photos.txt").read_text(encoding="utf-8"))
+        again = iphone.copy_backup(backup, self.exports, progress=lambda text: None, photos=True)
+        self.assertEqual((again["photos"], again["photos_before"]), (0, 2))
+        self.assertEqual([path.name for path in self.exports.rglob("*.part")], [])
+        without = iphone.copy_backup(backup, self.exports, progress=lambda text: None)
+        self.assertIsNone(without["photos"])
+
+    def test_photos_need_room(self):
+        write_backup(self.base / "Backup", "00008110-000A", self.photo_files())
+        backup = iphone.backups([self.base / "Backup"])[0]
+        with mock.patch.object(iphone.shutil, "disk_usage", return_value=types.SimpleNamespace(total=1, used=0, free=1)):
+            with self.assertRaisesRegex(iphone.Problem, "free"):
+                iphone.copy_backup(backup, self.exports, progress=lambda text: None, photos=True)
+        self.assertFalse((self.exports / "iphone-photos" / "00008110" / "100APPLE").exists())
+
     def test_encrypted_backup(self):
         write_backup(self.base / "Backup", "CCCC", {}, encrypted=True)
         found = iphone.backups([self.base / "Backup"])
@@ -253,14 +291,43 @@ class Backups(unittest.TestCase):
                     raise FileNotFoundError
                 shutil.copyfile(sources[relative_path], output_filename)
 
+            def extract_files(self, *, relative_paths_like, domain_like, output_folder, filter_callback):
+                assert (relative_paths_like, domain_like) == ("Media/DCIM/%", "CameraRollDomain")
+                names = ["Media/DCIM/100APPLE/IMG_0001.HEIC", "Media/DCIM/100APPLE/IMG_0002.MOV", "Media/DCIM/101APPLE/IMG_0003.JPG"]
+                for n, relative in enumerate(names):
+                    out = filter_callback(file_id="x", domain=domain_like, relative_path=relative, file_plist=None,
+                                          output_filename=str(Path(output_folder) / Path(relative).name), n=n, total_files=len(names))
+                    if out:
+                        Path(out).write_bytes(relative.encode())
+
         sys.modules["iphone_backup_decrypt"] = types.SimpleNamespace(EncryptedBackup=EncryptedBackup)
         with self.assertRaisesRegex(iphone.Problem, "didn't open"):
             iphone.copy_backup(found[0], self.exports, "wrong", progress=lambda text: None)
-        result = iphone.copy_backup(found[0], self.exports, "right", progress=lambda text: None)
+        result = iphone.copy_backup(found[0], self.exports, "right", progress=lambda text: None, photos=True)
         self.assertEqual((result["copied"], result["messages"], result["whatsapp"]), (["contacts", "messages"], 8, 0))
+        photos = self.exports / "iphone-photos" / "CCCC"
+        self.assertEqual(sorted(str(path.relative_to(photos)).replace("\\", "/") for path in photos.rglob("IMG_*")),
+                         ["100APPLE/IMG_0001.HEIC", "101APPLE/IMG_0003.JPG"])
+        self.assertEqual((result["photos"], result["photos_before"]), (2, 0))
+        again = iphone.copy_backup(found[0], self.exports, "right", progress=lambda text: None, photos=True)
+        self.assertEqual((again["photos"], again["photos_before"]), (0, 2))
+        self.assertEqual([path.name for path in self.exports.rglob("*.part")], [])
 
     def test_no_backups(self):
         self.assertEqual(iphone.backups([self.base / "nothing here"]), [])
+
+
+@unittest.skipUnless(pillow_heif, "iPhone photos (.heic) need Pillow and pillow-heif")
+class HeicPhotos(unittest.TestCase):
+    def test_an_iphone_photo_has_its_date_and_place(self):
+        with tempfile.TemporaryDirectory() as folder:
+            exif = Image.Exif()
+            exif.get_ifd(0x8769)[0x9003] = "2024:03:09 12:00:00"  # when it was taken
+            exif.get_ifd(0x8825).update({1: "N", 2: (52.0, 31.0, 12.0), 3: "E", 4: (13.0, 24.0, 18.0)})  # Berlin
+            Image.new("RGB", (16, 16), "white").save(Path(folder) / "IMG_0001.HEIC", format="HEIF", exif=exif.tobytes())
+            life = lifekeeper.build(folder, [])
+        self.assertEqual(life.photos["2024-03"], 1)
+        self.assertEqual(list(life.places["2024-03"]), ["Berlin"])
 
 
 class Downloads(unittest.TestCase):
