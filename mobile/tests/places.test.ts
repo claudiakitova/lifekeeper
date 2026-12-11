@@ -48,3 +48,17 @@ test('visits, homes and trips come out as in the toolkit', () => {
     assert.deepEqual(trips(byPlace, towns, c.told, c.notes, c.told_trips), c.trips, `trips in case ${n}`);
   }
 });
+
+test('home is worked out month by month', () => {
+  const day = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const berlin = new Map<string, number>();
+  for (const y of [2020, 2021]) for (let m = 1; m <= 12; m++) for (const d of [3, 17]) if (!(y === 2021 && m >= 3 && m <= 5)) berlin.set(day(y, m, d), 1);
+  const porto = new Map<string, number>();
+  for (const m of [3, 4, 5]) for (const d of [5, 12, 20]) porto.set(day(2021, m, d), 1);
+  const byPlace: DaysByPlace = new Map([['Berlin', berlin], ['Porto', porto]]);
+  const home = homes(byPlace);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((m) => home.get(day(2021, m, 1).slice(0, 7))), ['Berlin', 'Berlin', 'Porto', 'Porto', 'Porto', 'Berlin', 'Berlin']);
+  assert.deepEqual(trips(byPlace, towns), []); // three months is a home, not a trip
+  byPlace.set('Oslo', new Map([['2022-01-10', 1], ['2022-02-10', 1], ['2022-02-20', 1]]));
+  assert.equal(homes(byPlace).get('2022-01'), 'Oslo'); // two months at the end of the photos: you moved
+});

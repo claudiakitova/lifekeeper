@@ -104,7 +104,7 @@ The date can be a day, a month or just a year. These lines are shown first in ea
 
 Photos with a location, and Google location history, are named by the nearest town. The list of towns is from [GeoNames](https://www.geonames.org/) (CC BY 4.0): every place with more than 15,000 people. A spot far from any of them is shown as "near" a town, or as coordinates.
 
-Lifekeeper then works out where home was each month: the town you were in across the most months of that year. Days somewhere else become trips, and the page lists them by month and in a Trips section at the end ("Lisbon, Sintra (Portugal), Aug 13–21, 2021, 9 days, 22 photos"). If a line in `my_events.csv` falls inside a trip, it becomes the trip's note.
+Lifekeeper then works out where home was, month by month: the town your photos keep coming back to. Another town becomes home once most of your photo days are there for about three months (two, at the very start or end of your photos), so even a long trip stays a trip. Days somewhere else become trips, and the page lists them by month and in a Trips section at the end ("Lisbon, Sintra (Portugal), Aug 13–21, 2021, 9 days, 22 photos"). If a line in `my_events.csv` falls inside a trip, it becomes the trip's note.
 
 If home is wrong (you moved a lot, or took few photos at home), say where you lived in `my_homes.csv`:
 

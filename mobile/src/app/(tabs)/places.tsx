@@ -54,8 +54,8 @@ export default function Places() {
         )}
         <T kind="tiny" soft style={{ marginTop: 10 }}>
           {homes.length
-            ? 'What you said, and Lifekeeper’s guess for the other years.'
-            : 'Lifekeeper’s guess: the town your photos were taken in across the most months of each year.'}
+            ? 'What you said, and Lifekeeper’s guess for the rest.'
+            : 'Lifekeeper’s guess: the town your photos keep coming back to, month after month.'}
         </T>
         <View style={{ marginTop: 12 }}>
           <Button

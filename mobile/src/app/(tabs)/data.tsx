@@ -85,8 +85,9 @@ export default function MyData() {
           <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 8 }}>
             <T kind="small">
               A photo&apos;s place is named after the town that best explains it, from a list of every town with more than
-              15,000 people. Home is the town you were in across the most months of each year, and days somewhere else become
-              trips. If home is wrong, say where you lived under Places, and that wins.
+              15,000 people. Home is the town your photos keep coming back to, month after month. A new town becomes home after
+              about three months there; shorter stays somewhere else are trips. If home is wrong, say where you lived under
+              Places, and that wins.
             </T>
             <T kind="tiny" soft>
               Town names from GeoNames (geonames.org), CC BY 4.0.

@@ -362,6 +362,20 @@ class Places(unittest.TestCase):
         self.assertEqual(lifekeeper.span("2021-08-28", "2021-09-03"), "Aug 28 – Sep 3, 2021")
         self.assertEqual(lifekeeper.span("2021-08-13", "2021-08-21"), "Aug 13–21, 2021")
 
+    def test_home_month_by_month(self):
+        berlin = {f"{y}-{m:02d}-{d:02d}": 1 for y in (2020, 2021) for m in range(1, 13) for d in (3, 17)}
+        located = {"Berlin": {day: n for day, n in berlin.items() if not "2021-03" <= day < "2021-06"},
+                   "Porto": {f"2021-{m:02d}-{d:02d}": 1 for m in (3, 4, 5) for d in (5, 12, 20)}}
+        home = places.homes(located)
+        self.assertEqual([home[f"2021-{m:02d}"] for m in range(1, 8)],
+                         ["Berlin", "Berlin", "Porto", "Porto", "Porto", "Berlin", "Berlin"])  # three months is a home, not a trip
+        self.assertEqual(places.trips(located), [])
+        located["Lisbon"] = {f"2020-07-{d}": 2 for d in range(25, 32)} | {f"2020-08-{d:02d}": 2 for d in range(1, 21)}
+        located["Berlin"] = {day: n for day, n in located["Berlin"].items() if not day.startswith("2020-08")}
+        self.assertEqual([t["places"] for t in places.trips(located)], [["Lisbon"]])  # four weeks over two months: a trip
+        located["Oslo"] = {"2022-01-10": 1, "2022-02-10": 1, "2022-02-20": 1}
+        self.assertEqual(places.homes(located)["2022-01"], "Oslo")  # two months at the end of the photos: you moved
+
     def test_days_you_say_were_one_trip(self):
         located = {"Berlin": {f"2023-{m:02d}-{d:02d}": 1 for m in range(1, 13) for d in (3, 23)},
                    "Vienna": {"2023-06-02": 3, "2023-06-03": 2}, "Ljubljana": {"2023-06-12": 4}, "Zagreb": {"2023-06-20": 1}}
