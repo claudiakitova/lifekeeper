@@ -1,14 +1,14 @@
-# Lifekeeper for iPhone
+# Lifekeeper for iPhone and Android
 
-The phone version of Lifekeeper: your photos, chats, posts and music in one place, month by month, with trips, homes, people, On this day, and notes and plans of your own. It reads the same exports as the computer version, and nothing leaves the phone. For what it does and how to get it onto an iPhone, see [docs/iphone-app.md](../docs/iphone-app.md).
+The phone version of Lifekeeper: your photos, chats, posts and music in one place, month by month, with trips, homes, people, On this day, and notes and plans of your own. It reads the same exports as the computer version, and nothing leaves the phone. For what it does and how to get it onto an iPhone, see [docs/iphone-app.md](../docs/iphone-app.md); for Android, [docs/android-app.md](../docs/android-app.md).
 
-It's an [Expo](https://expo.dev) app (React Native, TypeScript), SDK 58. Everything it uses is in Expo Go, so it runs on an iPhone without a build.
+It's an [Expo](https://expo.dev) app (React Native, TypeScript), SDK 58. Everything it uses is in Expo Go, so it runs on an iPhone or an Android phone without a build.
 
 ## Run it
 
 ```
 npm install
-npx expo start          # scan the QR code with the iPhone's camera; it opens in Expo Go
+npx expo start          # scan the QR code with the iPhone's camera (on Android, in the Expo Go app); it opens in Expo Go
 npx expo start --web    # the screens in a browser, with the made-up life (photos can't be read there)
 ```
 

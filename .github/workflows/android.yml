@@ -1,0 +1,75 @@
+name: android-app
+
+# Builds the Android app (mobile/) as an .apk to install on a phone.
+# On a pull request it's a test build, signed with Android's shared debug key: it's under the run's Artifacts for 14 days.
+# Run by hand from the Actions tab, it's signed with Lifekeeper's own key and published as a GitHub release
+# (android-v<version>) with the .apk to install and the .aab for Google Play. The key comes from the repository secrets
+# ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD, made once (see docs/android-app.md).
+on:
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm test
+      - name: the Android project, made from app.json
+        run: npx expo prebuild --platform android --no-install
+      - name: Lifekeeper's own key (by hand only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "The ANDROID_KEYSTORE_B64 secret is missing: make the key first (docs/android-app.md)"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lifekeeper.p12"
+          alias=$(keytool -list -keystore "$RUNNER_TEMP/lifekeeper.p12" -storetype pkcs12 -storepass "$KEYSTORE_PASSWORD" | grep PrivateKeyEntry | cut -d, -f1)
+          echo "LIFEKEEPER_KEYSTORE=$RUNNER_TEMP/lifekeeper.p12" >> "$GITHUB_ENV"
+          echo "LIFEKEEPER_KEY_ALIAS=$alias" >> "$GITHUB_ENV"
+          echo "::add-mask::$KEYSTORE_PASSWORD"
+          echo "LIFEKEEPER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+      - name: build
+        working-directory: mobile/android
+        run: |
+          tasks="assembleRelease"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then tasks="assembleRelease bundleRelease"; fi
+          ./gradlew $tasks --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: name the files
+        run: |
+          version=$(node -p "require('./app.json').expo.version")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          mkdir -p ../out
+          cp android/app/build/outputs/apk/release/app-release.apk "../out/Lifekeeper-$version.apk"
+          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab "../out/Lifekeeper-$version.aab"; fi
+          rm -f "$RUNNER_TEMP/lifekeeper.p12"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lifekeeper-android
+          path: out/
+          retention-days: 14
+      - name: publish the release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-v$VERSION" ../out/* --title "Lifekeeper for Android $VERSION" --notes "To install it, open Lifekeeper-$VERSION.apk on your Android phone. The first time, Android asks you to allow installing apps from your browser or Files. The .aab file is for Google Play."

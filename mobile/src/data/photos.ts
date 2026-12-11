@@ -11,6 +11,7 @@ import type { Towns } from '../core/places.ts';
 export type Access = 'all' | 'limited' | 'none' | 'not asked';
 
 export const canReadPhotos = Platform.OS !== 'web';
+const android = Platform.OS === 'android';
 
 function access(response: MediaLibrary.PermissionResponse): Access {
   if (response.granted) return response.accessPrivileges === 'limited' ? 'limited' : 'all';
@@ -27,12 +28,13 @@ export async function askForPhotos(): Promise<Access> {
   return access(await MediaLibrary.requestPermissionsAsync(false, ['photo']));
 }
 
-/** On iPhone, with "limited" access: the system's picker to add or remove photos. */
+/** With "limited" access (iPhone, and Android 14 and later): the system's picker to add or remove photos. */
 export async function choosePhotos(): Promise<void> {
   if (canReadPhotos) await MediaLibrary.presentPermissionsPickerAsync(['photo']);
 }
 
 const SKIP = new Set(['screenshot', 'screenRecording']); // not moments of a life
+const SCREENSHOT = /^screenshot/i; // Android doesn't mark screenshots, but names them "Screenshot_…"
 
 /** Every photo, oldest first, a thousand at a time. progress(done, total) after each thousand. */
 export async function readPhotos(towns: Towns, progress: (done: number, total: number) => void): Promise<PhotoRecord[]> {
@@ -46,10 +48,11 @@ export async function readPhotos(towns: Towns, progress: (done: number, total: n
       after,
       mediaType: MediaLibrary.MediaType.photo,
       sortBy: [[MediaLibrary.SortBy.creationTime, true]],
+      resolveWithFullInfo: android, // Android tells where a photo was taken only with its full info (and the media location permission)
     });
     for (const asset of page.assets) {
       done += 1;
-      if (asset.mediaSubtypes?.some((kind) => SKIP.has(kind))) continue;
+      if (asset.mediaSubtypes?.some((kind) => SKIP.has(kind)) || (android && SCREENSHOT.test(asset.filename))) continue;
       const day = asset.creationTime ? photoDay(localDay(asset.creationTime)) : null;
       if (!day) continue; // a photo without a real date can't go on a timeline
       const lat = asset.location?.latitude ?? null;
@@ -80,7 +83,8 @@ export async function libraryFingerprint(): Promise<string> {
   return `${page.totalCount}:${newest?.id ?? ''}:${newest?.modificationTime ?? ''}`;
 }
 
-/** What expo-image needs to show a photo from the library. */
+/** What expo-image needs to show a photo from the library: its address in Photos on iPhone, in the media store on Android. */
 export function photoUri(id: string): string {
+  if (android) return id.includes('://') ? id : `content://media/external/images/media/${id}`;
   return id.startsWith('ph://') ? id : `ph://${id}`;
 }

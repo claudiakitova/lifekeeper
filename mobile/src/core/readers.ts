@@ -675,7 +675,7 @@ export async function readFiles(files: ExportFile[], me: string[], towns: Towns,
     const base = baseName(lower);
     try {
       if (PHOTO_TYPES.has(suffix)) {
-        bump(life.skipped, 'photos in downloads (Lifekeeper reads the photos on your iPhone)');
+        bump(life.skipped, 'photos in downloads (Lifekeeper reads the photos on your phone)');
       } else if (suffix === '.txt' && (lower.includes('whatsapp') || lower === '_chat.txt' || lower.endsWith('/_chat.txt'))) {
         whatsappFiles.push([name, decode(await read(), true)]);
       } else if (base === 'my_events.csv') {

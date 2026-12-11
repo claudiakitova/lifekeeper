@@ -63,9 +63,9 @@ Then on your own exports:
 python toolkit/lifekeeper/lifekeeper.py path/to/your/exports --out my-life.html
 ```
 
-## On your iPhone
+## On your phone
 
-An iPhone app is on the way: your photos, chats, posts and music in one place, month by month, with your trips, where you lived, the people you talked to, On this day, and notes and plans in your own words. It reads the same exports as the computer version, and nothing leaves the phone. You can try it now with the free Expo Go app. [How to try it, and the way to the App Store](docs/iphone-app.md).
+A phone app is on the way, for iPhone and Android: your photos, chats, posts and music in one place, month by month, with your trips, where you lived, the people you talked to, On this day, and notes and plans in your own words. It reads the same exports as the computer version, and nothing leaves the phone. You can try it now: [on an iPhone](docs/iphone-app.md) with the free Expo Go app, and [on Android](docs/android-app.md) with a test build.
 
 ## People in your photos
 

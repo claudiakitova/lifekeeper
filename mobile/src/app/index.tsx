@@ -8,6 +8,7 @@ import { lifeSoFar, onThisDay } from '../core/moments.ts';
 import { SAMPLE_PERSON } from '../core/sample.ts';
 import { choosePhotos } from '../data/photos';
 import { Button, Card, Gap, Screen, T, Thumb } from '../ui/kit';
+import { PHONE, android } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
 import { yearFacts } from '../ui/parts';
 import { space, useColors } from '../ui/theme';
@@ -41,7 +42,7 @@ function Welcome() {
         talked to, the songs of each summer, and the moments you add in your own words.
       </T>
       <Card>
-        <T kind="subheading">Nothing leaves this iPhone</T>
+        <T kind="subheading">Nothing leaves this {PHONE}</T>
         <T kind="small" soft>
           No account, no cloud. Lifekeeper reads your photos and the downloads you add, and keeps what it finds on this
           phone. Your photos are never copied, changed or sent anywhere.
@@ -51,7 +52,8 @@ function Welcome() {
       {canReadPhotos && access === 'none' ? (
         <>
           <T kind="small" soft>
-            Lifekeeper can&apos;t see your photos. You can allow it in Settings, under Lifekeeper → Photos.
+            Lifekeeper can&apos;t see your photos. You can allow it in Settings, under{' '}
+            {android ? 'Apps → Lifekeeper → Permissions' : 'Lifekeeper → Photos'}.
           </T>
           <Button title="Open Settings" onPress={() => Linking.openSettings()} />
         </>
@@ -60,7 +62,7 @@ function Welcome() {
       )}
       {!canReadPhotos ? (
         <T kind="small" soft>
-          Photos can be read on an iPhone. Here you can look at the made-up life.
+          Photos can be read on an iPhone or an Android phone. Here you can look at the made-up life.
         </T>
       ) : null}
       <Button title="Look around a made-up life first" kind="plain" onPress={startWithSample} />

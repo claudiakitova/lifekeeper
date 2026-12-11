@@ -1,5 +1,6 @@
 // The services people get their data from, with plain steps for a phone. The same steps as
-// docs/download-your-data, written for someone holding an iPhone. Menus move: if a step isn't there, the service's
+// docs/download-your-data, written for someone holding an iPhone; `android` has the steps where Android differs.
+// Menus move: if a step isn't there, the service's
 // help page for "download your information" has the current way.
 
 export type Source = {
@@ -10,6 +11,8 @@ export type Source = {
   /** how long until the download is ready */
   wait: string;
   steps: string[];
+  /** the steps on an Android phone, where they differ */
+  android?: string[];
   url?: string;
   /** ask first: these take days */
   slow?: boolean;
@@ -32,6 +35,13 @@ export const SOURCES: Source[] = [
       'Sign in, then press "Deselect all".',
       'Tick Calendar, My Activity and YouTube, and anything else you want to keep.',
       'Leave Google Photos out: Lifekeeper already reads your photos on this iPhone.',
+      'Press "Next step", choose "Export once" and ".zip", then "Create export".',
+      'Google emails you a link when it is ready.',
+    ],
+    android: [
+      'Sign in, then press "Deselect all".',
+      'Tick Calendar, My Activity and YouTube, and anything else you want to keep.',
+      'Leave Google Photos out: Lifekeeper already reads your photos on this phone.',
       'Press "Next step", choose "Export once" and ".zip", then "Create export".',
       'Google emails you a link when it is ready.',
     ],
@@ -125,6 +135,11 @@ export const SOURCES: Source[] = [
       'Tap "Export Chat", then "Without Media".',
       'Choose "Save to Files", then add it here. Do this for each chat that matters to you.',
     ],
+    android: [
+      'Open a chat, tap ⋮ at the top right, then "More" and "Export chat".',
+      'Choose "Without media".',
+      'In the list that opens, choose Drive or Files to save it, then add it here. Do this for each chat that matters to you.',
+    ],
   },
   {
     id: 'timeline',
@@ -136,6 +151,11 @@ export const SOURCES: Source[] = [
       'Open the Google Maps app and tap your picture.',
       'Open "Your Timeline", then look for "Export" in its settings.',
       'Save the file to Files, then add it here.',
+    ],
+    android: [
+      "Open your phone's Settings, then Location → Location services → Timeline.",
+      'Choose "Export Timeline data" and save the file.',
+      'Then add it here.',
     ],
   },
   {
@@ -168,6 +188,11 @@ export const SOURCES: Source[] = [
       'Telegram exports only from its computer app, Telegram Desktop.',
       'There: Settings → Advanced → Export Telegram data, format "Machine-readable JSON".',
       'Send result.json to this iPhone (AirDrop or iCloud Drive) and add it here.',
+    ],
+    android: [
+      'Telegram exports only from its computer app, Telegram Desktop.',
+      'There: Settings → Advanced → Export Telegram data, format "Machine-readable JSON".',
+      'Send result.json to this phone (Google Drive, or a cable) and add it here.',
     ],
   },
 ];

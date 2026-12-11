@@ -4,6 +4,7 @@ import { Alert, Linking } from 'react-native';
 
 import { counted } from '../core/life.ts';
 import { Button, Card, Screen, T } from '../ui/kit';
+import { PHONE } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
 
 export default function About() {
@@ -19,7 +20,7 @@ export default function About() {
           photos or videos; and the notes, homes and plans you write.
         </T>
         <T kind="small">
-          It&apos;s all kept in Lifekeeper on this iPhone, and goes into your iPhone&apos;s own backup like every app&apos;s
+          It&apos;s all kept in Lifekeeper on this {PHONE}, and goes into your {PHONE}&apos;s own backup like every app&apos;s
           data. Lifekeeper sends nothing anywhere: no account, no ads, no tracking.
         </T>
         <T kind="small">Your photos are never copied, changed or deleted. Lifekeeper only reads them.</T>

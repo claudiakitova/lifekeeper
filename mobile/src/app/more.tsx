@@ -8,6 +8,7 @@ import { count, localDay, thousands, when } from '../core/dates.ts';
 import { counted } from '../core/life.ts';
 import { SOURCES, type Source } from '../core/sources.ts';
 import { Button, Card, Chip, Screen, T } from '../ui/kit';
+import { PHONE, android } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
 import { useColors } from '../ui/theme';
 
@@ -33,7 +34,7 @@ export default function More() {
     <Screen padTop={false}>
       <T soft>
         Your chats, posts and music are held by the services you use, and each one lets you download a copy. Ask for
-        yours, then add the file here. Lifekeeper reads it on this iPhone.
+        yours, then add the file here. Lifekeeper reads it on this {PHONE}.
       </T>
 
       <Card>
@@ -47,7 +48,7 @@ export default function More() {
           </>
         ) : (
           <T kind="small" soft>
-            Pick the files from Files or iCloud Drive: zips as they came, a WhatsApp chat, Telegram&apos;s result.json. You
+            Pick the files from {android ? 'your Downloads or Google Drive' : 'Files or iCloud Drive'}: zips as they came, a WhatsApp chat, Telegram&apos;s result.json. You
             can pick several at once. Lifekeeper keeps only the text parts, never the photos or videos inside.
           </T>
         )}
@@ -183,7 +184,7 @@ function SourceCard({ source, read, add }: { source: Source; read: boolean; add?
       </Pressable>
       {open ? (
         <View style={{ gap: 10 }}>
-          {source.steps.map((step, i) => (
+          {(android && source.android ? source.android : source.steps).map((step, i) => (
             <View key={step} style={{ flexDirection: 'row', gap: 8 }}>
               <T kind="small" soft style={{ width: 18 }}>
                 {i + 1}.
