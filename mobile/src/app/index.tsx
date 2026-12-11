@@ -111,11 +111,6 @@ function Timeline() {
         <T kind="title" style={{ flex: 1 }}>
           {sample ? `${SAMPLE_PERSON.split(' ')[0]}'s life` : 'My life'}
         </T>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/about')} hitSlop={12}>
-          <T kind="small" soft style={{ textDecorationLine: 'underline' }}>
-            About
-          </T>
-        </Pressable>
       </View>
 
       {sample ? (
@@ -158,6 +153,7 @@ function Timeline() {
         <Action title="Trips" detail={life.trips.length ? count(life.trips.length, 'trip') : 'none yet'} onPress={() => router.push('/trips')} />
         <Action title="Where I lived" detail="homes, by year" onPress={() => router.push('/homes')} />
         <Action title="Add more" detail="chats, posts, music" onPress={() => router.push('/more')} />
+        <Action title="My data" detail="what's kept, read again, start over" onPress={() => router.push('/about')} />
       </View>
 
       {!sample && !usesPhotos && canReadPhotos ? (

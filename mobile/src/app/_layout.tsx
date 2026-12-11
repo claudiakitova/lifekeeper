@@ -29,7 +29,7 @@ export default function Layout() {
           <Stack.Screen name="now" options={{ title: 'Now' }} />
           <Stack.Screen name="homes" options={{ title: 'Where I lived' }} />
           <Stack.Screen name="more" options={{ title: 'Add more' }} />
-          <Stack.Screen name="about" options={{ title: 'About' }} />
+          <Stack.Screen name="about" options={{ title: 'My data' }} />
           <Stack.Screen name="note" options={{ presentation: 'modal', title: 'A note of my own' }} />
         </Stack>
       </LifeProvider>

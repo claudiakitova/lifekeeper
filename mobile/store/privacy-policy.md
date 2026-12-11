@@ -29,7 +29,7 @@ Under "Add more", a button can open a service's own download page (for example G
 
 ## Deleting it
 
-In Lifekeeper, open About → Start again. Everything Lifekeeper kept is deleted. Deleting the app does the same. Your photos, and the files you added, stay where they were. Each download can also be removed on its own under Add more.
+In Lifekeeper, open My data → Start again. Everything Lifekeeper kept is deleted. Deleting the app does the same. Your photos, and the files you added, stay where they were. Each download can also be removed on its own under Add more.
 
 ## Children
 
