@@ -19,12 +19,14 @@ classifiers = [
     "Topic :: Utilities",
 ]
 
-dependencies = ["pillow>=10", "pywebview>=5", "opencv-python-headless>=4.8", "numpy>=1.24"]
+dependencies = ["pillow>=10", "pywebview>=5", "opencv-python-headless>=4.8", "numpy>=1.24", "iphone_backup_decrypt>=0.11.2"]
 
 [project.scripts]
 lifekeeper = "lifekeeper.lifekeeper:main"
 lifekeeper-ask = "lifekeeper.ask:main"
 lifekeeper-faces = "lifekeeper.faces:main"
+lifekeeper-collect = "lifekeeper.collect:main"
+lifekeeper-iphone = "lifekeeper.iphone:main"
 
 [project.gui-scripts]
 lifekeeper-app = "lifekeeper.app:main"

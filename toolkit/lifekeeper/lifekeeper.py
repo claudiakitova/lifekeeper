@@ -6,6 +6,8 @@
 It looks everywhere inside EXPORTS_FOLDER, including inside .zip files, for:
   - chats: Telegram Desktop (result.json), WhatsApp (.txt), Messenger and Instagram (message_1.json),
     Android text messages ("SMS Backup & Restore" .xml), and mail I sent (Gmail .mbox from Takeout, unzipped)
+  - iPhone messages and texts (sms.db) and all WhatsApp chats (ChatStorage.sqlite) copied from an iPhone backup by
+    iphone.py, Messages on a Mac (chat.db), and the contacts that name the people in them (AddressBook)
   - photos (.jpg .jpeg .png .heic .webp): date and place from Google Takeout's .json files next to them, from the
     photo's own data when Pillow is installed (pip install pillow), or else the date in the file name
   - Google location history: Takeout's "Semantic Location History" and the newer phone Timeline export
@@ -27,10 +29,13 @@ import io
 import json
 import math
 import re
+import sqlite3
 import sys
+import tempfile
 import warnings
 import zipfile
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -266,8 +271,9 @@ def whatsapp_chat_name(name, senders, me):
     return others[0] if others else Path(name).stem
 
 
-def whatsapp(life, files):
-    """All WhatsApp chats together: whoever writes in most of them is me (unless --me said so)."""
+def whatsapp(life, files, known=frozenset()):
+    """All WhatsApp chats together: whoever writes in most of them is me (unless --me said so). A chat in `known` was
+    already read whole from an iPhone's WhatsApp database, so its exported copy is left out instead of counted twice."""
     parsed = [(name, whatsapp_lines(text)) for name, text in files]
     parsed = [(name, rows) for name, rows in parsed if rows]
     if not life.me:
@@ -280,6 +286,9 @@ def whatsapp(life, files):
         senders = Counter(sender for _, sender in rows)
         others = [sender for sender in senders if sender.casefold() not in life.me]
         person = whatsapp_chat_name(name, senders, life.me)
+        if person.casefold() in known:
+            life.skipped["WhatsApp chats already read from the iPhone's database"] += 1
+            continue
         if len(others) >= (2 if life.me else 3):  # more than one other person writes: a group, not a person
             person += " (group)"
         for day, sender in rows:
@@ -491,6 +500,178 @@ def text_messages(life, data):
                 life.message(day, person, element.get("type") == "2")
                 life.read["text messages"] += 1
         element.clear()
+
+
+# ---------- iPhone and Mac databases (copied out of an iPhone backup by iphone.py, or from a Mac) ----------
+
+APPLE_EPOCH = 978307200  # Apple's clocks count from Jan 1, 2001
+
+
+@contextmanager
+def database_file(name, read):
+    """A path SQLite can open: the file itself, or a temporary copy of it when it's inside a zip."""
+    if Path(name).is_file():
+        yield Path(name)
+        return
+    with tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False) as copy:
+        copy.write(read())
+    try:
+        yield Path(copy.name)
+    finally:
+        Path(copy.name).unlink(missing_ok=True)
+
+
+@contextmanager
+def opened_database(path):
+    """Read-only, and "immutable": SQLite leaves no journal files next to the original and never changes it."""
+    connection = sqlite3.connect(Path(path).resolve().as_uri() + "?immutable=1", uri=True)
+    try:
+        yield connection
+    finally:
+        connection.close()
+
+
+def tables_of(connection):
+    return {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+
+
+def columns_of(connection, table):
+    return {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+
+
+def apple_day(value):
+    """A day from Apple's clock: seconds since 2001 (WhatsApp, older iPhones) or nanoseconds (Messages since iOS 11)."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if number > 1e11:
+        number /= 1e9
+    if number <= 0:
+        return None
+    try:
+        return datetime.fromtimestamp(number + APPLE_EPOCH, timezone.utc).strftime("%Y-%m-%d")
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
+def phone_key(text):
+    """The last 9 digits, so "+1 (555) 010-2345", "5550102345" and "15550102345@s.whatsapp.net" are the same person."""
+    digits = re.sub(r"\D", "", text or "")
+    return digits[-9:] if len(digits) >= 7 else None
+
+
+def handle_key(handle):
+    handle = (handle or "").strip()
+    return handle.casefold() if "@" in handle else phone_key(handle)
+
+
+def unknown(handle):
+    """Someone not in my contacts. Numbers and addresses never reach the page."""
+    return "an unknown address" if "@" in (handle or "") else "an unknown number"
+
+
+def apple_contacts(path, found):
+    """Names for numbers and addresses: an iPhone's contacts (AddressBook.sqlitedb) or a Mac's (AddressBook-v22.abcddb)."""
+    with opened_database(path) as connection:
+        tables = tables_of(connection)
+        if {"ABPerson", "ABMultiValue"} <= tables:  # property 3 is a phone number, 4 an email address
+            rows = connection.execute("SELECT p.First, p.Last, p.Organization, v.value FROM ABPerson p "
+                                      "JOIN ABMultiValue v ON v.record_id = p.ROWID WHERE v.property IN (3, 4)").fetchall()
+        elif {"ZABCDRECORD", "ZABCDPHONENUMBER", "ZABCDEMAILADDRESS"} <= tables:
+            rows = connection.execute(
+                "SELECT r.ZFIRSTNAME, r.ZLASTNAME, r.ZORGANIZATION, p.ZFULLNUMBER FROM ZABCDRECORD r JOIN ZABCDPHONENUMBER p ON p.ZOWNER = r.Z_PK "
+                "UNION ALL SELECT r.ZFIRSTNAME, r.ZLASTNAME, r.ZORGANIZATION, e.ZADDRESS FROM ZABCDRECORD r "
+                "JOIN ZABCDEMAILADDRESS e ON e.ZOWNER = r.Z_PK").fetchall()
+        else:
+            return
+    for first, last, organization, value in rows:
+        name = " ".join(str(part).strip() for part in (first, last) if part and str(part).strip()) or str(organization or "").strip()
+        key = handle_key(str(value or ""))
+        if name and key:
+            found.setdefault(key, name)
+
+
+def apple_messages(life, path, contacts, seen):
+    """Messages and texts from an iPhone (sms.db) or a Mac (chat.db): who I wrote with, and when. Reactions ("Loved …")
+    and group notices aren't messages. A message already read from another copy (an older backup) counts once."""
+    with opened_database(path) as connection:
+        tables = tables_of(connection)
+        if not {"message", "handle"} <= tables:
+            return
+        name_of = lambda handle: contacts.get(handle_key(handle)) or unknown(handle)  # noqa: E731
+        chats = {}
+        if {"chat", "chat_message_join"} <= tables:
+            members = defaultdict(list)
+            if "chat_handle_join" in tables:
+                for chat, handle in connection.execute("SELECT j.chat_id, h.id FROM chat_handle_join j JOIN handle h ON h.ROWID = j.handle_id"):
+                    members[chat].append(handle)
+            style = "style" if "style" in columns_of(connection, "chat") else "NULL"
+            for chat, identifier, title, kind in connection.execute(f"SELECT ROWID, chat_identifier, display_name, {style} FROM chat"):
+                people = members.get(chat, [])
+                if kind == 43 or (kind is None and len(people) > 1):  # 43 is a group, 45 one person
+                    known = [contacts[handle_key(handle)] for handle in people if contacts.get(handle_key(handle))]
+                    named = (title or "").strip() or (", ".join(known[:3]) + (f" and {len(known) - 3} more" if len(known) > 3 else ""))
+                    chats[chat] = (named or "a group chat") + " (group)"
+                else:
+                    chats[chat] = name_of(identifier or (people[0] if people else ""))
+        columns = columns_of(connection, "message")
+        rules = ["m.item_type = 0"] if "item_type" in columns else []
+        if "associated_message_type" in columns:
+            rules.append("(m.associated_message_type IS NULL OR m.associated_message_type = 0)")
+        chat = "(SELECT chat_id FROM chat_message_join WHERE message_id = m.ROWID LIMIT 1)" if chats else "NULL"
+        guid = "m.guid" if "guid" in columns else "NULL"
+        query = (f"SELECT m.date, m.is_from_me, h.id, {chat}, {guid} FROM message m LEFT JOIN handle h ON h.ROWID = m.handle_id"
+                 + (" WHERE " + " AND ".join(rules) if rules else ""))
+        for stamp, mine, handle, chat_id, message_id in connection.execute(query):
+            day = apple_day(stamp)
+            if not day or (message_id and ("imessage", message_id) in seen):
+                continue
+            if message_id:
+                seen.add(("imessage", message_id))
+            person = chats.get(chat_id) or (name_of(handle) if handle else None)
+            life.message(day, person, bool(mine))
+            life.read["text messages"] += 1
+
+
+def apple_whatsapp(life, path, contacts, seen):
+    """WhatsApp on an iPhone (ChatStorage.sqlite from a backup): every chat at once, not one export per chat. Status
+    updates, broadcast lists and channels aren't conversations. Returns the chats' names, so their exports aren't read twice."""
+    names = set()
+    with opened_database(path) as connection:
+        if not {"ZWAMESSAGE", "ZWACHATSESSION"} <= tables_of(connection):
+            return names
+        sessions, jids = {}, {}
+        for key, jid, partner in connection.execute("SELECT Z_PK, ZCONTACTJID, ZPARTNERNAME FROM ZWACHATSESSION"):
+            jid, partner = jid or "", (partner or "").strip()
+            if not jid or jid.endswith(("@broadcast", "@newsletter")):
+                continue
+            jids[key] = jid
+            if jid.endswith("@g.us"):
+                sessions[key] = (partner or "a group chat") + " (group)"
+            elif partner and re.search(r"[^\d\s+()\-.~]", partner):  # a name, not just a number
+                sessions[key] = partner
+            else:
+                sessions[key] = contacts.get(phone_key(jid.split("@")[0])) or "an unknown number"
+        columns = columns_of(connection, "ZWAMESSAGE")
+        notices = " AND (ZMESSAGETYPE IS NULL OR ZMESSAGETYPE <> 6)" if "ZMESSAGETYPE" in columns else ""  # 6: "Anna joined"
+        stanza = "ZSTANZAID" if "ZSTANZAID" in columns else "NULL"
+        chats = set()
+        for stamp, mine, session, message_id in connection.execute(
+                f"SELECT ZMESSAGEDATE, ZISFROMME, ZCHATSESSION, {stanza} FROM ZWAMESSAGE WHERE ZCHATSESSION IS NOT NULL{notices}"):
+            person, day = sessions.get(session), apple_day(stamp)
+            if person is None or not day or (message_id and ("whatsapp", jids[session], message_id) in seen):
+                continue
+            if message_id:
+                seen.add(("whatsapp", jids[session], message_id))
+            life.message(day, person, bool(mine))
+            chats.add(person)
+    for person in chats:
+        if ("whatsapp chat", person) not in seen:
+            seen.add(("whatsapp chat", person))
+            life.read["WhatsApp chats"] += 1
+        names.add(person.removesuffix(" (group)").casefold())
+    return names
 
 
 def sent_mail(life, path):
@@ -781,7 +962,7 @@ def build(root, me):
 def read_all(root, me, opened):
     life = Life(me)
     files = {name: read for name, read in entries(root, opened, life.skipped)}
-    whatsapp_files, threads, photos = [], [], []
+    whatsapp_files, threads, photos, databases = [], [], [], []
     for name, read in files.items():
         lower = name.lower()
         suffix = Path(lower).suffix
@@ -819,6 +1000,8 @@ def read_all(root, me, opened):
                     mood_diary(life, text)
             elif suffix == ".xml" and b"<smses" in read()[:2000]:
                 text_messages(life, read())
+            elif base in ("sms.db", "chat.db", "chatstorage.sqlite") or (base.startswith("addressbook") and suffix in (".sqlitedb", ".abcddb")):
+                databases.append((name, read))  # read after the loop: contacts first, so messages get names
             elif suffix == ".mbox":
                 if Path(name).is_file():
                     sent_mail(life, name)
@@ -867,7 +1050,20 @@ def read_all(root, me, opened):
                     ai_chats(life, data)
         except (ValueError, OSError, zipfile.BadZipFile, KeyError, SyntaxError):
             life.skipped[f"unreadable {suffix or 'files'}"] += 1
-    whatsapp(life, whatsapp_files)
+    contacts, seen, read_whole = {}, set(), set()
+    for name, read in sorted(databases, key=lambda item: not Path(item[0].lower()).name.startswith("addressbook")):
+        base = Path(name.lower()).name
+        try:
+            with database_file(name, read) as path:
+                if base.startswith("addressbook"):
+                    apple_contacts(path, contacts)
+                elif base == "chatstorage.sqlite":
+                    read_whole |= apple_whatsapp(life, path, contacts, seen)
+                else:
+                    apple_messages(life, path, contacts, seen)
+        except (sqlite3.Error, OSError, zipfile.BadZipFile, ValueError):
+            life.skipped["unreadable databases"] += 1
+    whatsapp(life, whatsapp_files, read_whole)
     meta_threads(life, threads)
     life.readers = {photo_key(root, name): read for name, read in photos}
     for name, read in photos:

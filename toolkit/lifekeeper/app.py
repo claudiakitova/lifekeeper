@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Lifekeeper as a window: choose your exports folder, press one button, and your page opens in the browser.
-Then ask questions about your life in the same window. The window is a small web page (pywebview); without
+"""Lifekeeper as a window: get your data, choose your exports folder, press one button, and your page opens in the
+browser. Then ask questions about your life in the same window. The window is a small web page (pywebview); without
 a web engine it falls back to a plain Tk window.
 
     python app.py                         # the window
@@ -217,7 +217,7 @@ class FacesApi:
     def faces_scan(self, folder, name):
         try:
             faces = self._faces()
-            report = lambda text: self.window.evaluate_js(f"facesProgress({json.dumps(text)})")  # noqa: E731
+            report = lambda text: self._window.evaluate_js(f"facesProgress({json.dumps(text)})")  # noqa: E731
             photos, found = faces.scan(folder, [name] if (name or "").strip() else [], progress=report)
             return {"photos": photos, "faces": found}
         except Exception as error:
@@ -242,15 +242,90 @@ class FacesApi:
         return self._faces().hide(folder, person)
 
 
-class Api(FacesApi):
+class CollectApi:
+    """Getting your data, for the window: the services' pages, exports waiting in Downloads, and iPhone backups."""
+
+    def _modules(self):
+        try:
+            from . import collect, iphone
+        except ImportError:
+            import collect
+            import iphone
+        return collect, iphone
+
+    def collect_state(self):
+        collect, _ = self._modules()
+        state = collect.load_state()
+        folder = state.get("folder")
+        return {"folder": folder if folder and Path(folder).is_dir() else None, "watch": bool(state.get("watch")),
+                "services": collect.services(state), "mac": sys.platform == "darwin", "downloads": str(collect.downloads_folder())}
+
+    def remember_folder(self, folder):
+        collect, _ = self._modules()
+        state = collect.load_state()
+        state["folder"] = folder
+        collect.save_state(state)
+
+    def set_watch(self, on):
+        collect, _ = self._modules()
+        state = collect.load_state()
+        state["watch"] = bool(on)
+        collect.save_state(state)
+
+    def mark_asked(self, key, on):
+        collect, _ = self._modules()
+        return collect.mark_asked(key, bool(on))
+
+    def open_url(self, url):
+        if isinstance(url, str) and url.startswith("https://"):
+            webbrowser.open(url)
+
+    def downloads_waiting(self):
+        collect, _ = self._modules()
+        try:
+            return {"items": [dict(item, size=collect.size_text(item["size"])) for item in collect.waiting()]}
+        except OSError as error:
+            return {"error": f"Couldn't look in your Downloads folder: {error}"}
+
+    def move_download(self, path, folder):
+        collect, _ = self._modules()
+        try:
+            return {"to": str(collect.move(path, folder)), "services": collect.services()}
+        except (ValueError, OSError) as error:
+            return {"error": str(error)}
+
+    def iphone_backups(self):
+        _, iphone = self._modules()
+        try:
+            return {"backups": iphone.backups()}
+        except iphone.Problem as problem:
+            return {"error": str(problem)}
+
+    def iphone_copy(self, backup_id, folder, password):
+        _, iphone = self._modules()
+        report = lambda text: self._window.evaluate_js(f"iphoneProgress({json.dumps(text)})")  # noqa: E731
+        try:
+            if backup_id == "mac":
+                return iphone.copy_mac(folder, progress=report)
+            chosen = [item for item in iphone.backups() if item["id"] == backup_id]
+            if not chosen:
+                return {"error": "That backup isn't on this computer anymore."}
+            return iphone.copy_backup(chosen[0], folder, password or None, progress=report)
+        except iphone.Problem as problem:
+            return {"error": str(problem)}
+        except Exception as error:  # a damaged backup or a full disk, said in plain words
+            return {"error": f"The copy didn't finish: {error}"}
+
+
+class Api(FacesApi, CollectApi):
     """What the window's page can ask Python to do. Each call runs in its own thread, so the window stays responsive."""
 
     def __init__(self):
-        self.window, self.out, self.records = None, None, None
+        self._window, self._out, self._records = None, None, None
 
     def choose_folder(self):
         import webview
-        chosen = self.window.create_file_dialog(webview.FileDialog.FOLDER)
+        chosen = self._window.create_file_dialog(webview.FileDialog.FOLDER)
         return chosen[0] if chosen else None
 
     def make_page(self, folder, name):
@@ -262,13 +337,13 @@ class Api(FacesApi):
             from . import ask
         except ImportError:
             import ask
-        self.out, self.records = out, ask.records(life)
+        self._out, self._records = out, ask.records(life)
         webbrowser.open(out.as_uri())
         return {"out": str(out)}
 
     def open_page(self):
-        if self.out:
-            webbrowser.open(self.out.as_uri())
+        if self._out:
+            webbrowser.open(self._out.as_uri())
 
     def ask(self, question, mode, value):
         try:
@@ -281,7 +356,7 @@ class Api(FacesApi):
         elif mode == "gemini":
             write = lambda system, prompt: ask.gemini(system, prompt, value)  # noqa: E731
         try:
-            return {"text": ask.answer(self.records or [], question, write)}
+            return {"text": ask.answer(self._records or [], question, write)}
         except Exception as error:  # a wrong key, Ollama not running, no connection
             return {"error": str(error)}
 
@@ -294,7 +369,7 @@ def web_window():
     except ImportError:
         import webui
     api = Api()
-    api.window = webview.create_window("Lifekeeper", html=webui.PAGE, js_api=api, width=700, height=880,
+    api._window = webview.create_window("Lifekeeper", html=webui.PAGE, js_api=api, width=700, height=880,
                                        min_size=(560, 640))
     webview.start(windows_icon)
 

@@ -21,13 +21,13 @@ Your photos, chats and posts are held by a dozen companies, and you only see the
 
 Lifekeeper reads a folder of exports and writes one HTML page: your life by year and month, with where you were, who you talked to, and what you posted, listened to, read and watched. This part works offline and sends nothing anywhere.
 
-It reads photos, Telegram, WhatsApp, Messenger and Instagram chats, Android texts, sent Gmail, Google location history, Facebook, Instagram and X posts, Instagram stories, your comments, calendars, Google Keep, LinkedIn, Spotify, YouTube, Netflix, Goodreads, Google searches, ChatGPT chats, time trackers, mood diaries, Flo, and notes you write yourself. Zips can stay zipped. [Details](toolkit/lifekeeper/).
+It reads photos, Telegram, WhatsApp, Messenger and Instagram chats, Android texts, iPhone messages, sent Gmail, Google location history, Facebook, Instagram and X posts, Instagram stories, your comments, calendars, Google Keep, LinkedIn, Spotify, YouTube, Netflix, Goodreads, Google searches, ChatGPT chats, time trackers, mood diaries, Flo, and notes you write yourself. Zips can stay zipped. [Details](toolkit/lifekeeper/).
 
 ### The app (Windows, Mac)
 
 1. Download it from [Releases](https://github.com/claudiakitova/lifekeeper/releases) and unzip.
-2. Double-click it, choose the folder with your exports, and press "Make my page".
-3. The page opens in your browser.
+2. Double-click it. Under **Get your data**, ask each service for a copy of your data. The app moves each export into your folder when it arrives, and copies your messages from an iPhone backup.
+3. Choose the folder with your exports, and press "Make my page". The page opens in your browser.
 4. To find the people in your photos, press **Find faces**.
 5. To ask a question about your life, type it in the same window.
 
@@ -45,6 +45,8 @@ lifekeeper path/to/your/exports --out my-life.html
 lifekeeper-ask path/to/your/exports "When did I meet Leo?"
 lifekeeper-app    # the window
 lifekeeper-faces scan path/to/your/exports    # find the people in your photos
+lifekeeper-collect    # the exports waiting in your Downloads folder
+lifekeeper-iphone path/to/your/exports    # copy your messages from an iPhone backup
 ```
 
 Or run it from a copy of this repository. It needs Python 3.10 or newer and nothing else. With Pillow (`pip install pillow`), it also reads the dates and places stored inside photos.
@@ -85,6 +87,7 @@ With no AI, it shows the records that match, and nothing leaves your computer. F
 
 ## Getting your data
 
+- In the app, Get your data opens each service's download page, moves each export from your Downloads folder into your folder when it arrives, and copies iMessage, texts and every WhatsApp chat from an iPhone backup on your computer. [Details](toolkit/lifekeeper/#getting-your-data).
 - [How to download it](docs/download-your-data/), step by step.
 - [Every source I know of](docs/sources.md), and which ones Lifekeeper reads.
 - [How much to collect](docs/collecting.md). An afternoon is enough to start.

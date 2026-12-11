@@ -19,14 +19,14 @@ Every source I know of, how to get it, and what it gives you, grouped by what it
 | Source | How to get it | What it gives | Read |
 |---|---|---|---|
 | Telegram | Desktop app → Settings → Advanced → Export (JSON) | Every chat, with dates | ✓ |
-| WhatsApp | Each chat → Export chat | One chat per file | ✓ |
+| WhatsApp | Each chat → Export chat. On an iPhone, the Lifekeeper app copies every chat at once from an iPhone backup | One chat per file, or all of them | ✓ |
 | Messenger, Instagram messages | Meta's "Download your information" (JSON) | Chats from Facebook and Instagram | ✓ |
 | Text messages (Android) | The "SMS Backup & Restore" app (XML) | Texts, by contact | ✓ |
-| Text messages (iPhone) | An iPhone backup read with a tool such as iMazing | iMessage and SMS | not yet |
+| Text messages (iPhone, Mac) | The Lifekeeper app copies them from an iPhone backup on your computer (Apple Devices app or iTunes on Windows, Finder on a Mac), or from Messages on a Mac | iMessage and SMS, with names from your contacts | ✓ |
 | Email | Google Takeout → Mail (.mbox); Outlook → export (.pst) | The people you wrote to, and when | ✓ Gmail, sent mail only |
 | Signal | No full export; its backups are encrypted | Nothing you can open | not yet |
 | VK, Viber, Discord, Slack | Each service's data download | Chats and posts | not yet |
-| Contacts | Google Contacts or iCloud → export (.vcf) | Names, birthdays | not yet |
+| Contacts | Google Contacts or iCloud → export (.vcf). An iPhone backup's contacts come along with its messages | Names, birthdays | names for iPhone and Mac messages; .vcf not yet |
 | Screenshots of chats | Chats you no longer have can be typed back in from screenshots, with a model's help | Conversations that were lost | not yet |
 
 ## What you wrote
@@ -97,7 +97,7 @@ Every source I know of, how to get it, and what it gives you, grouped by what it
 
 ## What to add to Lifekeeper next
 
-My order, by how many people have the source and how much it adds: iPhone messages, Apple Health, Day One and Notion, bank statements (CSV), contacts' birthdays, and Strava routes. To add one, see [CONTRIBUTING](../CONTRIBUTING.md).
+My order, by how many people have the source and how much it adds: Apple Health, Day One and Notion, bank statements (CSV), contacts' birthdays, and Strava routes. To add one, see [CONTRIBUTING](../CONTRIBUTING.md).
 
 ## Credits
 
