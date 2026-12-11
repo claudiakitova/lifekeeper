@@ -85,7 +85,8 @@ In App Store Connect, open the app and fill in:
 | What | Where it is |
 |---|---|
 | Name, subtitle, description, keywords | [`mobile/store/listing.md`](../mobile/store/listing.md) |
-| Privacy policy URL | [`mobile/store/privacy-policy.md`](../mobile/store/privacy-policy.md), once merged: `https://github.com/claudiakitova/lifekeeper/blob/main/mobile/store/privacy-policy.md` |
+| Support and marketing URL | `https://nubifere.com/lifekeeper/` |
+| Privacy policy URL | `https://nubifere.com/lifekeeper/privacy/`, the same text as [`mobile/store/privacy-policy.md`](../mobile/store/privacy-policy.md) |
 | App Privacy questions | "Data Not Collected" (details in [`review-notes.md`](../mobile/store/review-notes.md)) |
 | Notes for App Review | [`mobile/store/review-notes.md`](../mobile/store/review-notes.md) |
 | Age rating | Answer "None" to every question: 4+ |
