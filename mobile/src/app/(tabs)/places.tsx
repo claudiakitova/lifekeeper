@@ -13,13 +13,13 @@ import { space, useColors } from '../../ui/theme';
 
 export default function Places() {
   const { life, homes } = useLife();
-  const runs = life ? homeRuns(life.homes) : [];
+  const runs = life ? [...homeRuns(life.homes)].reverse() : []; // the latest home first, like the trips
   const trips = [...(life?.trips ?? [])].reverse(); // the latest first, like the page's Trips table
   return (
     <Screen tab>
       <Title title="Places" />
 
-      <Label>Where I lived</Label>
+      <Label>Where I lived, newest first</Label>
       <Card>
         {runs.length ? (
           runs.map((run) => (
@@ -42,7 +42,7 @@ export default function Places() {
       </Card>
 
       <Gap size={4} />
-      <Label>{trips.length ? `Trips · ${trips.length}` : 'Trips'}</Label>
+      <Label>{trips.length ? `Trips · ${trips.length}, newest first` : 'Trips'}</Label>
       {trips.length === 0 ? (
         <Card>
           <T kind="small" soft>

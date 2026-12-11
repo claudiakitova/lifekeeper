@@ -105,7 +105,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
   const [sampleHomes, setSampleHomes] = useState<Home[]>([]);
   const reading = useRef(false);
   const [today, setToday] = useState(() => localDay(Date.now()));
-  const [prefs, setPrefs] = useState<Prefs>({ look: 'phone', newestFirst: true });
+  const [prefs, setPrefs] = useState<Prefs>({ look: 'phone', newestFirst: false }); // oldest first, like Claudia's timeline
   const prefsNow = useRef(prefs);
 
   const changePrefs = useCallback((change: Partial<Prefs>) => {
@@ -177,7 +177,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
       ]);
       const chosen: Prefs = {
         look: looks.look === 'dark' || looks.look === 'light' ? looks.look : 'phone',
-        newestFirst: looks.newestFirst !== false,
+        newestFirst: looks.newestFirst === true,
       };
       prefsNow.current = chosen;
       setPrefs(chosen);
