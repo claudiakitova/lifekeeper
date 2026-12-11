@@ -15,7 +15,7 @@
 
 Your photos, chats and posts are held by a dozen companies, and you only see them through their apps. Lifekeeper is how you take them back and put them together into one archive that you own and can read, search and correct.
 
-<p align="center"><img src="docs/images/demo.gif" alt="Making the page and asking a question, with made-up data" width="520"></p>
+<p align="center"><img src="docs/images/demo.gif" alt="Getting the data, making the page and asking a question, with made-up data" width="520"></p>
 
 ## Make your page
 
