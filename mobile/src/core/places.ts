@@ -10,6 +10,7 @@ import { addDays, dayNumber } from './dates.ts';
 export const GAP_DAYS = 4; // more days than this between two days in one town starts a new visit
 export const SEARCH_KM = 60; // towns farther than this don't name a location ("near ..." up to NEAR_KM)
 export const NEAR_KM = 150;
+export const HOME_KM = 30; // towns this close to home count as home: a day in the next town isn't a trip
 
 export type Town = { name: string; lat: number; lon: number; country: string; people: number };
 export type Found = { name: string; country: string; km: number };
@@ -111,6 +112,26 @@ export class Towns {
     for (const town of this.list) if (town.name === place) return town.country;
     return '';
   }
+
+  private found = new Map<string, [number, number] | null>();
+
+  /** Where a town is: by its name, the biggest town of that name, or else the first town whose name starts with it
+   * ("New York" → New York City). Null for a name the list doesn't know. */
+  where(place: string): [number, number] | null {
+    if (!this.found.has(place)) {
+      const town = this.list.find((t) => t.name === place) ?? this.list.find((t) => t.name.startsWith(`${place} `));
+      this.found.set(place, town ? [town.lat, town.lon] : null);
+    }
+    return this.found.get(place) ?? null;
+  }
+}
+
+/** Home, or a town within HOME_KM of it: Brooklyn when home is New York, the next town over. */
+export function nearHome(place: string, home: string | undefined, towns: { where?(place: string): [number, number] | null }): boolean {
+  if (home === undefined || place === home) return place === home;
+  const a = towns.where?.(home);
+  const b = towns.where?.(place);
+  return !!a && !!b && distanceKm(a[0], a[1], b[0], b[1]) <= HOME_KM;
 }
 
 /** Only real towns count toward visits and trips, not "near ..." or coordinates. */
@@ -241,13 +262,13 @@ export function homes(daysByPlace: DaysByPlace, told: ToldHome[] = []): Map<stri
  * between them, and the note, if there is one, describes it. */
 export function trips(
   daysByPlace: DaysByPlace,
-  towns: { countryOf(place: string): string },
+  towns: { countryOf(place: string): string; where?(place: string): [number, number] | null },
   told: ToldHome[] = [],
   notes: [string, string][] = [],
   toldTrips: [string, string, string][] = [],
 ): Trip[] {
   const home = homes(daysByPlace, told);
-  const away = visits(daysByPlace).filter((visit) => home.get(visit.start.slice(0, 7)) !== visit.place);
+  const away = visits(daysByPlace).filter((visit) => !nearHome(visit.place, home.get(visit.start.slice(0, 7)), towns));
   const journeys: { start: string; end: string; visits: Visit[] }[] = [];
   for (const visit of away) {
     const last = journeys[journeys.length - 1];

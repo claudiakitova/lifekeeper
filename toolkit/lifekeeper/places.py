@@ -18,6 +18,7 @@ from pathlib import Path
 GAP_DAYS = 4          # more days than this between two days in one town starts a new visit
 SEARCH_KM = 60        # towns farther than this don't name a location ("near ..." up to NEAR_KM)
 NEAR_KM = 150
+HOME_KM = 30          # towns this close to home count as home: a day in the next town isn't a trip
 _towns, _grid = [], defaultdict(list)
 
 
@@ -80,6 +81,27 @@ def country_of(place):
         if name == place:
             return country
     return ""
+
+
+_where = {}
+
+
+def where(place):
+    """(lat, lon) of a town by its name, the biggest town of that name, or else the first town whose name starts with it
+    ("New York" → New York City). None for a name the list doesn't know."""
+    if place not in _where:
+        load()
+        town = next((t for t in _towns if t[0] == place), None) or next((t for t in _towns if t[0].startswith(place + " ")), None)
+        _where[place] = (town[1], town[2]) if town else None
+    return _where[place]
+
+
+def near_home(place, home):
+    """Home, or a town within HOME_KM of it: Brooklyn when home is New York, the next town over."""
+    if home is None or place == home:
+        return place == home
+    a, b = where(home), where(place)
+    return a is not None and b is not None and distance_km(a[0], a[1], b[0], b[1]) <= HOME_KM
 
 
 def visits(days_by_place):
@@ -175,7 +197,7 @@ def trips(days_by_place, told_homes=(), notes=(), told_trips=()):
     told_trips: (from, until, note) from my_trips.csv: visits within those days are one trip, however long the gaps
     between them, and the note, if there is one, describes it."""
     home = homes(days_by_place, told_homes)
-    away = [visit for visit in visits(days_by_place) if home.get(visit["start"][:7]) != visit["place"]]
+    away = [visit for visit in visits(days_by_place) if not near_home(visit["place"], home.get(visit["start"][:7]))]
     journeys = []
     for visit in away:
         if journeys and ((date.fromisoformat(visit["start"]) - date.fromisoformat(journeys[-1]["end"])).days <= GAP_DAYS

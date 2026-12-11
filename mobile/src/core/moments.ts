@@ -51,7 +51,6 @@ export type SoFar = {
 export function lifeSoFar(life: Life, photos: Map<string, PhotoRecord>): SoFar | null {
   if (!life.years.length) return null;
   const first = life.years[0].year;
-  const last = life.years[life.years.length - 1].year;
   const homes = [...new Set(homeRuns(life.homes).map((run) => run.place))];
   const countries = [
     ...new Set([...homes.map((home) => life.countryOf(home)), ...life.trips.flatMap((trip) => trip.countries)].filter(Boolean)),
@@ -59,7 +58,15 @@ export function lifeSoFar(life: Life, photos: Map<string, PhotoRecord>): SoFar |
   const music = new Map<string, number>();
   for (const month of life.months.values()) for (const [artist, minutes] of month.music) music.set(artist, (music.get(artist) ?? 0) + minutes);
   const firstMonth = [...life.months.values()].find((m) => m.photoIds.length);
-  const firstPhoto = firstMonth ? photos.get(firstMonth.photoIds[0]) : undefined;
+  const onPhone = firstMonth ? photos.get(firstMonth.photoIds[0]) : undefined;
+  // photos counted on a computer (in a snapshot) have a month and a place, but no picture on the phone
+  const counted = [...life.months.values()].find((m) => m.photos > 0);
+  const firstPhoto =
+    counted && (!onPhone || counted.month < onPhone.day.slice(0, 7))
+      ? { day: counted.month, place: counted.places[0]?.[0] ?? null }
+      : onPhone
+        ? { day: onPhone.day, place: onPhone.place ?? null }
+        : null;
   const person = life.people.find((p) => !p.group);
   const longest = [...life.trips].sort((a, b) => b.days - a.days)[0] ?? null;
   const facts = [
@@ -74,9 +81,10 @@ export function lifeSoFar(life: Life, photos: Map<string, PhotoRecord>): SoFar |
   ].filter(Boolean);
   const top = mostCommon(music, 1)[0];
   return {
-    span: first === last ? first : `${first}–${last}`,
+    // "Since 2019", never "2019–2025": a span with an end year reads like the dates on a gravestone
+    span: `Since ${first}`,
     facts,
-    firstPhoto: firstPhoto ? { day: firstPhoto.day, place: firstPhoto.place ?? null } : null,
+    firstPhoto,
     longestTrip: longest,
     closest: person ? { name: person.name, messages: person.messages, since: person.first } : null,
     favouriteArtist: top ? { name: top[0], hours: top[1] / 60 } : null,

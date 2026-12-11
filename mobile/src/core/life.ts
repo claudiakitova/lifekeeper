@@ -164,7 +164,7 @@ export function buildLife(photos: PhotoRecord[], myNotes: Note[], myHomes: Home[
     ...files.toldHomes.map(([place, from, until]) => ({ place, from, until })),
     ...myHomes.map(({ place, from, until }) => ({ place, from, until })),
   ];
-  const journeys = located.size ? trips(located, { countryOf }, told, noteDays, files.toldTrips) : [];
+  const journeys = located.size ? trips(located, { countryOf, where: (place) => towns.where(place) }, told, noteDays, files.toldTrips) : [];
   const homeByMonth = homes(located, told);
 
   const monthNotes = new Map<string, Note[]>();

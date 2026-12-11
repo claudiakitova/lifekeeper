@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 import { buildLife } from '../src/core/life.ts';
+import { lifeSoFar } from '../src/core/moments.ts';
 import { Towns } from '../src/core/places.ts';
 import { FileLife, lifeToJson, readFiles } from '../src/core/readers.ts';
 
@@ -53,4 +54,23 @@ test('a town the town list doesn\'t know gets its country from the snapshot', ()
   const life = buildLife([], [], [], towns, files);
   assert.deepEqual(life.trips.map((trip) => [trip.places, trip.countries]), [[['Tiny Village'], ['Montenegro']]]);
   assert.equal(life.countryOf('Tiny Village'), 'Montenegro');
+});
+
+test('the first photo can be one the computer counted, years before the phone\'s', async () => {
+  const last = phonePhotos[phonePhotos.length - 1];
+  const life = buildLife([last], [], [], towns, await opened());
+  const first = Object.keys(demo.months).filter((month) => demo.months[month].photos > 0).sort()[0];
+  assert.equal(lifeSoFar(life, new Map([[last.id, last]]))?.firstPhoto?.day, first);
+});
+
+test('home covers its neighbors: Brooklyn isn\'t a trip when you said you live in New York', () => {
+  const photos = [];
+  for (let m = 6; m <= 12; m++) {
+    for (const [d, place] of [[3, 'Manhattan'], [9, 'Brooklyn'], [15, 'New York City'], [21, 'Manhattan'], [27, 'Yonkers']] as const) {
+      photos.push({ id: `${m}-${d}`, day: `2026-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, lat: null, lon: null, place });
+    }
+  }
+  photos.push({ id: 'nl1', day: '2026-08-12', lat: null, lon: null, place: 'Philadelphia' }, { id: 'nl2', day: '2026-08-13', lat: null, lon: null, place: 'Philadelphia' });
+  const life = buildLife(photos, [], [{ id: 'h', place: 'New York', from: '2026-06', until: '' }], towns, new FileLife());
+  assert.deepEqual(life.trips.map((trip) => trip.places), [['Philadelphia']]); // 130 km away: a trip
 });

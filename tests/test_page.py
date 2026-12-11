@@ -376,6 +376,16 @@ class Places(unittest.TestCase):
         located["Oslo"] = {"2022-01-10": 1, "2022-02-10": 1, "2022-02-20": 1}
         self.assertEqual(places.homes(located)["2022-01"], "Oslo")  # two months at the end of the photos: you moved
 
+    def test_home_covers_its_neighbors(self):
+        located = {"Manhattan": {f"2026-{m:02d}-{d:02d}": 1 for m in range(6, 13) for d in (3, 21)},
+                   "Brooklyn": {f"2026-{m:02d}-09": 1 for m in range(6, 13)}, "Yonkers": {"2026-07-27": 1},
+                   "Philadelphia": {"2026-08-12": 2, "2026-08-13": 1}}
+        trips = places.trips(located, told_homes=[("New York", "2026-06", "")])  # what Claudia-style files call it
+        self.assertEqual([t["places"] for t in trips], [["Philadelphia"]])  # 130 km away; the rest is within 30 km
+        self.assertEqual(places.where("New York"), places.where("New York City"))
+        self.assertTrue(places.near_home("Potsdam", "Berlin"))  # 27 km: a day out, not a trip
+        self.assertFalse(places.near_home("Hamburg", "Berlin"))
+
     def test_days_you_say_were_one_trip(self):
         located = {"Berlin": {f"2023-{m:02d}-{d:02d}": 1 for m in range(1, 13) for d in (3, 23)},
                    "Vienna": {"2023-06-02": 3, "2023-06-03": 2}, "Ljubljana": {"2023-06-12": 4}, "Zagreb": {"2023-06-20": 1}}

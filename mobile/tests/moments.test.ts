@@ -29,7 +29,7 @@ test('on this day: the same date in earlier years, latest first', () => {
 test('your life so far', () => {
   const sofar = lifeSoFar(life, photoMap);
   assert.ok(sofar);
-  assert.equal(sofar.span, '2019–2025');
+  assert.equal(sofar.span, 'Since 2019'); // never an end year: it would read like a gravestone
   assert.deepEqual([...sofar.countries].sort(), ['Germany', 'Japan', 'Poland', 'Portugal', 'Turkey']);
   assert.equal(sofar.longestTrip?.places[0], 'Tokyo');
   assert.equal(sofar.firstPhoto?.day, photos[0].day);

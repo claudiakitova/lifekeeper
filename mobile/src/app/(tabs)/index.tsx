@@ -197,6 +197,9 @@ function SoFarCard({ sofar }: { sofar: NonNullable<ReturnType<typeof lifeSoFar>>
     const key = Object.keys(STAT).find((k) => what.startsWith(k)) ?? 'note';
     return { n: fact.slice(0, cut), what, icon: STAT[key][0], tint: STAT[key][1] };
   });
+  // every number the same size, small enough for the longest one ("245,512" doesn't fit at full size)
+  const longest = Math.max(0, ...stats.map((stat) => stat.n.length));
+  const fit = longest >= 8 ? { fontSize: 17 } : longest === 7 ? { fontSize: 20 } : undefined;
   const highlights: { icon: IconName; tint: Hue; label: string; text: string }[] = [];
   if (sofar.firstPhoto) {
     const place = sofar.firstPhoto.place ? `, ${sofar.firstPhoto.place}` : '';
@@ -225,7 +228,7 @@ function SoFarCard({ sofar }: { sofar: NonNullable<ReturnType<typeof lifeSoFar>>
         {stats.map((stat) => (
           <View key={stat.what} style={[styles.stat, { backgroundColor: c.bg }]}>
             <Icon name={stat.icon} size={15} color={hue[stat.tint]} />
-            <T kind="number" lines={1}>
+            <T kind="number" lines={1} style={fit}>
               {stat.n}
             </T>
             <T kind="tiny" soft lines={2}>

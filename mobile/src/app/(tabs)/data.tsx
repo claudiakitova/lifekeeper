@@ -86,8 +86,8 @@ export default function MyData() {
             <T kind="small">
               A photo&apos;s place is named after the town that best explains it, from a list of every town with more than
               15,000 people. Home is the town your photos keep coming back to, month after month. A new town becomes home after
-              about three months there; shorter stays somewhere else are trips. If home is wrong, say where you lived under
-              Places, and that wins.
+              about three months there; shorter stays somewhere else are trips. Towns within 30 km of home count as home, so
+              a day in the next town isn&apos;t a trip. If home is wrong, say where you lived under Places, and that wins.
             </T>
             <T kind="tiny" soft>
               Town names from GeoNames (geonames.org), CC BY 4.0.
