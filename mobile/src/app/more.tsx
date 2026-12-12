@@ -1,12 +1,13 @@
-// Add more: the services that hold the rest of your life. Plain steps and a button to each one's download page, then
-// "Add files" to bring the download in. Lifekeeper reads it on the phone and keeps only the text parts.
+// Add chats, posts and music: the services that hold the rest of your life. Plain steps and a button to where they
+// start (the service's page in the browser, or the WhatsApp or Google Maps app), then "Add files" to bring the
+// download in. Lifekeeper reads it on the phone and keeps only the text parts.
 
 import { useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { count, localDay, thousands, when } from '../core/dates.ts';
 import { countList } from '../core/life.ts';
-import { SOURCES, type Source } from '../core/sources.ts';
+import { SOURCES, type Opener, type Source } from '../core/sources.ts';
 import { Button, Card, Chip, Counts, Icon, IconTile, Screen, T, type IconName } from '../ui/kit';
 import { PHONE, android } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
@@ -173,6 +174,21 @@ const LOOK: Record<string, [IconName, Hue]> = {
   telegram: ['message', 'post'],
 };
 
+/** Where the steps start: the app or settings screen the button names, if the phone has it, else the page. */
+async function openIt(opener: Opener) {
+  try {
+    if (android && opener.settings) return await Linking.sendIntent(opener.settings);
+    if (opener.app) return await Linking.openURL(opener.app);
+  } catch {
+    // the app isn't on this phone: the page has the same steps
+  }
+  try {
+    await Linking.openURL(opener.url);
+  } catch {
+    // no browser to open it in: nothing more to try
+  }
+}
+
 function SourceCard({ source, read, add }: { source: Source; read: boolean; add?: () => void }) {
   const { checklist, mark } = useLife();
   const [open, setOpen] = useState(false);
@@ -186,7 +202,8 @@ function SourceCard({ source, read, add }: { source: Source; read: boolean; add?
         ? 'Downloaded: add it above'
         : state?.status === 'skip'
           ? "I don't use it"
-          : `Ready in ${source.wait}`;
+          : source.wait;
+  const opener = android && source.androidOpen ? source.androidOpen : source.open;
   const [icon, tint] = LOOK[source.id] ?? (['download', 'plain'] as [IconName, Hue]);
   const tone: Hue | null = read ? 'book' : state?.status === 'asked' ? 'trip' : state?.status === 'have' ? 'place' : null;
   return (
@@ -228,11 +245,11 @@ function SourceCard({ source, read, add }: { source: Source; read: boolean; add?
               </T>
             </View>
           ))}
-          {source.url ? <Button title={`Open ${source.name}`} kind={add ? 'plain' : 'primary'} onPress={() => Linking.openURL(source.url as string)} /> : null}
+          {opener ? <Button title={opener.title} kind={add ? 'plain' : 'primary'} onPress={() => openIt(opener)} /> : null}
           {add ? <Button title="Add the file" onPress={add} /> : null}
           {!read ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {!source.computer ? (
+              {!source.computer && !source.now ? (
                 <Chip
                   title="I asked for it"
                   on={state?.status === 'asked'}
