@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Send to my phone: offers one Lifekeeper file from this computer on the home Wi-Fi, as a link and a QR code. The
-phone scans the code with its camera, opens the page, and "Open in Lifekeeper" brings the file straight into the app.
+"""Send to my phone: offers one Selfkeeper file from this computer on the home Wi-Fi, as a link and a QR code. The
+phone scans the code with its camera, opens the page, and "Open in Selfkeeper" brings the file straight into the app.
 One download, then it stops, or after 15 minutes. The link has a random part no one can guess, and nothing goes
 beyond the home network.
 
-    lifekeeper-send my-life.lifekeeper.json   # a file made with: lifekeeper EXPORTS --snapshot my-life.lifekeeper.json
-    lifekeeper EXPORTS --phone                # make the page, then send it all to the phone
+    selfkeeper-send my-life.lifekeeper.json   # a file made with: selfkeeper EXPORTS --snapshot my-life.lifekeeper.json
+    selfkeeper EXPORTS --phone                # make the page, then send it all to the phone
 
-The app on the phone is opened with lifekeeper://add?from=<the file's link>. To try it in Expo Go instead, set
+The app on the phone is opened with selfkeeper://add?from=<the file's link>. To try it in Expo Go instead, set
 LIFEKEEPER_APP to the dev server's address, for example exp://192.168.1.10:8081/--/
 """
 import argparse
@@ -66,7 +66,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Add to Lifekeeper</title>
+<title>Add to Selfkeeper</title>
 <style>
   :root {{ --bg: #f6f1e9; --card: #fffdf9; --ink: #211c17; --soft: #6b6158; --accent: #b84a32; --on: #fff; }}
   @media (prefers-color-scheme: dark) {{ :root {{ --bg: #14110e; --card: #1f1b17; --ink: #f3ece2; --soft: #b0a597; --accent: #ee8a6c; --on: #1a120e; }} }}
@@ -82,12 +82,12 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <main>
-<h1>Add to Lifekeeper</h1>
-<p>Everything Lifekeeper read on your computer, {size} MB, for Lifekeeper on this phone.</p>
-<a class="button" href="{app}">Open in Lifekeeper</a>
+<h1>Add to Selfkeeper</h1>
+<p>Everything Selfkeeper read on your computer, {size} MB, for Selfkeeper on this phone.</p>
+<a class="button" href="{app}">Open in Selfkeeper</a>
 <p class="soft">It works once, on this Wi-Fi only, until {until}.</p>
-<p class="soft">No Lifekeeper on this phone yet? Install it, then scan the code again.</p>
-<p class="soft">Or <a href="{file}">download the file</a>, then in Lifekeeper: My data, Add chats, posts and music, Add files.</p>
+<p class="soft">No Selfkeeper on this phone yet? Install it, then scan the code again.</p>
+<p class="soft">Or <a href="{file}">download the file</a>, then in Selfkeeper: My data, Add chats, posts and music, Add files.</p>
 </main>
 </body>
 </html>
@@ -122,7 +122,7 @@ class Offer:
         self._server = http.server.ThreadingHTTPServer((address, 0), Handler)
         self.link = f"http://{address}:{self._server.server_address[1]}/{token}"
         self.file_link = f"{self.link}/{urllib.parse.quote(self.path.name)}"
-        app = app or os.environ.get("LIFEKEEPER_APP") or "lifekeeper://"
+        app = app or os.environ.get("LIFEKEEPER_APP") or "selfkeeper://"
         self.app_link = f"{app}add?from={urllib.parse.quote(self.file_link, safe='')}"
         threading.Thread(target=self._server.serve_forever, daemon=True).start()
         self._timer = threading.Timer(minutes * 60, self._end, args=("ended",))
@@ -197,9 +197,9 @@ def offer_in_terminal(path, minutes=MINUTES):
         print(qr.terminal(offer.link))
     except UnicodeEncodeError:  # a console that can't show the blocks: the link still works
         pass
-    print(f"\nScan this with your phone's camera, on the same Wi-Fi as this computer, then tap Open in Lifekeeper.\n"
+    print(f"\nScan this with your phone's camera, on the same Wi-Fi as this computer, then tap Open in Selfkeeper.\n"
           f"Or open {offer.link} on the phone. It works once, until {offer.until}.\n"
-          "If your computer asks whether Lifekeeper or Python may accept connections, choose Allow.\n", flush=True)
+          "If your computer asks whether Selfkeeper or Python may accept connections, choose Allow.\n", flush=True)
     try:
         while offer.wait(0.5) == "waiting":
             pass
@@ -211,9 +211,9 @@ def offer_in_terminal(path, minutes=MINUTES):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Send a Lifekeeper file to your phone over the home Wi-Fi: scan the code with the "
+    parser = argparse.ArgumentParser(description="Send a Selfkeeper file to your phone over the home Wi-Fi: scan the code with the "
                                                  "phone's camera. One download, then it stops.")
-    parser.add_argument("file", help="the file to send, for example my-life.lifekeeper.json (lifekeeper EXPORTS --snapshot FILE makes it)")
+    parser.add_argument("file", help="the file to send, for example my-life.lifekeeper.json (selfkeeper EXPORTS --snapshot FILE makes it)")
     parser.add_argument("--minutes", type=int, default=MINUTES, help=f"how long the link works (default: {MINUTES})")
     args = parser.parse_args()
     if not Path(args.file).is_file():

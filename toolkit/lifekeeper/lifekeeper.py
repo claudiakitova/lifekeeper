@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lifekeeper: turn a few common exports into one readable page about your life.
+"""Selfkeeper: turn a few common exports into one readable page about your life.
 
     python lifekeeper.py EXPORTS_FOLDER [--out life.html] [--json life.json] [--me "Your Name" ...]
 
@@ -1387,10 +1387,10 @@ def render(life, title):
     hints = next_steps(life)
     if hints:
         body.append("<section id='next'><h2>What to add next</h2><ul>" + "".join(f"<li>{hint}</li>" for hint in hints) + "</ul>"
-                    "<p class=n>How to download each one: docs/download-your-data in the Lifekeeper repository.</p></section>")
+                    "<p class=n>How to download each one: docs/download-your-data in the Selfkeeper repository.</p></section>")
     read, skipped = counted(life.read), counted(life.skipped)
     body.append(f"<footer><p>Read: {read or 'nothing yet'}.{(' Not read: ' + skipped + '.') if skipped else ''}</p>"
-                "<p>Made with Lifekeeper. Nothing left this computer.</p></footer>")
+                "<p>Made with Selfkeeper. Nothing left this computer.</p></footer>")
     return PAGE.replace("{title}", html.escape(title)).replace("{body}", "\n".join(body))
 
 

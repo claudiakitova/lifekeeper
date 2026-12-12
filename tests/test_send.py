@@ -67,10 +67,10 @@ class Link(unittest.TestCase):
             return answer.read()
 
     def test_page_then_file_once(self):
-        offer = send.Offer(self.file, app="lifekeeper://")
+        offer = send.Offer(self.file, app="selfkeeper://")
         page = self.get(offer.link).decode("utf-8")
-        self.assertIn("Open in Lifekeeper", page)
-        self.assertIn("lifekeeper://add?from=" + urllib.parse.quote(offer.file_link, safe=""), page)
+        self.assertIn("Open in Selfkeeper", page)
+        self.assertIn("selfkeeper://add?from=" + urllib.parse.quote(offer.file_link, safe=""), page)
         self.assertEqual(offer.status, "waiting")  # the page alone doesn't use up the link
         self.assertEqual(self.get(offer.file_link), self.file.read_bytes())
         self.assertEqual(offer.wait(5), "sent")

@@ -39,13 +39,13 @@ Download a copy of your data instead of only giving a service access to it. A co
 
 ### Ask for all of them on the first day
 
-Most services give you a copy within minutes. Google Takeout, Facebook and Instagram take hours to days, so ask for them on the same day as the quick ones. [Step-by-step guides](download-your-data/). The Lifekeeper app's Get your data card lists the quick ones first and moves each one into your folder when it arrives.
+Most services give you a copy within minutes. Google Takeout, Facebook and Instagram take hours to days, so ask for them on the same day as the quick ones. [Step-by-step guides](download-your-data/). The Selfkeeper app's Get your data card lists the quick ones first and moves each one into your folder when it arrives.
 
 ### Keep originals exactly as they came
 
 - One folder per source, named with the date of the export: `exports/telegram-2026-10/`.
 - Don't rename, sort or "clean" anything inside. Corrections go in a separate layer.
-- Zips can stay zipped. Lifekeeper reads inside them.
+- Zips can stay zipped. Selfkeeper reads inside them.
 
 ### Photos: keep their dates
 
@@ -57,7 +57,7 @@ Scan medical results, legal papers, diplomas and letters first. Make one PDF per
 
 ### Old photo albums: write down the year
 
-Scanned photos carry no date. Put the year in the file name or in a folder's name (`1985 summer.jpg`, or a folder called `1985`) and Lifekeeper shows them under that year. Write down who is in each photo while someone still remembers.
+Scanned photos carry no date. Put the year in the file name or in a folder's name (`1985 summer.jpg`, or a folder called `1985`) and Selfkeeper shows them under that year. Write down who is in each photo while someone still remembers.
 
 ### Old devices: copy them soon
 

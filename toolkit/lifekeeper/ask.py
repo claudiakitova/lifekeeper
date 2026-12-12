@@ -6,7 +6,7 @@
     python ask.py EXPORTS "When did I meet Leo?" --gemini          # a written answer from Google Gemini (key in GEMINI_API_KEY)
     python ask.py EXPORTS --gemini                                 # keep asking, one question per line
 
-It reads the same exports as Lifekeeper. The search is done here, on this computer. A model only writes the answer from
+It reads the same exports as Selfkeeper. The search is done here, on this computer. A model only writes the answer from
 the records that were found, and every sentence has to point to a record: a sentence with no record behind it, or with a date
 or number that its records don't contain, is left out. Standard library only.
 """
@@ -55,7 +55,7 @@ def top(counter, limit, unit=""):
 
 
 def records(life):
-    """Everything Lifekeeper found, as dated one-line records: {"day", "kind", "text"}."""
+    """Everything Selfkeeper found, as dated one-line records: {"day", "kind", "text"}."""
     out = []
 
     def add(day, kind, text):
@@ -355,7 +355,7 @@ def answer(found, question, write=None, limit=30, note=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Ask a question about your life and get an answer from your own records, with the records it used.")
-    parser.add_argument("exports", help="the folder with your exports (the same one Lifekeeper reads)")
+    parser.add_argument("exports", help="the folder with your exports (the same one Selfkeeper reads)")
     parser.add_argument("question", nargs="?", help="your question; leave it out to ask several, one per line")
     parser.add_argument("--ollama", metavar="MODEL", help="write the answer with a model on this computer, through Ollama (nothing leaves the computer)")
     parser.add_argument("--gemini", action="store_true", help="write the answer with Google Gemini: the question and the matching records are sent to Google")

@@ -1,5 +1,5 @@
-// Links from Lifekeeper on a computer ("Send to my phone"): the computer offers the file once on the home Wi-Fi, and
-// the app downloads it from there. Only plain http to an address on the home network, for a Lifekeeper file, is taken,
+// Links from Selfkeeper on a computer ("Send to my phone"): the computer offers the file once on the home Wi-Fi, and
+// the app downloads it from there. Only plain http to an address on the home network, for a Selfkeeper file, is taken,
 // so a link from anywhere else can't make the app download something.
 
 export type ComputerLink = { url: string; host: string; name: string };
@@ -31,7 +31,7 @@ export function fromComputer(link: string | undefined | null): ComputerLink | nu
   return { url, host: parts[1], name };
 }
 
-/** A file made by Lifekeeper on a computer: a newer one replaces the older, so nothing is counted twice. */
+/** A file made by Selfkeeper on a computer: a newer one replaces the older, so nothing is counted twice. */
 export function isLifeFile(name: string): boolean {
   return /\.lifekeeper\.json$/i.test(name);
 }

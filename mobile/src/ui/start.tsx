@@ -17,7 +17,7 @@ export function Loading() {
   );
 }
 
-/** Three made-up photos as prints on a table: what Lifekeeper is about, before anything is read. */
+/** Three made-up photos as prints on a table: what Selfkeeper is about, before anything is read. */
 function Prints() {
   const c = useColors();
   const prints: [string, string, string, number, number][] = [
@@ -53,10 +53,10 @@ export function Welcome() {
       <Prints />
       <View style={{ gap: 8 }}>
         <T kind="title" style={{ fontSize: 40, lineHeight: 46 }}>
-          Lifekeeper
+          Selfkeeper
         </T>
         <T soft>
-          Lifekeeper puts your photos, chats and music together month by month: where you lived, your trips, who you talked
+          Selfkeeper puts your photos, chats and music together month by month: where you lived, your trips, who you talked
           to and what you listened to. Start with your photos and add the rest later.
         </T>
       </View>
@@ -65,7 +65,7 @@ export function Welcome() {
         <View style={{ flex: 1, gap: 2 }}>
           <T kind="subheading">Nothing leaves this {PHONE}</T>
           <T kind="small" soft>
-            No account, no cloud. Lifekeeper reads the day and place of each photo and keeps what it finds on this phone.
+            No account, no cloud. Selfkeeper reads the day and place of each photo and keeps what it finds on this phone.
             Your photos are never copied, changed or sent anywhere.
           </T>
         </View>
@@ -74,8 +74,8 @@ export function Welcome() {
       {canReadPhotos && access === 'none' ? (
         <>
           <T kind="small" soft>
-            Lifekeeper can&apos;t see your photos. You can allow it in Settings, under{' '}
-            {android ? 'Apps → Lifekeeper → Permissions' : 'Lifekeeper → Photos'}.
+            Selfkeeper can&apos;t see your photos. You can allow it in Settings, under{' '}
+            {android ? 'Apps → Selfkeeper → Permissions' : 'Selfkeeper → Photos'}.
           </T>
           <Button title="Open Settings" onPress={() => Linking.openSettings()} />
         </>

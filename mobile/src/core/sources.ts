@@ -36,7 +36,7 @@ export type Source = {
   now?: boolean;
   /** only a computer can make this export */
   computer?: boolean;
-  /** what Lifekeeper counts when it has read this service's download */
+  /** what Selfkeeper counts when it has read this service's download */
   reads: string[];
 };
 
@@ -52,14 +52,14 @@ export const SOURCES: Source[] = [
     steps: [
       'Sign in, then press "Deselect all".',
       'Tick Calendar, My Activity and YouTube, and anything else you want to keep.',
-      'Leave Google Photos out: Lifekeeper already reads your photos on this iPhone.',
+      'Leave Google Photos out: Selfkeeper already reads your photos on this iPhone.',
       'Press "Next step", choose "Export once" and ".zip", then "Create export".',
       'Google emails you a link when it is ready.',
     ],
     android: [
       'Sign in, then press "Deselect all".',
       'Tick Calendar, My Activity and YouTube, and anything else you want to keep.',
-      'Leave Google Photos out: Lifekeeper already reads your photos on this phone.',
+      'Leave Google Photos out: Selfkeeper already reads your photos on this phone.',
       'Press "Next step", choose "Export once" and ".zip", then "Create export".',
       'Google emails you a link when it is ready.',
     ],

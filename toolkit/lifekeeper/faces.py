@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Faces in your photos: find them, group the same person across photos, and name each group once.
 
-    lifekeeper-faces scan   EXPORTS          # find faces in every photo (zips included); can be stopped and resumed
-    lifekeeper-faces people EXPORTS          # write a page with each group's faces and its number
-    lifekeeper-faces name   EXPORTS 3 Anna   # name group 3; the next page you make shows Anna in your photos
-    lifekeeper-faces hide   EXPORTS 7        # leave out a group (strangers in the background)
+    selfkeeper-faces scan   EXPORTS          # find faces in every photo (zips included); can be stopped and resumed
+    selfkeeper-faces people EXPORTS          # write a page with each group's faces and its number
+    selfkeeper-faces name   EXPORTS 3 Anna   # name group 3; the next page you make shows Anna in your photos
+    selfkeeper-faces hide   EXPORTS 7        # leave out a group (strangers in the background)
 
 Everything runs on this computer with OpenCV's YuNet (finding faces) and SFace (recognizing them). No photo leaves it.
 The two models (about 37 MB) are downloaded once from OpenCV's own repository and checked against known fingerprints.
 What it finds and the names you give are kept in lifekeeper-faces.sqlite3, next to your exports folder (never inside it).
-Needs OpenCV, NumPy and Pillow, which come with pipx install lifekeeper (from a copy of the repo: pip install opencv-python-headless numpy pillow).
+Needs OpenCV, NumPy and Pillow, which come with pipx install selfkeeper (from a copy of the repo: pip install opencv-python-headless numpy pillow).
 """
 import argparse
 import hashlib
@@ -249,8 +249,8 @@ def people_page(root):
             "h1{font-size:26px}h2{font-size:17px;margin:24px 0 8px}h2 span{color:#6e6e73;font-weight:400;font-size:14px}"
             "img{width:84px;height:84px;object-fit:cover;border-radius:10px;margin:0 6px 6px 0}p{color:#6e6e73}"
             "@media(prefers-color-scheme:dark){body{background:#141416;color:#f2f2ef}}</style>"
-            "<h1>People in your photos</h1><p>Name a group with <b>lifekeeper-faces name EXPORTS NUMBER NAME</b>, or in the app. "
-            "Groups of strangers can be left out with <b>lifekeeper-faces hide EXPORTS NUMBER</b>.</p>" + "".join(rows))
+            "<h1>People in your photos</h1><p>Name a group with <b>selfkeeper-faces name EXPORTS NUMBER NAME</b>, or in the app. "
+            "Groups of strangers can be left out with <b>selfkeeper-faces hide EXPORTS NUMBER</b>.</p>" + "".join(rows))
 
 
 def main():
@@ -269,7 +269,7 @@ def main():
     try:
         if args.command == "scan":
             photos, found = scan(args.exports)
-            print(f"Looked at {photos:,} photos and found {found:,} faces. Next: lifekeeper-faces people {args.exports}")
+            print(f"Looked at {photos:,} photos and found {found:,} faces. Next: selfkeeper-faces people {args.exports}")
         elif args.command == "people":
             out = Path(args.out) if args.out else Path(args.exports).resolve().parent / "people-in-photos.html"
             out.write_text(people_page(args.exports), encoding="utf-8")

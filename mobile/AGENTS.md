@@ -1,4 +1,4 @@
-# Lifekeeper for iPhone
+# Selfkeeper for iPhone
 
 Read [README.md](README.md) first. In short:
 

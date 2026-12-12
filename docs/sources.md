@@ -1,12 +1,12 @@
 # Sources
 
-Every source I know of, how to get it, and what it gives you, grouped by what it tells you about your life. The last column shows whether [Lifekeeper](../toolkit/lifekeeper/) reads it today.
+Every source I know of, how to get it, and what it gives you, grouped by what it tells you about your life. The last column shows whether [Selfkeeper](../toolkit/lifekeeper/) reads it today.
 
 ## Where you were
 
 | Source | How to get it | What it gives | Read |
 |---|---|---|---|
-| Phone photos | Copy from the phone; iCloud.com; Google Takeout → Photos; the Lifekeeper app copies them from an iPhone backup | Date and place of every photo: homes, trips, and who is in them | ✓ (place from the photo's data with Pillow, and pillow-heif for iPhone photos, or from Takeout's .json files) |
+| Phone photos | Copy from the phone; iCloud.com; Google Takeout → Photos; the Selfkeeper app copies them from an iPhone backup | Date and place of every photo: homes, trips, and who is in them | ✓ (place from the photo's data with Pillow, and pillow-heif for iPhone photos, or from Takeout's .json files) |
 | Google location history | Takeout → Location History; or Google Maps → Your Timeline → export (phone) | Places visited, by day | ✓ both formats |
 | Calendars | Google Calendar → Settings → Export; Apple Calendar → File → Export (.ics) | Appointments, trips, birthdays | ✓ |
 | Travel bookings | Airline and booking site accounts, or the confirmation emails | Flights, hotels, dates | not yet |
@@ -19,10 +19,10 @@ Every source I know of, how to get it, and what it gives you, grouped by what it
 | Source | How to get it | What it gives | Read |
 |---|---|---|---|
 | Telegram | Desktop app → Settings → Advanced → Export (JSON) | Every chat, with dates | ✓ |
-| WhatsApp | Each chat → Export chat. On an iPhone, the Lifekeeper app copies every chat at once from an iPhone backup | One chat per file, or all of them | ✓ |
+| WhatsApp | Each chat → Export chat. On an iPhone, the Selfkeeper app copies every chat at once from an iPhone backup | One chat per file, or all of them | ✓ |
 | Messenger, Instagram messages | Meta's "Download your information" (JSON) | Chats from Facebook and Instagram | ✓ |
 | Text messages (Android) | The "SMS Backup & Restore" app (XML) | Texts, by contact | ✓ |
-| Text messages (iPhone, Mac) | The Lifekeeper app copies them from an iPhone backup on your computer (Apple Devices app or iTunes on Windows, Finder on a Mac), or from Messages on a Mac | iMessage and SMS, with names from your contacts | ✓ |
+| Text messages (iPhone, Mac) | The Selfkeeper app copies them from an iPhone backup on your computer (Apple Devices app or iTunes on Windows, Finder on a Mac), or from Messages on a Mac | iMessage and SMS, with names from your contacts | ✓ |
 | Email | Google Takeout → Mail (.mbox); Outlook → export (.pst) | The people you wrote to, and when | ✓ Gmail, sent mail only |
 | Signal | No full export; its backups are encrypted | Nothing you can open | not yet |
 | VK, Viber, Discord, Slack | Each service's data download | Chats and posts | not yet |
@@ -88,17 +88,17 @@ Every source I know of, how to get it, and what it gives you, grouped by what it
 
 | Source | How to get it | What it gives | Read |
 |---|---|---|---|
-| Your own notes | Write `my_events.csv` | The main events, in your words. Lifekeeper shows them first in each month | ✓ |
+| Your own notes | Write `my_events.csv` | The main events, in your words. Selfkeeper shows them first in each month | ✓ |
 | Where you lived | Write `my_homes.csv` | Home for each period, so trips are found correctly | ✓ |
 | Paper | Scan with your phone | Diplomas, letters, medical and legal papers | not yet (needs OCR) |
 | Old phones, drives, cameras | Copy them whole | Years that were never exported | ✓ photos |
 | Voice memos, recordings, home videos | Copy the files; digitize old tapes | Voices, meetings, conversations | not yet (needs transcription) |
 | Family albums | Scan, and write who is in each photo | Childhood, parents, grandparents | ✓ (dates from file names) |
 
-## What to add to Lifekeeper next
+## What to add to Selfkeeper next
 
 My order, by how many people have the source and how much it adds: Apple Health, Day One and Notion, bank statements (CSV), contacts' birthdays, and Strava routes. To add one, see [CONTRIBUTING](../CONTRIBUTING.md).
 
 ## Credits
 
-Town names and locations are from [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lifekeeper keeps a shortened copy: places with more than 15,000 people, with name, location, country and population.
+Town names and locations are from [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selfkeeper keeps a shortened copy: places with more than 15,000 people, with name, location, country and population.

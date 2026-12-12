@@ -1,4 +1,4 @@
-// Every export Lifekeeper reads, ported line by line from toolkit/lifekeeper/lifekeeper.py (the readers and read_all),
+// Every export Selfkeeper reads, ported line by line from toolkit/lifekeeper/lifekeeper.py (the readers and read_all),
 // so the phone reads a download exactly as the computer does. tests/readers.test.ts replays every case the toolkit's
 // own tests check, and the demo person's exports, and compares the results with the Python code's.
 //
@@ -635,7 +635,7 @@ export function readTrips(content: string): [string, string, string][] {
 
 // ---------- which files, in which order ----------
 
-/** A file Lifekeeper might read: its path (as in the export, "instagram.zip/your_activity/…/posts_1.json") and its bytes. */
+/** A file Selfkeeper might read: its path (as in the export, "instagram.zip/your_activity/…/posts_1.json") and its bytes. */
 export type ExportFile = { name: string; read: () => Promise<Uint8Array> | Uint8Array };
 
 /** Program and cache folders, hidden folders and video thumbnails stay out (lifekeeper.py: entries). */
@@ -675,7 +675,7 @@ export async function readFiles(files: ExportFile[], me: string[], towns: Towns,
     const base = baseName(lower);
     try {
       if (PHOTO_TYPES.has(suffix)) {
-        bump(life.skipped, 'photos in downloads (Lifekeeper reads the photos on your phone)');
+        bump(life.skipped, 'photos in downloads (Selfkeeper reads the photos on your phone)');
       } else if (suffix === '.txt' && (lower.includes('whatsapp') || lower === '_chat.txt' || lower.endsWith('/_chat.txt'))) {
         whatsappFiles.push([name, decode(await read(), true)]);
       } else if (base === 'my_events.csv') {
@@ -705,7 +705,7 @@ export async function readFiles(files: ExportFile[], me: string[], towns: Towns,
         const bytes = await read();
         if (decode(bytes.subarray(0, 2000), true).includes('<smses')) textMessages(life, decode(bytes, true));
       } else if (suffix === '.mbox') {
-        bump(life.skipped, 'mailboxes (Lifekeeper on a computer reads them)');
+        bump(life.skipped, 'mailboxes (Selfkeeper on a computer reads them)');
       } else if (suffix === '.json') {
         readJson(life, name, JSON.parse(decode(await read(), true)), threads, towns);
       }
@@ -826,11 +826,11 @@ export function lifeFromJson(json: unknown): FileLife {
 
 export const SNAPSHOT_VERSION = 1;
 
-/** A snapshot is what Lifekeeper on a computer read (lifekeeper.py --snapshot, or Claudia), as one file. It is added to
+/** A snapshot is what Selfkeeper on a computer read (lifekeeper.py --snapshot, or Claudia), as one file. It is added to
  * what the downloads on the phone say, like one more download: counts add up, lists join, people's first and last days
  * widen. Photos in it are counts by month; buildLife uses them only for months without photos on this phone. */
 export function mergeSnapshot(life: FileLife, data: Json): void {
-  if (Number(data.version) > SNAPSHOT_VERSION) throw new Error('This file was made by a newer Lifekeeper.');
+  if (Number(data.version) > SNAPSHOT_VERSION) throw new Error('This file was made by a newer Selfkeeper.');
   const other = lifeFromJson(data);
   for (const name of other.me) life.me.add(name);
   for (const key of ['visits', 'talk', 'music', 'watched', 'searches', 'hours', 'located'] as const) {
