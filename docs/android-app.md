@@ -26,7 +26,7 @@ A real version is signed with Selfkeeper's own key, so every later version insta
    keytool -genkeypair -keystore lifekeeper.p12 -storetype pkcs12 -alias lifekeeper -keyalg RSA -keysize 2048 -validity 10950
    ```
    Add two repository secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_B64`, the file in base64, and `ANDROID_KEYSTORE_PASSWORD`. Keep a copy of the file and its password somewhere safe: without them, the app can't be updated.
-2. For each version, raise `version` and `android.versionCode` in [`mobile/app.json`](../mobile/app.json), merge, then run **android-app** by hand from the Actions tab. It publishes a release, `android-v` and the version, with the `.apk` to install and the `.aab` for Google Play.
+2. For each version, raise `version` and `android.versionCode` in [`mobile/app.json`](../mobile/app.json), merge, then run **android-app** by hand from the Actions tab. It saves a draft release, `android-v` and the version, with the `.apk` to install and the `.aab` for Google Play. Only you see a draft: publish it under Releases when it's ready.
 
 ## 3. Google Play
 

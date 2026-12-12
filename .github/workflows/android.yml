@@ -2,8 +2,8 @@ name: android-app
 
 # Builds the Android app (mobile/) as an .apk to install on a phone.
 # On a pull request it's a test build, signed with Android's shared debug key: it's under the run's Artifacts for 14 days.
-# Run by hand from the Actions tab, it's signed with Selfkeeper's own key and published as a GitHub release
-# (android-v<version>) with the .apk to install and the .aab for Google Play. The key comes from the repository secrets
+# Run by hand from the Actions tab, it's signed with Selfkeeper's own key and saved as a draft GitHub release
+# (android-v<version>) with the .apk to install and the .aab for Google Play. Publish the draft on GitHub when it's ready. The key comes from the repository secrets
 # ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD, made once (see docs/android-app.md).
 on:
   pull_request:
@@ -67,9 +67,9 @@ jobs:
           name: Selfkeeper-android
           path: out/
           retention-days: 14
-      - name: publish the release
+      - name: the draft release
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-v$VERSION" ../out/* --title "Selfkeeper for Android $VERSION" --notes "To install it, open Selfkeeper-$VERSION.apk on your Android phone. The first time, Android asks you to allow installing apps from your browser or Files. The .aab file is for Google Play."
+          gh release create "android-v$VERSION" ../out/* --draft --title "Selfkeeper for Android $VERSION" --notes "To install it, open Selfkeeper-$VERSION.apk on your Android phone. The first time, Android asks you to allow installing apps from your browser or Files. The .aab file is for Google Play."
