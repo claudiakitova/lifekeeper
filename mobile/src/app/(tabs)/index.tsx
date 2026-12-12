@@ -6,7 +6,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { count, span, thousands, when } from '../../core/dates.ts';
 import { tripPlaces, type YearView } from '../../core/life.ts';
-import { lifeSoFar, onThisDay } from '../../core/moments.ts';
+import { lifeSoFar, onThisDay, type Moment } from '../../core/moments.ts';
 import { SAMPLE_PERSON } from '../../core/sample.ts';
 import { choosePhotos } from '../../data/photos';
 import {
@@ -123,6 +123,9 @@ export default function MyLife() {
   );
 }
 
+/** A diary line stays folded on the first screen, and opens in its month: personal text waits until it's asked for. */
+const shown = (moment: Moment) => (moment.kind === 'diary' ? 'From my diary' : moment.text);
+
 /** This day in other years, as cards to swipe through: a photo from that day, or what happened. */
 function OnThisDay({ days, sample, today }: { days: ReturnType<typeof onThisDay>; sample: boolean; today: string }) {
   const { photos } = useLife();
@@ -139,7 +142,7 @@ function OnThisDay({ days, sample, today }: { days: ReturnType<typeof onThisDay>
               <Pressable
                 key={day.day}
                 accessibilityRole="button"
-                accessibilityLabel={`${count(day.yearsAgo, 'year')} ago, ${when(day.day)}. ${words.map((m) => m.text).join('. ')}`}
+                accessibilityLabel={`${count(day.yearsAgo, 'year')} ago, ${when(day.day)}. ${words.map(shown).join('. ')}`}
                 accessibilityHint="Opens that month"
                 onPress={() => router.push(`/month/${day.day.slice(0, 7)}`)}
                 style={({ pressed }) => [styles.day, { backgroundColor: c.card, boxShadow: c.shadow, opacity: pressed ? 0.85 : 1 }]}
@@ -154,7 +157,7 @@ function OnThisDay({ days, sample, today }: { days: ReturnType<typeof onThisDay>
                 <View style={{ padding: 12, gap: 2 }}>
                   <T kind="subheading">{count(day.yearsAgo, 'year')} ago</T>
                   <T kind="tiny" soft lines={2}>
-                    {words.length ? words[0].text : `${count(shots.length, 'photo')} · ${day.day.slice(0, 4)}`}
+                    {words.length ? shown(words[0]) : `${count(shots.length, 'photo')} · ${day.day.slice(0, 4)}`}
                   </T>
                 </View>
               </Pressable>
@@ -167,12 +170,12 @@ function OnThisDay({ days, sample, today }: { days: ReturnType<typeof onThisDay>
 }
 
 function iconFor(kind?: string): IconName {
-  const icons: Record<string, IconName> = { trip: 'trip', note: 'note', first: 'message', post: 'post', book: 'book', calendar: 'calendar' };
+  const icons: Record<string, IconName> = { trip: 'trip', note: 'note', first: 'message', post: 'post', book: 'book', calendar: 'calendar', diary: 'diary' };
   return icons[kind ?? ''] ?? 'past';
 }
 
 function tintFor(kind?: string): Hue {
-  const tints: Record<string, Hue> = { trip: 'trip', note: 'note', first: 'people', post: 'post', book: 'book', calendar: 'calendar' };
+  const tints: Record<string, Hue> = { trip: 'trip', note: 'note', first: 'people', post: 'post', book: 'book', calendar: 'calendar', diary: 'note' };
   return tints[kind ?? ''] ?? 'plain';
 }
 
@@ -197,6 +200,9 @@ function SoFarCard({ sofar }: { sofar: NonNullable<ReturnType<typeof lifeSoFar>>
     const key = Object.keys(STAT).find((k) => what.startsWith(k)) ?? 'note';
     return { n: fact.slice(0, cut), what, icon: STAT[key][0], tint: STAT[key][1] };
   });
+  // every number the same size, small enough for the longest one ("245,512" doesn't fit at full size)
+  const longest = Math.max(0, ...stats.map((stat) => stat.n.length));
+  const fit = longest >= 8 ? { fontSize: 17 } : longest === 7 ? { fontSize: 20 } : undefined;
   const highlights: { icon: IconName; tint: Hue; label: string; text: string }[] = [];
   if (sofar.firstPhoto) {
     const place = sofar.firstPhoto.place ? `, ${sofar.firstPhoto.place}` : '';
@@ -225,7 +231,7 @@ function SoFarCard({ sofar }: { sofar: NonNullable<ReturnType<typeof lifeSoFar>>
         {stats.map((stat) => (
           <View key={stat.what} style={[styles.stat, { backgroundColor: c.bg }]}>
             <Icon name={stat.icon} size={15} color={hue[stat.tint]} />
-            <T kind="number" lines={1}>
+            <T kind="number" lines={1} style={fit}>
               {stat.n}
             </T>
             <T kind="tiny" soft lines={2}>
@@ -276,7 +282,8 @@ function YearCard({ year }: { year: YearView }) {
         </View>
         {year.yearNotes.length ? <T kind="small" style={{ fontWeight: '600' }}>{year.yearNotes.map((n) => n.title).join(' · ')}</T> : null}
         {year.line ? (
-          <T kind="small" soft lines={3}>
+          // the whole line: a card that stops mid-name ("Tame...") is harder to read than one a line taller
+          <T kind="small" soft>
             {year.line}
           </T>
         ) : null}

@@ -198,7 +198,8 @@ export function Button({
   const c = useColors();
   const primary = kind === 'primary';
   const quiet = kind === 'quiet';
-  const color = primary ? c.onAccent : quiet ? c.accent : c.ink;
+  // a button that can't be pressed is plain with gray words: still readable, never mistaken for the main one
+  const color = disabled ? c.soft : primary ? c.onAccent : quiet ? c.accent : c.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -209,13 +210,26 @@ export function Button({
         styles.button,
         quiet
           ? { paddingHorizontal: 0, paddingVertical: 8, alignSelf: 'flex-start' }
-          : { backgroundColor: primary ? c.accent : c.field },
-        { opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
+          : { backgroundColor: primary && !disabled ? c.accent : c.field },
+        { opacity: pressed ? 0.75 : 1 },
       ]}
     >
       {icon ? <Icon name={icon} size={17} color={color} /> : null}
       <Text style={[type.subheading, { color, textAlign: 'center' }]}>{title}</Text>
     </Pressable>
+  );
+}
+
+/** Counts one to a line in two columns ("242 photos", "5 Telegram chats"): easier to take in than one long sentence. */
+export function Counts({ items }: { items: string[] }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
+      {items.map((item) => (
+        <T key={item} kind="small" style={{ width: '50%', paddingRight: 8 }}>
+          {item}
+        </T>
+      ))}
+    </View>
   );
 }
 

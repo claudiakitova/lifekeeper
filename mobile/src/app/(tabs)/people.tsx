@@ -77,7 +77,7 @@ export default function People() {
               <View style={{ height: 4, borderRadius: 2, backgroundColor: c.field, overflow: 'hidden' }}>
                 <View style={{ width: `${Math.max(4, (person.messages / most) * 100)}%`, height: '100%', backgroundColor: c.accent, opacity: 0.75 }} />
               </View>
-              <T kind="tiny" soft lines={1}>
+              <T kind="tiny" soft lines={2}>
                 {person.first === person.last ? when(person.first) : `${when(person.first)} – ${when(person.last)}`}
                 {person.busiest ? ` · most in ${person.busiest}` : ''}
               </T>

@@ -5,10 +5,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
 
-import { counted } from '../../core/life.ts';
+import { countList, counted } from '../../core/life.ts';
 import { SAMPLE_PERSON } from '../../core/sample.ts';
 import { PHONE } from '../../ui/device';
-import { Button, Card, Group, IconTile, Label, Row, Screen, Segmented, T, Title } from '../../ui/kit';
+import { Button, Card, Counts, Group, IconTile, Label, Row, Screen, Segmented, T, Title } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
 import { useColors } from '../../ui/theme';
 
@@ -17,7 +17,7 @@ export default function MyData() {
   const c = useColors();
   const [open, setOpen] = useState<'kept' | 'places' | null>(null);
   const sample = source === 'sample';
-  const read = life ? counted(new Map([...(life.photos ? [['photos', life.photos] as [string, number]] : []), ...life.read])) : '';
+  const read = life ? countList(new Map([...(life.photos ? [['photos', life.photos] as [string, number]] : []), ...life.read])) : [];
   const skipped = life ? counted(life.skipped) : '';
   return (
     <Screen tab>
@@ -25,7 +25,11 @@ export default function MyData() {
 
       <Card>
         <Label color={c.accent}>{sample ? `What Lifekeeper read for ${SAMPLE_PERSON.split(' ')[0]}` : 'What Lifekeeper has read'}</Label>
-        <T kind="small">{read ? `${read}.` : 'Nothing yet.'}</T>
+        {read.length ? (
+          <Counts items={read} />
+        ) : (
+          <T kind="small">Nothing yet.</T>
+        )}
         {skipped ? (
           <T kind="tiny" soft>
             Not read: {skipped}.
@@ -86,8 +90,8 @@ export default function MyData() {
             <T kind="small">
               A photo&apos;s place is named after the town that best explains it, from a list of every town with more than
               15,000 people. Home is the town your photos keep coming back to, month after month. A new town becomes home after
-              about three months there; shorter stays somewhere else are trips. If home is wrong, say where you lived under
-              Places, and that wins.
+              about three months there; shorter stays somewhere else are trips. Towns within 30 km of home count as home, so
+              a day in the next town isn&apos;t a trip. If home is wrong, say where you lived under Places, and that wins.
             </T>
             <T kind="tiny" soft>
               Town names from GeoNames (geonames.org), CC BY 4.0.
