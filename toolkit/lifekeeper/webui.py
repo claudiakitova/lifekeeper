@@ -338,13 +338,13 @@ function showServices(list) {
     const row = el("div", "svc"), text = el("div", "svc-text"), top = el("div");
     top.appendChild(el("b", null, s.name));
     const when = s.arrived ? el("span", "when ok", `arrived ${day(s.arrived)}`)
-      : el("span", "when", s.asked ? `asked ${day(s.asked)}, usually ${s.wait}` : `usually ${s.wait}`);
+      : el("span", "when", s.asked ? `${s.now ? "done" : "asked"} ${day(s.asked)}, usually ${s.wait}` : `usually ${s.wait}`);
     top.appendChild(when); text.append(top, el("div", "how", s.how));
     const actions = el("div", "svc-actions");
     if (s.url) { const open = el("button", "small", "Open"); open.onclick = () => pywebview.api.open_url(s.url); actions.appendChild(open); }
     const tick = el("label", "tick"), box2 = document.createElement("input"); box2.type = "checkbox"; box2.checked = !!s.asked;
     box2.onchange = async () => showServices(await pywebview.api.mark_asked(s.key, box2.checked));
-    tick.append(box2, document.createTextNode(s.url ? "Asked" : "Done")); actions.appendChild(tick);
+    tick.append(box2, document.createTextNode(s.now ? "Done" : "Asked")); actions.appendChild(tick);
     row.append(text, actions); box.appendChild(row);
   });
 }

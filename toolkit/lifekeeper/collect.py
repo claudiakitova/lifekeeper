@@ -18,17 +18,18 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-# The quick ones first, then the ones that take days. "how" says what to choose on the page; "wait" is how long the copy usually takes.
+# The quick ones first, then the ones that take days. "how" says what to choose on the page; "wait" is how long the copy usually takes;
+# "now" means you make the file yourself on the spot, so there is nothing to ask for, only to do.
 SERVICES = [
     {"key": "chatgpt", "name": "ChatGPT", "url": "https://chatgpt.com/#settings/DataControls", "wait": "minutes",
      "how": "Export data. The link in the email works for 24 hours."},
-    {"key": "netflix", "name": "Netflix", "url": "https://www.netflix.com/viewingactivity", "wait": "right away",
+    {"key": "netflix", "name": "Netflix", "url": "https://www.netflix.com/viewingactivity", "wait": "right away", "now": True,
      "how": "Choose your profile, then Download all at the bottom of the page."},
-    {"key": "goodreads", "name": "Goodreads", "url": "https://www.goodreads.com/review/import", "wait": "right away",
+    {"key": "goodreads", "name": "Goodreads", "url": "https://www.goodreads.com/review/import", "wait": "right away", "now": True,
      "how": "Export library, then the link that appears under the button."},
-    {"key": "telegram", "name": "Telegram", "url": None, "wait": "minutes to hours",
+    {"key": "telegram", "name": "Telegram", "url": "https://desktop.telegram.org/", "wait": "minutes to hours", "now": True,
      "how": "In Telegram Desktop: Settings → Advanced → Export Telegram data. Format: Machine-readable JSON."},
-    {"key": "whatsapp", "name": "WhatsApp", "url": None, "wait": "right away",
+    {"key": "whatsapp", "name": "WhatsApp", "url": "https://faq.whatsapp.com/1180414079177245", "wait": "right away", "now": True,
      "how": "iPhone: every chat comes with the iPhone backup below. Android: open a chat → ⋮ → More → Export chat."},
     {"key": "google", "name": "Google", "url": "https://takeout.google.com/", "wait": "hours to days",
      "how": "Deselect all, then tick what you want: Photos, Calendar, Keep, YouTube, My Activity, Mail. Export once, as .zip."},
@@ -272,7 +273,7 @@ def main():
     if not found:
         print(f"No exports in {args.downloads or downloads_folder()} yet. Ask for them on these pages:")
         for service in SERVICES:
-            print(f"  {service['name']}: {service['url'] or service['how']}")
+            print(f"  {service['name']}: {service['url']}\n    {service['how']}")
         return
     for item in found:
         print(f"{item['service']}: {item['name']} ({size_text(item['size'])}){', still downloading' if item['downloading'] else ''}")

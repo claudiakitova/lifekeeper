@@ -10,7 +10,7 @@ Paste into App Store Connect → the version → App Review Information → Note
 >
 > "Start with my photos" asks for photo library access. The app reads only each photo's creation date and location, to show where the person was each month, where they lived and their trips. Photos are never uploaded, copied or changed.
 >
-> "Add more" links to services' own data-download pages (for example takeout.google.com). The app doesn't sign in to them. "Add files" opens the system file picker; the app reads only the files the person picks, on the device, and keeps their text parts in its own storage.
+> "Add more" links to services' own data-download pages (for example takeout.google.com) or opens their apps (WhatsApp, Google Maps). The app doesn't sign in to them. "Add files" opens the system file picker; the app reads only the files the person picks, on the device, and keeps their text parts in its own storage.
 
 No demo account is needed: there is no sign-in.
 
