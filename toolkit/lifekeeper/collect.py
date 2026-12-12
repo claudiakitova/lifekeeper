@@ -1,6 +1,6 @@
 """Getting your data: where each service lets you ask for a copy, which exports have arrived in your Downloads folder,
 and moving them into your exports folder. Services don't let any app download your data for you, so you ask on their
-page and they email you a link; Lifekeeper only opens the page and keeps track. Nothing is sent anywhere.
+page and they email you a link; Selfkeeper only opens the page and keeps track. Nothing is sent anywhere.
 
     python collect.py                  # which exports are waiting in your Downloads folder
     python collect.py EXPORTS --move   # move them into EXPORTS, one folder per service and month
@@ -18,8 +18,19 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-# In the order to ask: the slow ones first. "how" says what to choose on the page; "wait" is how long the copy usually takes.
+# The quick ones first, then the ones that take days. "how" says what to choose on the page; "wait" is how long the copy usually takes;
+# "now" means you make the file yourself on the spot, so there is nothing to ask for, only to do.
 SERVICES = [
+    {"key": "chatgpt", "name": "ChatGPT", "url": "https://chatgpt.com/#settings/DataControls", "wait": "minutes",
+     "how": "Export data. The link in the email works for 24 hours."},
+    {"key": "netflix", "name": "Netflix", "url": "https://www.netflix.com/viewingactivity", "wait": "right away", "now": True,
+     "how": "Choose your profile, then Download all at the bottom of the page."},
+    {"key": "goodreads", "name": "Goodreads", "url": "https://www.goodreads.com/review/import", "wait": "right away", "now": True,
+     "how": "Export library, then the link that appears under the button."},
+    {"key": "telegram", "name": "Telegram", "url": "https://desktop.telegram.org/", "wait": "minutes to hours", "now": True,
+     "how": "In Telegram Desktop: Settings → Advanced → Export Telegram data. Format: Machine-readable JSON."},
+    {"key": "whatsapp", "name": "WhatsApp", "url": "https://faq.whatsapp.com/1180414079177245", "wait": "right away", "now": True,
+     "how": "iPhone: every chat comes with the iPhone backup below. Android: open a chat → ⋮ → More → Export chat."},
     {"key": "google", "name": "Google", "url": "https://takeout.google.com/", "wait": "hours to days",
      "how": "Deselect all, then tick what you want: Photos, Calendar, Keep, YouTube, My Activity, Mail. Export once, as .zip."},
     {"key": "facebook", "name": "Facebook", "url": "https://accountscenter.facebook.com/info_and_permissions/dyi/", "wait": "hours to days",
@@ -32,16 +43,6 @@ SERVICES = [
      "how": "Request archive."},
     {"key": "linkedin", "name": "LinkedIn", "url": "https://www.linkedin.com/mypreferences/d/download-my-data", "wait": "within a day",
      "how": "Download larger data archive."},
-    {"key": "chatgpt", "name": "ChatGPT", "url": "https://chatgpt.com/#settings/DataControls", "wait": "minutes",
-     "how": "Export data. The link in the email works for 24 hours."},
-    {"key": "netflix", "name": "Netflix", "url": "https://www.netflix.com/viewingactivity", "wait": "right away",
-     "how": "Choose your profile, then Download all at the bottom of the page."},
-    {"key": "goodreads", "name": "Goodreads", "url": "https://www.goodreads.com/review/import", "wait": "right away",
-     "how": "Export library, then the link that appears under the button."},
-    {"key": "telegram", "name": "Telegram", "url": None, "wait": "minutes to hours",
-     "how": "In Telegram Desktop: Settings → Advanced → Export Telegram data. Format: Machine-readable JSON."},
-    {"key": "whatsapp", "name": "WhatsApp", "url": None, "wait": "right away",
-     "how": "iPhone: every chat comes with the iPhone backup below. Android: open a chat → ⋮ → More → Export chat."},
 ]
 NAMES = {service["key"]: service["name"] for service in SERVICES}
 
@@ -72,7 +73,7 @@ MOVING, MOVING_LOCK = set(), threading.Lock()  # exports being moved right now: 
 
 
 def data_folder():
-    """Where Lifekeeper keeps its own small files (what you asked for, and when), outside your exports."""
+    """Where Selfkeeper keeps its own small files (what you asked for, and when), outside your exports."""
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
     elif sys.platform == "darwin":
@@ -214,7 +215,7 @@ def move(path, exports, downloads=None):
         raise ValueError("This one is still downloading.")
     key = recognize(path)
     if key is None:
-        raise ValueError("This doesn't look like an export Lifekeeper knows.")
+        raise ValueError("This doesn't look like an export Selfkeeper knows.")
     exports = Path(exports)
     if not exports.is_dir():
         raise ValueError("Choose your exports folder first.")
@@ -272,7 +273,7 @@ def main():
     if not found:
         print(f"No exports in {args.downloads or downloads_folder()} yet. Ask for them on these pages:")
         for service in SERVICES:
-            print(f"  {service['name']}: {service['url'] or service['how']}")
+            print(f"  {service['name']}: {service['url']}\n    {service['how']}")
         return
     for item in found:
         print(f"{item['service']}: {item['name']} ({size_text(item['size'])}){', still downloading' if item['downloading'] else ''}")

@@ -10,6 +10,7 @@ import { addDays, dayNumber } from './dates.ts';
 export const GAP_DAYS = 4; // more days than this between two days in one town starts a new visit
 export const SEARCH_KM = 60; // towns farther than this don't name a location ("near ..." up to NEAR_KM)
 export const NEAR_KM = 150;
+export const HOME_KM = 30; // towns this close to home count as home: a day in the next town isn't a trip
 
 export type Town = { name: string; lat: number; lon: number; country: string; people: number };
 export type Found = { name: string; country: string; km: number };
@@ -111,6 +112,26 @@ export class Towns {
     for (const town of this.list) if (town.name === place) return town.country;
     return '';
   }
+
+  private found = new Map<string, [number, number] | null>();
+
+  /** Where a town is: by its name, the biggest town of that name, or else the first town whose name starts with it
+   * ("New York" → New York City). Null for a name the list doesn't know. */
+  where(place: string): [number, number] | null {
+    if (!this.found.has(place)) {
+      const town = this.list.find((t) => t.name === place) ?? this.list.find((t) => t.name.startsWith(`${place} `));
+      this.found.set(place, town ? [town.lat, town.lon] : null);
+    }
+    return this.found.get(place) ?? null;
+  }
+}
+
+/** Home, or a town within HOME_KM of it: Brooklyn when home is New York, the next town over. */
+export function nearHome(place: string, home: string | undefined, towns: { where?(place: string): [number, number] | null }): boolean {
+  if (home === undefined || place === home) return place === home;
+  const a = towns.where?.(home);
+  const b = towns.where?.(place);
+  return !!a && !!b && distanceKm(a[0], a[1], b[0], b[1]) <= HOME_KM;
 }
 
 /** Only real towns count toward visits and trips, not "near ..." or coordinates. */
@@ -170,8 +191,15 @@ function bump(counter: Map<string, number>, key: string, by: number): void {
   counter.set(key, (counter.get(key) ?? 0) + by);
 }
 
-/** month → home town. What you said wins. Otherwise home is the town you were in across the most months of the year
- * around it (a two-week trip has many days but only one month), then the one with more days. */
+// Home, month by month: each month a town earns HOME_MAIN if most of that month's photo days were there, HOME_SEEN if
+// some were, and every move costs MOVE. So another town becomes home after about three months as the main one (two at
+// the start or end of your photos), and a trip stays a trip even when it runs over into a second month.
+export const HOME_MAIN = 7;
+export const HOME_SEEN = 5;
+export const MOVE = 9;
+
+/** month → home town. What you said wins. Otherwise home is the town your photos keep coming back to, month after
+ * month: the run of homes that earns the most (see HOME_MAIN), found by trying every town in every month. */
 export function homes(daysByPlace: DaysByPlace, told: ToldHome[] = []): Map<string, string> {
   const perMonth = new Map<string, Map<string, number>>();
   for (const [place, byDay] of daysByPlace) {
@@ -183,34 +211,42 @@ export function homes(daysByPlace: DaysByPlace, told: ToldHome[] = []): Map<stri
     }
   }
   const months = [...perMonth.keys()].sort();
-  const result = new Map<string, string>();
+  const monthsIn = new Map<string, number>();
+  const daysIn = new Map<string, number>();
   for (const month of months) {
-    const year = Number(month.slice(0, 4));
-    const number = Number(month.slice(5, 7));
-    const present = new Map<string, number>();
-    const dayCount = new Map<string, number>();
-    for (let shift = -6; shift <= 6; shift++) {
-      const total = number - 1 + shift;
-      const y = Math.floor(total / 12);
-      const m = total - y * 12;
-      const seen = perMonth.get(`${year + y}-${String(m + 1).padStart(2, '0')}`);
-      if (!seen) continue;
-      for (const [place, n] of seen) {
-        bump(present, place, 1);
-        bump(dayCount, place, n);
-      }
+    for (const [place, n] of perMonth.get(month) as Map<string, number>) {
+      bump(monthsIn, place, 1);
+      bump(daysIn, place, n);
     }
-    let home: string | null = null;
-    for (const place of present.keys()) {
-      if (home === null) home = place;
-      else {
-        const a = present.get(place) as number;
-        const b = present.get(home) as number;
-        if (a > b || (a === b && (dayCount.get(place) as number) > (dayCount.get(home) as number))) home = place;
-      }
-    }
-    if (home !== null) result.set(month, home);
   }
+  // the towns in more months first, then more days, so a tie goes to the more familiar town
+  const towns = [...monthsIn.keys()].sort(
+    (a, b) => (monthsIn.get(b) as number) - (monthsIn.get(a) as number) || (daysIn.get(b) as number) - (daysIn.get(a) as number),
+  );
+  let score: number[] = towns.map(() => 0); // the most a run of homes can earn, ending with each town
+  const stayed: boolean[][] = []; // month → town → whether that best run had the same home the month before
+  const before: number[] = []; // month → the best town the month before, where a move comes from
+  for (const month of months) {
+    const seen = perMonth.get(month) as Map<string, number>;
+    const most = Math.max(...seen.values());
+    let best = 0;
+    for (let t = 1; t < towns.length; t++) if (score[t] > score[best]) best = t;
+    const keep = score.map((total) => total >= score[best] - MOVE);
+    score = towns.map((town, t) => {
+      const n = seen.get(town) ?? 0;
+      return (n === 0 ? 0 : n === most ? HOME_MAIN : HOME_SEEN) + (keep[t] ? score[t] : score[best] - MOVE);
+    });
+    stayed.push(keep);
+    before.push(best);
+  }
+  const home: string[] = [];
+  let t = 0;
+  for (let u = 1; u < towns.length; u++) if (score[u] > score[t]) t = u;
+  for (let i = months.length - 1; i >= 0; i--) {
+    home[i] = towns[t];
+    if (!stayed[i][t]) t = before[i];
+  }
+  const result = new Map<string, string>(months.map((month, i) => [month, home[i]]));
   for (const { place, from, until } of told) {
     const last = until.length >= 7 ? until.slice(0, 7) : until ? `${until}-12` : '9999-12';
     for (const month of months) {
@@ -226,13 +262,13 @@ export function homes(daysByPlace: DaysByPlace, told: ToldHome[] = []): Map<stri
  * between them, and the note, if there is one, describes it. */
 export function trips(
   daysByPlace: DaysByPlace,
-  towns: { countryOf(place: string): string },
+  towns: { countryOf(place: string): string; where?(place: string): [number, number] | null },
   told: ToldHome[] = [],
   notes: [string, string][] = [],
   toldTrips: [string, string, string][] = [],
 ): Trip[] {
   const home = homes(daysByPlace, told);
-  const away = visits(daysByPlace).filter((visit) => home.get(visit.start.slice(0, 7)) !== visit.place);
+  const away = visits(daysByPlace).filter((visit) => !nearHome(visit.place, home.get(visit.start.slice(0, 7)), towns));
   const journeys: { start: string; end: string; visits: Visit[] }[] = [];
   for (const visit of away) {
     const last = journeys[journeys.length - 1];

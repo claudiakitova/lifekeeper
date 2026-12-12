@@ -1,4 +1,4 @@
-// Signs the Android release build with Lifekeeper's own key when one is given, so the app can be installed and later
+// Signs the Android release build with Selfkeeper's own key when one is given, so the app can be installed and later
 // updated over itself. Without a key (a test build on a pull request, or on someone's own computer), the release build
 // stays signed with Android's shared debug key, which is fine for trying it but not for publishing.
 //

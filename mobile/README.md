@@ -1,6 +1,6 @@
-# Lifekeeper for iPhone and Android
+# Selfkeeper for iPhone and Android
 
-The phone version of Lifekeeper: your photos, chats, posts and music in one place, month by month, with trips, homes, people, On this day, and notes and plans of your own. It reads the same exports as the computer version, and nothing leaves the phone. For what it does and how to get it onto an iPhone, see [docs/iphone-app.md](../docs/iphone-app.md); for Android, [docs/android-app.md](../docs/android-app.md).
+The phone version of Selfkeeper: your photos, chats, posts and music in one place, month by month, with trips, homes, people, On this day, and notes and plans of your own. It reads the same exports as the computer version, and nothing leaves the phone. For what it does and how to get it onto an iPhone, see [docs/iphone-app.md](../docs/iphone-app.md); for Android, [docs/android-app.md](../docs/android-app.md).
 
 It's an [Expo](https://expo.dev) app (React Native, TypeScript), SDK 58. Everything it uses is in Expo Go, so it runs on an iPhone or an Android phone without a build.
 
@@ -29,7 +29,7 @@ The tests need nothing but Node 22.
 | `src/core/` | Plain TypeScript with no phone code, tested with Node: the export readers (`readers.ts`), zips of any size (`zip.ts`), Python-like text and CSV (`text.ts`), places, homes and trips (`places.ts`), the timeline (`life.ts`), On this day, life so far, lately and coming up (`moments.ts`), the made-up life and the list of services. |
 | `src/data/` | The phone: reading the photo library, taking in downloads from Files (`imports.ts`), keeping JSON files in the app's folder, loading the town list, and Mira's made-up life (`sample-life.json`, made by `npm run sample`). |
 | `src/ui/` | Shared pieces: the colors, text, cards, buttons, and the state every screen shares (`LifeContext`). |
-| `src/app/` | The screens, one file each ([Expo Router](https://docs.expo.dev/router/introduction/)). |
+| `src/app/` | The screens, one file each ([Expo Router](https://docs.expo.dev/router/introduction/)): the five tabs in `(tabs)/`, and the year, month, photo, note, Where I lived and Add chats screens that open over them. |
 | `tests/` | Node tests, and `fixtures/`: what the Python toolkit answers, made by `scripts/make_fixtures.py`. `walk.ts` walks a folder of exports the way the toolkit does. |
 | `store/` | App Store texts, the privacy policy, notes for App Review. |
 
@@ -49,7 +49,7 @@ When you change a reader, `places.py` or how the page shows things, change both 
 
 The [toolkit's rules](../CONTRIBUTING.md) hold here too:
 
-- Nothing goes over the network. The app opens a service's download page in Safari only when someone presses the button.
+- Nothing goes over the internet. The app opens a service's app or download page only when someone presses the button. The one thing it downloads is the person's own file from Send to my phone on their computer: only from an address on the home network (`src/core/link.ts` checks it), and only after they tap Add it.
 - Photos are only read: never copied, changed or deleted. The app keeps each photo's day and place.
 - From downloads, only the text parts the readers use are kept (`wanted()` in `readers.ts`); photos and videos inside them never are.
 - What someone says wins: notes and homes are kept apart from what's worked out, and are applied again after every read.

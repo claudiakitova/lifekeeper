@@ -1,19 +1,14 @@
-// Where I lived: Lifekeeper's guess from the photos, and what you say, which wins (the phone's my_homes.csv).
+// Where I lived: Selfkeeper's guess from the photos, and what you say, which wins (the phone's my_homes.csv).
 
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { noteDate, SHORT, when } from '../core/dates.ts';
+import { noteDate, SHORT } from '../core/dates.ts';
 import { homeRuns } from '../core/life.ts';
 import { Button, Card, Chip, Screen, T } from '../ui/kit';
 import { newId, useLife } from '../ui/LifeContext';
+import { period } from '../ui/parts';
 import { useColors } from '../ui/theme';
-
-function period(from: string, until: string): string {
-  const a = when(from);
-  const b = until ? when(until) : 'now';
-  return a === b ? a : `${a} – ${b}`;
-}
 
 export default function Homes() {
   const { life, homes, saveHome, deleteHome } = useLife();
@@ -50,8 +45,8 @@ export default function Homes() {
   return (
     <Screen padTop={false}>
       <T soft>
-        Lifekeeper guesses home from the town your photos were taken in across the most months. Days elsewhere become
-        trips. If it guessed wrong, say where you lived: that always wins.
+        Selfkeeper guesses home from the town your photos keep coming back to, month after month. A new town becomes home
+        after about three months there; shorter stays are trips. If it guessed wrong, say where you lived: that always wins.
       </T>
 
       {homes.length ? (
@@ -68,7 +63,7 @@ export default function Homes() {
                 accessibilityLabel={`Remove ${home.place}`}
                 hitSlop={10}
                 onPress={() =>
-                  Alert.alert(`Remove ${home.place}?`, 'Lifekeeper will guess this time from your photos again.', [
+                  Alert.alert(`Remove ${home.place}?`, 'Selfkeeper will guess this time from your photos again.', [
                     { text: 'Keep it', style: 'cancel' },
                     { text: 'Remove', style: 'destructive', onPress: () => deleteHome(home.id) },
                   ])
@@ -84,7 +79,7 @@ export default function Homes() {
       ) : null}
 
       <Card>
-        <T kind="subheading">{homes.length ? 'Home, all together' : 'Lifekeeper’s guess'}</T>
+        <T kind="subheading">{homes.length ? 'Home, all together' : 'Selfkeeper’s guess'}</T>
         {runs.length ? (
           runs.map((run) => (
             <T key={`${run.place}${run.from}`}>
@@ -107,7 +102,7 @@ export default function Homes() {
             value={place}
             onChangeText={setPlace}
             placeholder="Town"
-            placeholderTextColor={c.faint}
+            placeholderTextColor={c.soft}
             accessibilityLabel="Town"
             autoCapitalize="words"
           />
@@ -153,7 +148,7 @@ function YearMonth({
         onChangeText={(v) => setYear(v.replace(/\D/g, '').slice(0, 4))}
         keyboardType="number-pad"
         placeholder="Year"
-        placeholderTextColor={c.faint}
+        placeholderTextColor={c.soft}
         accessibilityLabel="Year"
       />
       {year.length === 4 ? (

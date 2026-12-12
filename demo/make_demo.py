@@ -310,9 +310,9 @@ def newer():
 
 
 def marker():
-    """A sign that this is made-up data: Lifekeeper leaves the folder out when someone opens a bigger folder around it
+    """A sign that this is made-up data: Selfkeeper leaves the folder out when someone opens a bigger folder around it
     (a whole downloaded copy of this project), so Mira's life never mixes into theirs. Opened on its own, it reads as usual."""
-    (OUT / ".lifekeeper-sample").write_text("Made-up sample data (Mira Novak doesn't exist). Lifekeeper skips this folder unless "
+    (OUT / ".lifekeeper-sample").write_text("Made-up sample data (Mira Novak doesn't exist). Selfkeeper skips this folder unless "
                                          "you open it directly.\n", encoding="utf-8", newline="\n")
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copies your messages out of an iPhone backup on this computer, so Lifekeeper can read them: iMessage and texts, every
+"""Copies your messages out of an iPhone backup on this computer, so Selfkeeper can read them: iMessage and texts, every
 WhatsApp chat at once, and your contacts, which put names on the numbers. On a Mac it can also copy Messages and
 Contacts from the Mac itself. Nothing is sent anywhere, and the backup is only read.
 
@@ -13,7 +13,7 @@ To make a backup, connect the iPhone and open the Apple Devices app or iTunes (W
 needs that password and the iphone_backup_decrypt package (pip install iphone_backup_decrypt).
 
 The copy goes into EXPORTS/iphone-YYYY-MM (the month of the backup). Every copy is kept: an iPhone set to keep messages
-for a year forgets older ones, so an older copy may hold messages a newer one doesn't. Lifekeeper counts each message once.
+for a year forgets older ones, so an older copy may hold messages a newer one doesn't. Selfkeeper counts each message once.
 
 With --photos, the backup's photos are added to EXPORTS/iphone-photos/<the phone>, as they are and in the phone's own
 folders. Each later backup adds only the photos that aren't there yet, so none is counted twice. Videos stay in the
@@ -40,7 +40,7 @@ WANTED = [
 ]
 ABOUT = "About this copy.txt"
 CAMERA_DOMAIN, CAMERA_FOLDER = "CameraRollDomain", "Media/DCIM/"  # where an iPhone keeps the photos it took
-PHOTOS = {".jpg", ".jpeg", ".png", ".heic", ".webp"}  # the kinds Lifekeeper reads; videos stay in the backup
+PHOTOS = {".jpg", ".jpeg", ".png", ".heic", ".webp"}  # the kinds Selfkeeper reads; videos stay in the backup
 
 
 class Problem(Exception):
@@ -61,8 +61,8 @@ def backup_folders():
 
 
 def mac_permission():
-    return Problem("Your Mac needs to let Lifekeeper read this. Open System Settings → Privacy & Security → Full Disk Access, "
-                   "turn on Lifekeeper (or Terminal, for the script), then try again.")
+    return Problem("Your Mac needs to let Selfkeeper read this. Open System Settings → Privacy & Security → Full Disk Access, "
+                   "turn on Selfkeeper (or Terminal, for the script), then try again.")
 
 
 def backups(folders=None):
@@ -299,9 +299,9 @@ def copy_backup(backup, exports, password=None, progress=print, photos=False):
         raise Problem("No messages were found in this backup. Make a new one with \"Back up all of the data on your iPhone to this computer\".")
     if copied:
         (folder / ABOUT).write_text(
-            f"Copied by Lifekeeper on {datetime.now():%Y-%m-%d} from the iPhone backup of \"{backup['device']}\""
+            f"Copied by Selfkeeper on {datetime.now():%Y-%m-%d} from the iPhone backup of \"{backup['device']}\""
             f"{' (iOS ' + backup['ios'] + ')' if backup['ios'] else ''} made on {backup['day']}.\nBackup id: {backup['id']}\n"
-            "Lifekeeper reads these files as they are. The backup itself wasn't changed.\n", encoding="utf-8")
+            "Selfkeeper reads these files as they are. The backup itself wasn't changed.\n", encoding="utf-8")
     return {"folder": str(folder) if copied else None, "copied": sorted(copied),
             "messages": counted(copied["messages"], "message") if "messages" in copied else 0,
             "whatsapp": sum(counted(copied[what], "ZWAMESSAGE") for what in ("WhatsApp", "WhatsApp Business") if what in copied),

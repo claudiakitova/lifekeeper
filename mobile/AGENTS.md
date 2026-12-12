@@ -1,10 +1,10 @@
-# Lifekeeper for iPhone
+# Selfkeeper for iPhone
 
 Read [README.md](README.md) first. In short:
 
 - `src/core/` is plain TypeScript, a port of `toolkit/lifekeeper` (places.py and the page's rules). Keep it free of React Native imports and import with `.ts` extensions, so `npm test` runs it in Node.
 - The tests compare the app with the Python toolkit through `tests/fixtures/`. After changing either side, run `npm run fixtures` and `npm test`.
-- Nothing goes over the network, photos are only read, and the words on screen follow `docs/readable-on-a-hard-day.md`.
+- Nothing goes over the internet (the only download is Send to my phone: the person's own file from their computer on the home Wi-Fi, checked by `src/core/link.ts`), photos are only read, and the words on screen follow `docs/readable-on-a-hard-day.md`.
 - Before saying a change is done: `npm test`, `npm run typecheck`, `npx expo lint`.
 
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
