@@ -3,11 +3,12 @@
 // Menus move: if a step isn't there, the service's
 // help page for "download your information" has the current way.
 
-/** A button that takes you where the steps start: the service's app when the phone has it, otherwise a page. */
+/** A button that takes you where the steps start. Its words say where: an app's name ("Open WhatsApp") only when it
+ * opens that app, the web address ("Open instagram.com") when it opens a page in the browser. */
 export type Opener = {
   /** the button's words */
   title: string;
-  /** the page where you ask for your copy, or the service's own help when its app isn't on the phone */
+  /** the page where you ask for your copy; for an app, the service's help, opened when the app isn't on the phone */
   url: string;
   /** a link into the service's app, tried first */
   app?: string;
@@ -47,7 +48,7 @@ export const SOURCES: Source[] = [
     gives: 'Calendar, YouTube, searches and more',
     wait: 'Ready in hours to a few days',
     slow: true,
-    open: { title: 'Open Google Takeout', url: 'https://takeout.google.com' },
+    open: { title: 'Open takeout.google.com', url: 'https://takeout.google.com' },
     steps: [
       'Sign in, then press "Deselect all".',
       'Tick Calendar, My Activity and YouTube, and anything else you want to keep.',
@@ -70,7 +71,7 @@ export const SOURCES: Source[] = [
     gives: 'Your posts, stories and comments, with dates',
     wait: 'Ready in hours to a few days',
     slow: true,
-    open: { title: 'Open Instagram', url: 'https://accountscenter.instagram.com/info_and_permissions/dyi/' },
+    open: { title: 'Open instagram.com', url: 'https://accountscenter.instagram.com/info_and_permissions/dyi/' },
     steps: [
       'Choose "Download or transfer information", then your account.',
       'Choose "All available information", then "Download to device".',
@@ -85,7 +86,7 @@ export const SOURCES: Source[] = [
     gives: 'Your posts, check-ins and messages',
     wait: 'Ready in hours to a few days',
     slow: true,
-    open: { title: 'Open Facebook', url: 'https://accountscenter.facebook.com/info_and_permissions/dyi/' },
+    open: { title: 'Open facebook.com', url: 'https://accountscenter.facebook.com/info_and_permissions/dyi/' },
     steps: [
       'Choose "Download or transfer information", then your account.',
       'Choose "All available information", then "Download to device".',
@@ -100,7 +101,7 @@ export const SOURCES: Source[] = [
     gives: 'What you listened to, month by month',
     wait: 'Can take up to a month',
     slow: true,
-    open: { title: 'Open Spotify', url: 'https://www.spotify.com/account/privacy/' },
+    open: { title: 'Open spotify.com', url: 'https://www.spotify.com/account/privacy/' },
     steps: [
       'Sign in and find "Download your data".',
       'Tick "Extended streaming history" and press "Request data".',
@@ -114,7 +115,7 @@ export const SOURCES: Source[] = [
     gives: 'The series and films you watched',
     wait: 'Can take up to a month',
     slow: true,
-    open: { title: 'Open Netflix', url: 'https://www.netflix.com/account/getmyinfo' },
+    open: { title: 'Open netflix.com', url: 'https://www.netflix.com/account/getmyinfo' },
     steps: ['Sign in and press "Submit request".', 'Confirm in the email Netflix sends you. The download comes later.'],
   },
   {
@@ -124,7 +125,7 @@ export const SOURCES: Source[] = [
     gives: 'Your jobs and their dates',
     wait: 'Ready in about a day',
     slow: true,
-    open: { title: 'Open LinkedIn', url: 'https://www.linkedin.com/mypreferences/d/download-my-data' },
+    open: { title: 'Open linkedin.com', url: 'https://www.linkedin.com/mypreferences/d/download-my-data' },
     steps: [
       'Choose "Download larger data archive" and press "Request archive".',
       'LinkedIn emails you within a day.',
@@ -138,7 +139,7 @@ export const SOURCES: Source[] = [
     gives: 'Your posts, with dates',
     wait: 'Ready in a day or more',
     slow: true,
-    open: { title: 'Open X', url: 'https://x.com/settings/download_your_data' },
+    open: { title: 'Open x.com', url: 'https://x.com/settings/download_your_data' },
     steps: ['Confirm your password and press "Request archive".', 'X tells you when it is ready.'],
   },
   {
@@ -198,7 +199,7 @@ export const SOURCES: Source[] = [
     name: 'ChatGPT',
     gives: 'What you asked about, with dates',
     wait: 'Ready in minutes',
-    open: { title: 'Open ChatGPT', url: 'https://chatgpt.com/#settings/DataControls' },
+    open: { title: 'Open chatgpt.com', url: 'https://chatgpt.com/#settings/DataControls' },
     steps: ['Open Settings, then "Data controls".', 'Press "Export data" and confirm.', 'The link arrives by email.'],
   },
   {
@@ -208,7 +209,7 @@ export const SOURCES: Source[] = [
     gives: 'The books you read',
     wait: 'Ready in minutes',
     now: true,
-    open: { title: 'Open Goodreads', url: 'https://www.goodreads.com/review/import' },
+    open: { title: 'Open goodreads.com', url: 'https://www.goodreads.com/review/import' },
     steps: ['Press "Export Library".', 'Download the file when the link appears.'],
   },
   {
@@ -218,7 +219,7 @@ export const SOURCES: Source[] = [
     gives: 'Who you talked to, and when',
     wait: 'Ready in an hour or so',
     computer: true,
-    open: { title: 'Get Telegram Desktop', url: 'https://desktop.telegram.org' },
+    open: { title: 'Open desktop.telegram.org', url: 'https://desktop.telegram.org' },
     steps: [
       'Telegram exports only from its computer app, Telegram Desktop.',
       'There: Settings → Advanced → Export Telegram data, format "Machine-readable JSON".',

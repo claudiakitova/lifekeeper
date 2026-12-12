@@ -1,6 +1,6 @@
-// Add more: the services that hold the rest of your life. Plain steps and a button to where they start (the service's
-// app, or its download page), then "Add files" to bring the download in. Selfkeeper reads it on the phone and keeps
-// only the text parts.
+// Add chats, posts and music: the services that hold the rest of your life. Plain steps and a button to where they
+// start (the service's page in the browser, or the WhatsApp or Google Maps app), then "Add files" to bring the
+// download in. Selfkeeper reads it on the phone and keeps only the text parts.
 
 import { useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -174,7 +174,7 @@ const LOOK: Record<string, [IconName, Hue]> = {
   telegram: ['message', 'post'],
 };
 
-/** Takes the person where the steps start: the service's app or a settings screen when the phone has it, else its page. */
+/** Where the steps start: the app or settings screen the button names, if the phone has it, else the page. */
 async function openIt(opener: Opener) {
   try {
     if (android && opener.settings) return await Linking.sendIntent(opener.settings);
