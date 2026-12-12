@@ -1,16 +1,16 @@
-# Lifekeeper
+# Selfkeeper
 
-Lifekeeper reads a folder of exports and writes one HTML page: your years, month by month, with where you were, who you talked to, and what you listened to, watched, read and posted. Your own notes are shown first. It sends nothing anywhere.
+Selfkeeper reads a folder of exports and writes one HTML page: your years, month by month, with where you were, who you talked to, and what you listened to, watched, read and posted. Your own notes are shown first. It sends nothing anywhere.
 
 ## The app (Windows, Mac)
 
-Download it from [Releases](https://github.com/claudiakitova/lifekeeper/releases), double-click it, choose your exports folder, and press "Make my page". The page is saved next to that folder as `my-life.html` and opens in your browser. The first card, Get your data, helps you collect your exports ([how](#getting-your-data)). After that you can find the people in your photos and ask questions in the same window.
+Download it from [Releases](https://github.com/claudiakitova/selfkeeper/releases), double-click it, choose your exports folder, and press "Make my page". The page is saved next to that folder as `my-life.html` and opens in your browser. The first card, Get your data, helps you collect your exports ([how](#getting-your-data)). After that you can find the people in your photos and ask questions in the same window.
 
 The app is not signed. The first time, Windows says "Windows protected your PC" (choose **More info** → **Run anyway**), and a Mac asks you to right-click the app and choose **Open**.
 
 ## The script
 
-Needs Python 3.10 or newer. Pillow and pillow-heif are optional (`pip install pillow pillow-heif`); with them, Lifekeeper reads the dates and places stored inside photos, iPhone photos (`.heic`) included.
+Needs Python 3.10 or newer. Pillow and pillow-heif are optional (`pip install pillow pillow-heif`); with them, Selfkeeper reads the dates and places stored inside photos, iPhone photos (`.heic`) included.
 
 ```
 python lifekeeper.py path/to/your/exports --out my-life.html
@@ -20,7 +20,7 @@ python lifekeeper.py path/to/your/exports --out my-life.html
 
 ## Getting your data
 
-Services don't let any app download your data for you: you ask on each one's page, and they email you a link when your copy is ready. In the app, the Get your data card opens those pages in the order to ask them (the slow ones first) and remembers the day you asked. If you let it watch your Downloads folder, it shows each export when it arrives and moves it into your exports folder when you press Move to my folder, into a folder named after the service and the month (`google-2026-12`), as it came. It looks only at file names and at the list of files inside zips. From the command line:
+Services don't let any app download your data for you: you ask on each one's page, and they email you a link when your copy is ready. In the app, the Get your data card opens those pages with the quick ones first and remembers the day you asked. If you let it watch your Downloads folder, it shows each export when it arrives and moves it into your exports folder when you press Move to my folder, into a folder named after the service and the month (`google-2026-12`), as it came. It looks only at file names and at the list of files inside zips. From the command line:
 
 ```
 python collect.py                            # the exports waiting in your Downloads folder
@@ -38,11 +38,11 @@ python iphone.py path/to/your/exports --photos   # and its photos
 python iphone.py path/to/your/exports --mac  # on a Mac: Messages and Contacts from the Mac itself
 ```
 
-The messages, the WhatsApp chats and your contacts (which put names on numbers) are copied into `iphone-2026-12`, the month of the backup. The backup isn't changed. An encrypted backup needs its password and `pip install iphone_backup_decrypt`. On a Mac, Lifekeeper needs Full Disk Access to read backups and Messages.
+The messages, the WhatsApp chats and your contacts (which put names on numbers) are copied into `iphone-2026-12`, the month of the backup. The backup isn't changed. An encrypted backup needs its password and `pip install iphone_backup_decrypt`. On a Mac, Selfkeeper needs Full Disk Access to read backups and Messages.
 
 With Also copy its photos ticked (or `--photos`), the backup's photos are added to `iphone-photos/<the phone>`, as they are and in the phone's own folders. Each later backup adds only the photos that aren't there yet, so none is counted twice. Videos stay in the backup. With iCloud Photos on, the photos aren't in the backup: download them from iCloud instead.
 
-Lifekeeper reads `sms.db`, `chat.db` and `ChatStorage.sqlite` wherever they are in your folder, without changing them. Reactions and group notices aren't counted, and people not in your contacts show as "an unknown number". Keep older copies: a message that is in two of them counts once, and a WhatsApp chat you also exported by hand is read from the backup only.
+Selfkeeper reads `sms.db`, `chat.db` and `ChatStorage.sqlite` wherever they are in your folder, without changing them. Reactions and group notices aren't counted, and people not in your contacts show as "an unknown number". Keep older copies: a message that is in two of them counts once, and a WhatsApp chat you also exported by hand is read from the backup only.
 
 ## What it reads
 
@@ -67,17 +67,17 @@ Put your exports in one folder, as they came. Zips can stay zipped. For step-by-
 | Instagram stories, and your comments on Instagram and Facebook | What you shared and said, with dates |
 | Flo's data download (JSON) | The days your periods started |
 | `my_events.csv` | The main events, in your words |
-| `my_homes.csv` | Where you lived, if Lifekeeper gets it wrong |
-| `my_trips.csv` | Days that were one trip, if Lifekeeper splits it |
+| `my_homes.csv` | Where you lived, if Selfkeeper gets it wrong |
+| `my_trips.csv` | Days that were one trip, if Selfkeeper splits it |
 
-Lifekeeper looks for a photo's date in these places:
+Selfkeeper looks for a photo's date in these places:
 - the photo itself (iPhone `.heic` photos need pillow-heif);
 - Google's `.json` next to it;
 - the export's own records (Instagram and Facebook remove dates from pictures but keep them in their JSON);
 - the post number in an X archive's picture names;
 - the date in the file name (`IMG_20190614…`, Telegram's `photo_12@15-07-2023…`).
 
-A camera whose clock was never set writes Jan 1 of 1970, 1980 or 2000, or zeros. Lifekeeper doesn't trust those dates and takes the year from the folder's name.
+A camera whose clock was never set writes Jan 1 of 1970, 1980 or 2000, or zeros. Selfkeeper doesn't trust those dates and takes the year from the folder's name.
 
 These are left out, and counted at the end of the page:
 - program and cache folders (`node_modules`, `thumbnails`, an archive viewer's `assets`)
@@ -85,7 +85,7 @@ These are left out, and counted at the end of the page:
 - video thumbnails
 - the made-up sample data in [`demo/exports`](../../demo/exports), unless you open that folder itself
 
-This means you can point Lifekeeper at a big folder, even a whole copy of this project, without program images ending up on your page.
+This means you can point Selfkeeper at a big folder, even a whole copy of this project, without program images ending up on your page.
 
 ## Your own notes
 
@@ -104,7 +104,7 @@ The date can be a day, a month or just a year. These lines are shown first in ea
 
 Photos with a location, and Google location history, are named by the nearest town. The list of towns is from [GeoNames](https://www.geonames.org/) (CC BY 4.0): every place with more than 15,000 people. A spot far from any of them is shown as "near" a town, or as coordinates.
 
-Lifekeeper then works out where home was each month: the town you were in across the most months of that year. Days somewhere else become trips, and the page lists them by month and in a Trips section at the end ("Lisbon, Sintra (Portugal), Aug 13–21, 2021, 9 days, 22 photos"). If a line in `my_events.csv` falls inside a trip, it becomes the trip's note.
+Selfkeeper then works out where home was, month by month: the town your photos keep coming back to. Another town becomes home once most of your photo days are there for about three months (two, at the very start or end of your photos), so even a long trip stays a trip. Days in towns more than 30 km from home become trips, and the page lists them by month and in a Trips section at the end ("Lisbon, Sintra (Portugal), Aug 13–21, 2021, 9 days, 22 photos"). If a line in `my_events.csv` falls inside a trip, it becomes the trip's note.
 
 If home is wrong (you moved a lot, or took few photos at home), say where you lived in `my_homes.csv`:
 
@@ -136,11 +136,12 @@ Most people have photos, a chat app or two, and not much else. The page handles 
 - `--me "Your Name"` tells it which messages are yours. It usually works this out (Telegram knows; in other chats, the person in every chat is you), but repeat `--me` for each spelling if it gets it wrong.
 - `--json life.json` also saves what it found, for your own scripts.
 - `--title "Anna's life"` changes the page title.
-- `--snapshot my-life.lifekeeper.json` also writes a file for the iPhone app. Send it to your phone and add it in the app under Add more. Everything the page shows goes with it, including what the phone can't read itself, such as Gmail. Photos go as counts by month and place, not as pictures.
+- `--phone` then sends everything on the page to Selfkeeper on your phone. It shows a QR code: scan it with the phone's camera, on the same Wi-Fi as the computer, and tap Open in Selfkeeper. The link works once, for 15 minutes, and only on your home network. In the window it's the Send to my phone button under Make my page. Everything the page shows goes with it, including what the phone can't read itself, such as Gmail. Photos go as counts by month and place, not as pictures. Sending again later replaces the older file on the phone.
+- `--snapshot my-life.lifekeeper.json` writes the same file without sending it. `lifekeeper-send my-life.lifekeeper.json` sends a file you made before, and on the phone you can also add it under My data, Add chats, posts and music, Add files.
 
 ## People in your photos
 
-Lifekeeper finds the faces in your photos, groups the same person across photos, and lets you name each group once. Your page then shows who is in your photos each month ("in photos: Anna (12 photos)"), and Ask knows it too.
+Selfkeeper finds the faces in your photos, groups the same person across photos, and lets you name each group once. Your page then shows who is in your photos each month ("in photos: Anna (12 photos)"), and Ask knows it too.
 
 It runs on your computer with OpenCV's YuNet and SFace face models. They are downloaded once (about 37 MB) from OpenCV's own repository and checked against known fingerprints. No photo leaves your computer.
 
@@ -149,10 +150,10 @@ In the app: make your page, press **Find faces**, type a name under each group y
 With the script (from a copy of the repo, first `pip install opencv-python-headless numpy pillow`):
 
 ```
-lifekeeper-faces scan path/to/your/exports         # find faces; can be stopped and resumed
-lifekeeper-faces people path/to/your/exports       # a page with each group and its number
-lifekeeper-faces name path/to/your/exports 3 Anna  # name group 3
-lifekeeper-faces hide path/to/your/exports 7       # leave out group 7
+selfkeeper-faces scan path/to/your/exports         # find faces; can be stopped and resumed
+selfkeeper-faces people path/to/your/exports       # a page with each group and its number
+selfkeeper-faces name path/to/your/exports 3 Anna  # name group 3
+selfkeeper-faces hide path/to/your/exports 7       # leave out group 7
 ```
 
 What it finds and the names you give are kept in `lifekeeper-faces.sqlite3`, next to your exports folder (never inside it). Names belong to faces, so they stay when you scan new photos and the groups change. If one person ends up in two groups (as a child and as an adult, say), give both the same name and they become one person.

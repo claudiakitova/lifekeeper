@@ -1,6 +1,6 @@
-// Downloads someone adds from the Files app. Lifekeeper keeps a copy of the text parts it reads (chats, posts, lists),
+// Downloads someone adds from the Files app. Selfkeeper keeps a copy of the text parts it reads (chats, posts, lists),
 // never the photos or videos, so it can read everything again when it gets better, without asking for the files again.
-// A big zip is never loaded whole: only the files inside that Lifekeeper reads are taken out of it.
+// A big zip is never loaded whole: only the files inside that Selfkeeper reads are taken out of it.
 
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
@@ -64,7 +64,7 @@ async function looksLikeZip(file: File): Promise<boolean> {
   }
 }
 
-/** Takes in one picked file: the text parts of a zip, or the file itself if Lifekeeper reads it. */
+/** Takes in one picked file: the text parts of a zip, or the file itself if Selfkeeper reads it. */
 export async function addDownload(
   file: File,
   existing: Download[],
@@ -88,11 +88,11 @@ export async function addDownload(
           if (done % 25 === 0) progress(done, entries.length);
           if (!kept(entry.name, left)) continue;
           if (!wanted(entry.name)) {
-            bump(left, 'photos, videos and other files Lifekeeper doesn’t read');
+            bump(left, 'photos, videos and other files Selfkeeper doesn’t read');
             continue;
           }
           if (entry.size > TOO_BIG) {
-            bump(left, 'files too big for the phone (Lifekeeper on a computer reads them)');
+            bump(left, 'files too big for the phone (Selfkeeper on a computer reads them)');
             continue;
           }
           const stored = `${files.length}.bin`;
@@ -106,7 +106,7 @@ export async function addDownload(
         close();
       }
     } else if (wanted(file.name)) {
-      if (file.size > TOO_BIG) bump(left, 'files too big for the phone (Lifekeeper on a computer reads them)');
+      if (file.size > TOO_BIG) bump(left, 'files too big for the phone (Selfkeeper on a computer reads them)');
       else {
         const copy = new File(dir, '0.bin');
         try {
@@ -118,7 +118,7 @@ export async function addDownload(
         files.push({ name: label, stored: '0.bin', size: file.size });
       }
     } else {
-      bump(left, 'photos, videos and other files Lifekeeper doesn’t read');
+      bump(left, 'photos, videos and other files Selfkeeper doesn’t read');
     }
   } catch (error) {
     dir.delete();
@@ -143,6 +143,28 @@ export async function saveDownloads(downloads: Download[]): Promise<void> {
 export function forgetDownload(download: Download): void {
   const dir = new Directory(folder(), download.id);
   if (dir.exists) dir.delete();
+}
+
+function fetched(): Directory {
+  return new Directory(Paths.cache, 'lifekeeper', 'from-computer');
+}
+
+/** Downloads the file Selfkeeper on a computer offers on the home Wi-Fi (Send to my phone) into the app's cache, to be
+ * taken in like a picked file. Only links checked by fromComputer() come here. */
+export async function fetchFromComputer(url: string, name: string): Promise<File> {
+  const dir = new Directory(fetched(), Date.now().toString(36));
+  dir.create({ intermediates: true, idempotent: true });
+  return File.downloadFileAsync(url, new File(dir, name));
+}
+
+/** The downloaded copy goes once it's taken in: what Selfkeeper keeps of it is with the other downloads. */
+export function forgetFetched(): void {
+  try {
+    const dir = fetched();
+    if (dir.exists) dir.delete();
+  } catch {
+    // it's only the cache
+  }
 }
 
 /** Python sorts paths part by part ("a/b" before "a-b/c"); the files are read in that order, as on a computer. */

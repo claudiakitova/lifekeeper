@@ -10,10 +10,15 @@ import type { Towns } from '../core/places.ts';
 import { bump, FileLife, lifeFromJson, lifeToJson, readFiles } from '../core/readers.ts';
 import { sampleFromJson } from '../core/sample.ts';
 import type { SourceState } from '../core/sources.ts';
+import type { File } from 'expo-file-system';
+
+import { isLifeFile, type ComputerLink } from '../core/link.ts';
 import {
   addDownload,
   downloadFiles,
+  fetchFromComputer,
   forgetDownload,
+  forgetFetched,
   loadDownloads,
   pickDownloads,
   saveDownloads,
@@ -22,10 +27,13 @@ import {
 import { askForPhotos, canReadPhotos, libraryFingerprint, photoAccess, readPhotos, type Access } from '../data/photos';
 import { forgetEverything, load, save } from '../data/store';
 import { loadTowns } from '../data/towns';
+import { setLook, type Look } from './theme';
 
 type Mode = 'loading' | 'welcome' | 'reading' | 'ready';
 type Source = 'mine' | 'sample';
 type Settings = { source: Source | null; photos: boolean; me: string[]; library?: string };
+/** How the app looks, kept apart from the life so Start again doesn't change it. */
+type Prefs = { look: Look; newestFirst: boolean };
 /** A photo as it's kept on the phone: [id, day, lat, lon, place]. */
 type Kept = [string, string, number | null, number | null, string | null];
 
@@ -49,11 +57,17 @@ type Value = {
   problem: string | null;
   canReadPhotos: boolean;
   canAddFiles: boolean;
+  look: Look;
+  /** years on My life: the latest at the top, or the first */
+  newestFirst: boolean;
+  changePrefs: (change: Partial<Prefs>) => void;
   startWithPhotos: () => Promise<void>;
   startWithDownloads: () => Promise<void>;
   startWithSample: () => Promise<void>;
   readAgain: () => Promise<void>;
   addDownloads: () => Promise<string | null>;
+  /** The file from Send to my phone on a computer: null when it's in, or what went wrong. */
+  addFromComputer: (link: ComputerLink) => Promise<string | null>;
   removeDownload: (id: string) => Promise<void>;
   setMe: (names: string[]) => Promise<void>;
   saveNote: (note: Note) => void;
@@ -98,6 +112,16 @@ export function LifeProvider({ children }: { children: ReactNode }) {
   const [sampleHomes, setSampleHomes] = useState<Home[]>([]);
   const reading = useRef(false);
   const [today, setToday] = useState(() => localDay(Date.now()));
+  const [prefs, setPrefs] = useState<Prefs>({ look: 'phone', newestFirst: false }); // oldest first, like Claudia's timeline
+  const prefsNow = useRef(prefs);
+
+  const changePrefs = useCallback((change: Partial<Prefs>) => {
+    const next = { ...prefsNow.current, ...change };
+    prefsNow.current = next;
+    setPrefs(next);
+    if (change.look) setLook(change.look);
+    void save('prefs', next);
+  }, []);
 
   const keepSettings = useCallback(async (next: Settings) => {
     setSettings(next);
@@ -148,7 +172,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
   // Start: what was kept from last time shows at once; the library is checked again quietly for new photos.
   useEffect(() => {
     (async () => {
-      const [raw, kept, notes, homes, marks, list, cached] = await Promise.all([
+      const [raw, kept, notes, homes, marks, list, cached, looks] = await Promise.all([
         load<{ source?: string | null; photos?: boolean; me?: string[]; library?: string }>('settings', {}),
         load<Kept[]>('photos', []),
         load<Note[]>('notes', []),
@@ -156,7 +180,15 @@ export function LifeProvider({ children }: { children: ReactNode }) {
         load<Record<string, SourceState>>('checklist', {}),
         loadDownloads(),
         load<unknown>('files-life', null),
+        load<Partial<Prefs>>('prefs', {}),
       ]);
+      const chosen: Prefs = {
+        look: looks.look === 'dark' || looks.look === 'light' ? looks.look : 'phone',
+        newestFirst: looks.newestFirst === true,
+      };
+      prefsNow.current = chosen;
+      setPrefs(chosen);
+      setLook(chosen.look);
       // the first version kept { source: 'photos' }
       const now: Settings =
         raw.source === 'photos'
@@ -235,10 +267,12 @@ export function LifeProvider({ children }: { children: ReactNode }) {
     setMode('ready');
   }, [keepSettings, settings]);
 
-  const addDownloads = useCallback(async () => {
-    const picked = await pickDownloads();
-    if (!picked.length) return null;
+  /** Takes in files: the text parts of each are kept on the phone, then everything is read again together. A newer
+   * file from Selfkeeper on a computer replaces the older one, so nothing is counted twice. */
+  const addThese = useCallback(async (picked: File[]) => {
     let list = downloads;
+    const replaced = picked.some((file) => isLifeFile(file.name)) ? list.filter((d) => d.files.some((f) => isLifeFile(f.name))) : [];
+    list = list.filter((d) => !replaced.includes(d));
     const added: Download[] = [];
     try {
       for (const file of picked) {
@@ -249,18 +283,44 @@ export function LifeProvider({ children }: { children: ReactNode }) {
         setDownloads(list);
         await saveDownloads(list);
       }
+      for (const d of replaced) forgetDownload(d); // only once the newer one is safely in
       setImporting({ label: 'everything together', done: 0, total: 0 });
       const before = files.read;
       const life = await readDownloads(list, settings.me);
       const gained = [...life.read].filter(([key, n]) => n > (before.get(key) ?? 0));
-      if (!added.some((d) => d.files.length)) return 'Lifekeeper found nothing it reads in that file.';
-      return gained.length ? null : 'Lifekeeper kept the file, but found nothing with a date in it yet.';
+      if (!added.some((d) => d.files.length)) return 'Selfkeeper found nothing it reads in that file.';
+      return gained.length || replaced.length ? null : 'Selfkeeper kept the file, but found nothing with a date in it yet.';
     } catch (error) {
       return `That file couldn't be read. ${error instanceof Error ? error.message : ''}`.trim();
     } finally {
       setImporting(null);
     }
   }, [downloads, files, readDownloads, settings.me]);
+
+  const addDownloads = useCallback(async () => {
+    const picked = await pickDownloads();
+    return picked.length ? addThese(picked) : null;
+  }, [addThese]);
+
+  const addFromComputer = useCallback(
+    async (link: ComputerLink) => {
+      setImporting({ label: 'your life from the computer', done: 0, total: 0 });
+      let file: File;
+      try {
+        file = await fetchFromComputer(link.url, link.name);
+      } catch {
+        setImporting(null);
+        forgetFetched();
+        return 'Your phone couldn’t reach the computer. Check that both are on the same Wi-Fi and that the computer still shows the code, then try again.';
+      }
+      try {
+        return await addThese([file]);
+      } finally {
+        forgetFetched();
+      }
+    },
+    [addThese],
+  );
 
   const removeDownload = useCallback(
     async (id: string) => {
@@ -358,6 +418,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
 
   const startAgain = useCallback(async () => {
     await forgetEverything();
+    await save('prefs', prefsNow.current);
     setSettings({ source: null, photos: false, me: [] });
     setPhotoList([]);
     setFiles(new FileLife());
@@ -391,11 +452,15 @@ export function LifeProvider({ children }: { children: ReactNode }) {
     problem,
     canReadPhotos,
     canAddFiles: Platform.OS !== 'web',
+    look: prefs.look,
+    newestFirst: prefs.newestFirst,
+    changePrefs,
     startWithPhotos,
     startWithDownloads,
     startWithSample,
     readAgain,
     addDownloads,
+    addFromComputer,
     removeDownload,
     setMe,
     saveNote,

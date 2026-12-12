@@ -2,7 +2,7 @@ name: android-app
 
 # Builds the Android app (mobile/) as an .apk to install on a phone.
 # On a pull request it's a test build, signed with Android's shared debug key: it's under the run's Artifacts for 14 days.
-# Run by hand from the Actions tab, it's signed with Lifekeeper's own key and saved as a draft GitHub release
+# Run by hand from the Actions tab, it's signed with Selfkeeper's own key and saved as a draft GitHub release
 # (android-v<version>) with the .apk to install and the .aab for Google Play. Publish the draft on GitHub when it's ready. The key comes from the repository secrets
 # ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD, made once (see docs/android-app.md).
 on:
@@ -35,7 +35,7 @@ jobs:
       - run: npm test
       - name: the Android project, made from app.json
         run: npx expo prebuild --platform android --no-install
-      - name: Lifekeeper's own key (by hand only)
+      - name: Selfkeeper's own key (by hand only)
         if: github.event_name == 'workflow_dispatch'
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -59,12 +59,12 @@ jobs:
           version=$(node -p "require('./app.json').expo.version")
           echo "VERSION=$version" >> "$GITHUB_ENV"
           mkdir -p ../out
-          cp android/app/build/outputs/apk/release/app-release.apk "../out/Lifekeeper-$version.apk"
-          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab "../out/Lifekeeper-$version.aab"; fi
+          cp android/app/build/outputs/apk/release/app-release.apk "../out/Selfkeeper-$version.apk"
+          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab "../out/Selfkeeper-$version.aab"; fi
           rm -f "$RUNNER_TEMP/lifekeeper.p12"
       - uses: actions/upload-artifact@v4
         with:
-          name: Lifekeeper-android
+          name: Selfkeeper-android
           path: out/
           retention-days: 14
       - name: the draft release
@@ -72,4 +72,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-v$VERSION" ../out/* --draft --title "Lifekeeper for Android $VERSION" --notes "To install it, open Lifekeeper-$VERSION.apk on your Android phone. The first time, Android asks you to allow installing apps from your browser or Files. The .aab file is for Google Play."
+          gh release create "android-v$VERSION" ../out/* --draft --title "Selfkeeper for Android $VERSION" --notes "To install it, open Selfkeeper-$VERSION.apk on your Android phone. The first time, Android asks you to allow installing apps from your browser or Files. The .aab file is for Google Play."

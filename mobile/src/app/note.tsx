@@ -65,7 +65,7 @@ export default function NoteEditor() {
           value={title}
           onChangeText={setTitle}
           placeholder="Met Leo"
-          placeholderTextColor={c.faint}
+          placeholderTextColor={c.soft}
           returnKeyType="next"
           accessibilityLabel="What happened"
         />
@@ -74,7 +74,7 @@ export default function NoteEditor() {
           value={text}
           onChangeText={setText}
           placeholder="More about it, if you like"
-          placeholderTextColor={c.faint}
+          placeholderTextColor={c.soft}
           multiline
           accessibilityLabel="More about it"
         />
@@ -86,7 +86,7 @@ export default function NoteEditor() {
             onChangeText={(v) => setYear(v.replace(/\D/g, '').slice(0, 4))}
             keyboardType="number-pad"
             placeholder="Year"
-            placeholderTextColor={c.faint}
+            placeholderTextColor={c.soft}
             accessibilityLabel="Year"
           />
           {month ? (
@@ -96,7 +96,7 @@ export default function NoteEditor() {
               onChangeText={(v) => setDay(v.replace(/\D/g, '').slice(0, 2))}
               keyboardType="number-pad"
               placeholder="Day"
-              placeholderTextColor={c.faint}
+              placeholderTextColor={c.soft}
               accessibilityLabel="Day of the month"
             />
           ) : null}

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Lifekeeper as a window: get your data, choose your exports folder, press one button, and your page opens in the
+"""Selfkeeper as a window: get your data, choose your exports folder, press one button, and your page opens in the
 browser. Then ask questions about your life in the same window. The window is a small web page (pywebview); without
 a web engine it falls back to a plain Tk window.
 
     python app.py                         # the window
     python app.py EXPORTS --out my.html   # no window: the same as lifekeeper.py
 
-.github/workflows/release.yml builds this into a double-click app for Windows and Mac. Nothing is sent anywhere unless you choose Google Gemini for answers.
+.github/workflows/release.yml builds this into a double-click app for Windows and Mac. Nothing is sent anywhere unless you choose Google Gemini for answers, or press Send to my phone (then only to your phone, over your Wi-Fi).
 """
 import json
 import sys
@@ -54,7 +54,7 @@ def tk_window():  # the plain window, for computers without a web engine
         import ask
 
     root = tk.Tk()
-    root.title("Lifekeeper")
+    root.title("Selfkeeper")
     try:  # the tree rings in the title bar and taskbar
         try:
             from . import icon_data
@@ -103,7 +103,7 @@ def tk_window():  # the plain window, for computers without a web engine
         make.config(state="normal")
         if isinstance(result, Exception):
             status.config(text="")
-            messagebox.showerror("Lifekeeper", str(result))
+            messagebox.showerror("Selfkeeper", str(result))
             return
         out, life = result
         state["records"] = ask.records(life)
@@ -321,7 +321,7 @@ class Api(FacesApi, CollectApi):
     """What the window's page can ask Python to do. Each call runs in its own thread, so the window stays responsive."""
 
     def __init__(self):
-        self._window, self._out, self._records = None, None, None
+        self._window, self._out, self._records, self._life, self._offer = None, None, None, None, None
 
     def choose_folder(self):
         import webview
@@ -329,6 +329,8 @@ class Api(FacesApi, CollectApi):
         return chosen[0] if chosen else None
 
     def make_page(self, folder, name):
+        if self._offer:  # a link from before has the old page in it
+            self._offer.stop()
         try:
             out, life = make_page(folder, name or "")
         except Exception as error:  # said in plain words in the window, not as a crash
@@ -337,13 +339,35 @@ class Api(FacesApi, CollectApi):
             from . import ask
         except ImportError:
             import ask
-        self._out, self._records = out, ask.records(life)
+        self._out, self._records, self._life = out, ask.records(life), life
         webbrowser.open(out.as_uri())
         return {"out": str(out)}
 
     def open_page(self):
         if self._out:
             webbrowser.open(self._out.as_uri())
+
+    def send_to_phone(self):
+        """Puts everything on the page into one file next to it and offers it on the home Wi-Fi (send.py): a QR code to scan."""
+        try:
+            from . import qr, send
+        except ImportError:
+            import qr
+            import send
+        if not self._life:
+            return {"error": "Make your page first."}
+        if self._offer:
+            self._offer.stop()
+        path = self._out.with_name("my-life.lifekeeper.json")
+        try:
+            path.write_text(json.dumps(lifekeeper.snapshot(self._life), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            self._offer = send.Offer(path)
+        except OSError as error:
+            return {"error": str(error)}
+        return {"qr": qr.svg(self._offer.link), "link": self._offer.link, "until": self._offer.until}
+
+    def phone_status(self):
+        return self._offer.status if self._offer else "none"
 
     def ask(self, question, mode, value):
         try:
@@ -369,7 +393,7 @@ def web_window():
     except ImportError:
         import webui
     api = Api()
-    api._window = webview.create_window("Lifekeeper", html=webui.PAGE, js_api=api, width=700, height=880,
+    api._window = webview.create_window("Selfkeeper", html=webui.PAGE, js_api=api, width=700, height=880,
                                        min_size=(560, 640))
     webview.start(windows_icon)
 
@@ -387,7 +411,7 @@ def windows_icon():
             return
         user32 = ctypes.windll.user32
         for _ in range(50):  # the window appears a moment after start
-            hwnd = user32.FindWindowW(None, "Lifekeeper")
+            hwnd = user32.FindWindowW(None, "Selfkeeper")
             if hwnd:
                 break
             time.sleep(0.1)

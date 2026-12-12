@@ -1,21 +1,27 @@
 {
   "expo": {
-    "name": "Lifekeeper",
-    "slug": "lifekeeper",
+    "name": "Selfkeeper",
+    "slug": "selfkeeper",
     "version": "0.1.0",
-    "scheme": "lifekeeper",
+    "scheme": "selfkeeper",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "io.github.claudiakitova.lifekeeper",
+      "bundleIdentifier": "io.github.claudiakitova.selfkeeper",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Selfkeeper gets your life from Selfkeeper on your computer over your Wi-Fi, when you open the link your computer shows.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
       }
     },
     "android": {
-      "package": "io.github.claudiakitova.lifekeeper",
+      "package": "io.github.claudiakitova.selfkeeper",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -36,7 +42,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Lifekeeper reads the day and place of your photos to put your life together month by month. Your photos stay on this iPhone and are never sent anywhere.",
+          "photosPermission": "Selfkeeper reads the day and place of your photos to put your life together month by month. Your photos stay on this iPhone and are never sent anywhere.",
           "savePhotosPermission": false,
           "preventAutomaticLimitedAccessAlert": true,
           "granularPermissions": [
@@ -58,7 +64,9 @@
           }
         }
       ],
-      "./plugins/with-android-signing.js"
+      "./plugins/with-android-signing.js",
+      "./plugins/with-home-network.js",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": false

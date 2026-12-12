@@ -164,7 +164,7 @@ export function buildLife(photos: PhotoRecord[], myNotes: Note[], myHomes: Home[
     ...files.toldHomes.map(([place, from, until]) => ({ place, from, until })),
     ...myHomes.map(({ place, from, until }) => ({ place, from, until })),
   ];
-  const journeys = located.size ? trips(located, { countryOf }, told, noteDays, files.toldTrips) : [];
+  const journeys = located.size ? trips(located, { countryOf, where: (place) => towns.where(place) }, told, noteDays, files.toldTrips) : [];
   const homeByMonth = homes(located, told);
 
   const monthNotes = new Map<string, Note[]>();
@@ -325,12 +325,17 @@ const ORDER = ['snapshots from a computer', 'photos', 'Telegram chats', 'WhatsAp
   'calendar events', 'songs played (Spotify)', 'YouTube videos watched', 'Netflix titles watched', 'books read', 'Keep notes',
   'searches', 'AI chats', 'time tracker entries', 'mood diary days', 'periods (Flo)', 'LinkedIn positions', 'notes of my own'];
 
-/** "252 photos, 1 WhatsApp chat": what was read, in a fixed order, singular when there's one (lifekeeper.py: counted). */
-export function counted(counter: Counter): string {
+/** ["252 photos", "1 WhatsApp chat"]: what was read, in a fixed order, singular when there's one. */
+export function countList(counter: Counter): string[] {
   const items = [...counter.entries()]
     .filter(([, n]) => n)
     .sort((a, b) => (ORDER.includes(a[0]) ? ORDER.indexOf(a[0]) : ORDER.length) - (ORDER.includes(b[0]) ? ORDER.indexOf(b[0]) : ORDER.length));
-  return items.map(([what, n]) => `${thousands(n)} ${n === 1 ? what.replace(/\b(\w+?)s\b/, '$1') : what}`).join(', ');
+  return items.map(([what, n]) => `${thousands(n)} ${n === 1 ? what.replace(/\b(\w+?)s\b/, '$1') : what}`);
+}
+
+/** "252 photos, 1 WhatsApp chat": the same as one line (lifekeeper.py: counted). */
+export function counted(counter: Counter): string {
+  return countList(counter).join(', ');
 }
 
 /** "3.8 on average (23 days)" for moods kept as numbers, "mostly good (23 days)" for moods kept as words. */

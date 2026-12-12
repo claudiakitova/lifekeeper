@@ -1,4 +1,4 @@
-"""Lifekeeper reads each format right: one small made-up file per format, then the page.
+"""Selfkeeper reads each format right: one small made-up file per format, then the page.
 
     python -m unittest discover -s tests
 """
@@ -361,6 +361,30 @@ class Places(unittest.TestCase):
         self.assertIn("Berlin", [p for t in told for p in t["places"]])
         self.assertEqual(lifekeeper.span("2021-08-28", "2021-09-03"), "Aug 28 – Sep 3, 2021")
         self.assertEqual(lifekeeper.span("2021-08-13", "2021-08-21"), "Aug 13–21, 2021")
+
+    def test_home_month_by_month(self):
+        berlin = {f"{y}-{m:02d}-{d:02d}": 1 for y in (2020, 2021) for m in range(1, 13) for d in (3, 17)}
+        located = {"Berlin": {day: n for day, n in berlin.items() if not "2021-03" <= day < "2021-06"},
+                   "Porto": {f"2021-{m:02d}-{d:02d}": 1 for m in (3, 4, 5) for d in (5, 12, 20)}}
+        home = places.homes(located)
+        self.assertEqual([home[f"2021-{m:02d}"] for m in range(1, 8)],
+                         ["Berlin", "Berlin", "Porto", "Porto", "Porto", "Berlin", "Berlin"])  # three months is a home, not a trip
+        self.assertEqual(places.trips(located), [])
+        located["Lisbon"] = {f"2020-07-{d}": 2 for d in range(25, 32)} | {f"2020-08-{d:02d}": 2 for d in range(1, 21)}
+        located["Berlin"] = {day: n for day, n in located["Berlin"].items() if not day.startswith("2020-08")}
+        self.assertEqual([t["places"] for t in places.trips(located)], [["Lisbon"]])  # four weeks over two months: a trip
+        located["Oslo"] = {"2022-01-10": 1, "2022-02-10": 1, "2022-02-20": 1}
+        self.assertEqual(places.homes(located)["2022-01"], "Oslo")  # two months at the end of the photos: you moved
+
+    def test_home_covers_its_neighbors(self):
+        located = {"Manhattan": {f"2026-{m:02d}-{d:02d}": 1 for m in range(6, 13) for d in (3, 21)},
+                   "Brooklyn": {f"2026-{m:02d}-09": 1 for m in range(6, 13)}, "Yonkers": {"2026-07-27": 1},
+                   "Philadelphia": {"2026-08-12": 2, "2026-08-13": 1}}
+        trips = places.trips(located, told_homes=[("New York", "2026-06", "")])  # what Claudia-style files call it
+        self.assertEqual([t["places"] for t in trips], [["Philadelphia"]])  # 130 km away; the rest is within 30 km
+        self.assertEqual(places.where("New York"), places.where("New York City"))
+        self.assertTrue(places.near_home("Potsdam", "Berlin"))  # 27 km: a day out, not a trip
+        self.assertFalse(places.near_home("Hamburg", "Berlin"))
 
     def test_days_you_say_were_one_trip(self):
         located = {"Berlin": {f"2023-{m:02d}-{d:02d}": 1 for m in range(1, 13) for d in (3, 23)},

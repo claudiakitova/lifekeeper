@@ -19,7 +19,7 @@ From the most useful to the least, for most people:
 
 ## A one-week plan
 
-Day 1: request the slow exports. Google Takeout, Facebook and Instagram take hours to days to prepare, so request them first. ([How](download-your-data/))
+Day 1: the quick exports, and a request for the slow ones. ChatGPT, Netflix and Goodreads give you a copy within minutes. Google Takeout, Facebook and Instagram take hours to days to prepare, so request them today too. ([How](download-your-data/))
 
 Day 2: chats. Export Telegram from the desktop app (JSON format). Export your most important WhatsApp chats one by one.
 
@@ -27,7 +27,7 @@ Day 3: photos. Copy your phone's photos to the computer, folders and all. Don't 
 
 Day 4: put it together. Make one folder, say `my-archive/exports/`, and unpack everything into it, one subfolder per source.
 
-Day 5: first look. Run Lifekeeper on it:
+Day 5: first look. Run Selfkeeper on it:
 
 ```
 python toolkit/lifekeeper/lifekeeper.py my-archive/exports --out my-archive/life.html
