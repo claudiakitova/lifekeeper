@@ -25,6 +25,8 @@ Your photos are never copied, changed or deleted.
 
 Nothing. Lifekeeper has no account, no analytics, no ads and no tracking, and it doesn't use anyone else's code that collects data.
 
+If you use Send to my phone in Lifekeeper on your computer, the app downloads that file from your computer over your home Wi-Fi, after you tap Add it. It comes only from an address on your own network, and nothing goes the other way.
+
 Under "Add more", a button can open a service's own download page (for example Google Takeout) in Safari or in that service's app. What you do there is between you and that service, under its own privacy policy. Lifekeeper doesn't see it.
 
 ## Deleting it

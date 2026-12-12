@@ -94,6 +94,11 @@ PAGE = r"""<!doctype html>
   .backup .row { margin-top: 8px; }
   .backup .row input { flex: 1; }
   .backup .tick { margin-top: 6px; }
+  .phone { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .phone .actions { margin-top: 0; }
+  .qrbox { display: flex; gap: 18px; align-items: center; margin-top: 14px; }
+  .qr { width: 156px; height: 156px; flex-shrink: 0; border-radius: 12px; overflow: hidden; background: #fff; }
+  .qr svg { width: 100%; height: 100%; display: block; }
   .hidden { display: none; }
   .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--soft);
           border-radius: 50%; animation: s .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
@@ -137,6 +142,20 @@ PAGE = r"""<!doctype html>
     <div class="actions">
       <button class="primary" id="make" disabled>Make my page</button>
       <span class="status" id="status">Nothing leaves this computer</span>
+    </div>
+    <div class="phone hidden" id="phone">
+      <div class="actions">
+        <button id="sendPhone">Send to my phone</button>
+        <span class="status" id="phoneStatus">Everything on your page, for Lifekeeper on your phone</span>
+      </div>
+      <div class="qrbox hidden" id="qrBox">
+        <div class="qr" id="qr"></div>
+        <div>
+          <b>Scan this with your phone's camera</b>
+          <div class="how">Your phone needs to be on the same Wi-Fi as this computer. Then tap Open in Lifekeeper.</div>
+          <div class="note">If your computer asks whether Lifekeeper may accept connections, choose Allow. <span id="phoneLink"></span></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -193,7 +212,7 @@ function refreshAsk() {
 $("choose").onclick = async () => { const p = await pywebview.api.choose_folder(); if (p) setFolder(p); };
 $("make").onclick = async () => {
   if (!folder) return;
-  $("make").disabled = true; $("status").className = "status";
+  $("make").disabled = true; $("status").className = "status"; stopPhone();
   $("status").innerHTML = '<span class="spin"></span>Reading your exports. Big exports can take a few minutes';
   const r = await pywebview.api.make_page(folder, $("name").value);
   $("make").disabled = false;
@@ -201,6 +220,7 @@ $("make").onclick = async () => {
   $("status").innerHTML = 'Your page is ready. <button class="link" id="open">Open it</button>';
   $("open").onclick = () => pywebview.api.open_page();
   ready = true; refreshAsk(); $("question").focus();
+  $("phone").classList.remove("hidden"); phoneSaid("Everything on your page, for Lifekeeper on your phone");
   $("findFaces").disabled = false;
   if ($("facesStatus").textContent.startsWith("Make your page first")) $("facesStatus").textContent = "Faces are found on this computer. Nothing leaves it";
   const known = await pywebview.api.faces_known(folder); if (known) showGroups();
@@ -281,6 +301,25 @@ const day = d => { const [y, m, n] = d.split("-").map(Number); return `${MONTHS[
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let watchTimer = null;
 
+let phoneTimer = null;
+function phoneSaid(text, bad) { $("phoneStatus").className = "status" + (bad ? " bad" : ""); $("phoneStatus").innerHTML = text; }
+function stopPhone() { clearInterval(phoneTimer); $("qrBox").classList.add("hidden"); }
+$("sendPhone").onclick = async () => {
+  $("sendPhone").disabled = true; phoneSaid('<span class="spin"></span>Getting it ready');
+  const r = await pywebview.api.send_to_phone();
+  $("sendPhone").disabled = false;
+  if (r.error) { phoneSaid(r.error, true); return; }
+  $("qr").innerHTML = r.qr; $("phoneLink").textContent = "Or open " + r.link + " on your phone.";
+  $("qrBox").classList.remove("hidden"); phoneSaid("Waiting for your phone until " + r.until);
+  clearInterval(phoneTimer);
+  phoneTimer = setInterval(async () => {
+    const s = await pywebview.api.phone_status();
+    if (s === "waiting") return;
+    stopPhone();
+    if (s === "sent") phoneSaid("Sent. Your phone has everything on your page");
+    else if (s === "ended") phoneSaid("The link stopped after 15 minutes. Press Send to my phone for a new one");
+  }, 1500);
+};
 async function needFolder() {
   if (folder) return folder;
   const p = await pywebview.api.choose_folder();

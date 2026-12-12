@@ -4,7 +4,7 @@
 
 Paste into App Store Connect → the version → App Review Information → Notes.
 
-> Lifekeeper works entirely on the device. It has no account or sign-in and doesn't use the network.
+> Lifekeeper works entirely on the device. It has no account or sign-in and doesn't use the internet. The only network use is optional: Lifekeeper for Windows or Mac can send the person's own file to the app over their home Wi-Fi (Send to my phone). The app then downloads it from the computer's local address, after the person taps Add it.
 >
 > To review it without personal data, tap "Look around a made-up life first" on the first screen. It shows a made-up person's years, trips, chats, posts and music (her photos are shown as colored tiles).
 >
@@ -19,7 +19,7 @@ No demo account is needed: there is no sign-in.
 App Store Connect → App Privacy → "Do you or your third-party partners collect data from this app?" → **No, we do not collect data from this app.** The label then reads "Data Not Collected".
 
 That's accurate because:
-- the app makes no network requests of its own;
+- the app makes no network requests of its own, except downloading the person's own file from their own computer on their home Wi-Fi when they ask (nothing is sent from the phone);
 - the day and place of photos, the text of downloads the person adds, notes and homes are stored only on the device;
 - it includes no analytics, ads or crash-reporting code.
 

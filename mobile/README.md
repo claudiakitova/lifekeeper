@@ -49,7 +49,7 @@ When you change a reader, `places.py` or how the page shows things, change both 
 
 The [toolkit's rules](../CONTRIBUTING.md) hold here too:
 
-- Nothing goes over the network. The app opens a service's download page in Safari only when someone presses the button.
+- Nothing goes over the internet. The app opens a service's download page in Safari only when someone presses the button. The one thing it downloads is the person's own file from Send to my phone on their computer: only from an address on the home network (`src/core/link.ts` checks it), and only after they tap Add it.
 - Photos are only read: never copied, changed or deleted. The app keeps each photo's day and place.
 - From downloads, only the text parts the readers use are kept (`wanted()` in `readers.ts`); photos and videos inside them never are.
 - What someone says wins: notes and homes are kept apart from what's worked out, and are applied again after every read.

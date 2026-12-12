@@ -136,7 +136,8 @@ Most people have photos, a chat app or two, and not much else. The page handles 
 - `--me "Your Name"` tells it which messages are yours. It usually works this out (Telegram knows; in other chats, the person in every chat is you), but repeat `--me` for each spelling if it gets it wrong.
 - `--json life.json` also saves what it found, for your own scripts.
 - `--title "Anna's life"` changes the page title.
-- `--snapshot my-life.lifekeeper.json` also writes a file for the iPhone app. Send it to your phone and add it in the app under Add more. Everything the page shows goes with it, including what the phone can't read itself, such as Gmail. Photos go as counts by month and place, not as pictures.
+- `--phone` then sends everything on the page to Lifekeeper on your phone. It shows a QR code: scan it with the phone's camera, on the same Wi-Fi as the computer, and tap Open in Lifekeeper. The link works once, for 15 minutes, and only on your home network. In the window it's the Send to my phone button under Make my page. Everything the page shows goes with it, including what the phone can't read itself, such as Gmail. Photos go as counts by month and place, not as pictures. Sending again later replaces the older file on the phone.
+- `--snapshot my-life.lifekeeper.json` writes the same file without sending it. `lifekeeper-send my-life.lifekeeper.json` sends a file you made before, and on the phone you can also add it under My data, Add chats, posts and music, Add files.
 
 ## People in your photos
 

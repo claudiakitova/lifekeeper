@@ -27,6 +27,7 @@ lifekeeper-ask = "lifekeeper.ask:main"
 lifekeeper-faces = "lifekeeper.faces:main"
 lifekeeper-collect = "lifekeeper.collect:main"
 lifekeeper-iphone = "lifekeeper.iphone:main"
+lifekeeper-send = "lifekeeper.send:main"
 
 [project.gui-scripts]
 lifekeeper-app = "lifekeeper.app:main"
