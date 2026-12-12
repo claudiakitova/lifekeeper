@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { count, localDay, thousands, when } from '../core/dates.ts';
-import { counted } from '../core/life.ts';
+import { countList } from '../core/life.ts';
 import { SOURCES, type Source } from '../core/sources.ts';
-import { Button, Card, Chip, Icon, IconTile, Screen, T, type IconName } from '../ui/kit';
+import { Button, Card, Chip, Counts, Icon, IconTile, Screen, T, type IconName } from '../ui/kit';
 import { PHONE, android } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
 import { hue, useColors, type Hue } from '../ui/theme';
@@ -44,7 +44,8 @@ export default function More() {
             <T kind="small" soft>
               This is the made-up life. Start your own to add your downloads: Mira stays here to look at, under My data.
             </T>
-            {canAddFiles ? <Button title="Start my own life" kind="plain" onPress={startWithDownloads} /> : null}
+            {/* the one button that works here, so it's the one that stands out */}
+            {canAddFiles ? <Button title="Start my own life" onPress={startWithDownloads} /> : null}
           </>
         ) : (
           <T kind="small" soft>
@@ -57,14 +58,17 @@ export default function More() {
             Reading {importing.label}
             {importing.total ? ` · ${thousands(importing.done)} of ${thousands(importing.total)} files` : '…'}
           </T>
-        ) : (
-          <Button title="Add files" onPress={add} disabled={sample || !canAddFiles} />
+        ) : sample ? null : (
+          <Button title="Add files" onPress={add} disabled={!canAddFiles} />
         )}
         {message ? <T kind="small" style={{ color: c.bad }}>{message}</T> : null}
         {life && life.read.size ? (
-          <T kind="small" soft>
-            Read so far: {counted(life.read)}.
-          </T>
+          <>
+            <T kind="small" soft>
+              Read so far
+            </T>
+            <Counts items={countList(life.read)} />
+          </>
         ) : null}
       </Card>
 

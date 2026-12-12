@@ -279,7 +279,8 @@ function YearCard({ year }: { year: YearView }) {
         </View>
         {year.yearNotes.length ? <T kind="small" style={{ fontWeight: '600' }}>{year.yearNotes.map((n) => n.title).join(' · ')}</T> : null}
         {year.line ? (
-          <T kind="small" soft lines={3}>
+          // the whole line: a card that stops mid-name ("Tame...") is harder to read than one a line taller
+          <T kind="small" soft>
             {year.line}
           </T>
         ) : null}

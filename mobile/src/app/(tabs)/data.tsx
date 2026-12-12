@@ -5,10 +5,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
 
-import { counted } from '../../core/life.ts';
+import { countList, counted } from '../../core/life.ts';
 import { SAMPLE_PERSON } from '../../core/sample.ts';
 import { PHONE } from '../../ui/device';
-import { Button, Card, Group, IconTile, Label, Row, Screen, Segmented, T, Title } from '../../ui/kit';
+import { Button, Card, Counts, Group, IconTile, Label, Row, Screen, Segmented, T, Title } from '../../ui/kit';
 import { useLife } from '../../ui/LifeContext';
 import { useColors } from '../../ui/theme';
 
@@ -17,7 +17,7 @@ export default function MyData() {
   const c = useColors();
   const [open, setOpen] = useState<'kept' | 'places' | null>(null);
   const sample = source === 'sample';
-  const read = life ? counted(new Map([...(life.photos ? [['photos', life.photos] as [string, number]] : []), ...life.read])) : '';
+  const read = life ? countList(new Map([...(life.photos ? [['photos', life.photos] as [string, number]] : []), ...life.read])) : [];
   const skipped = life ? counted(life.skipped) : '';
   return (
     <Screen tab>
@@ -25,15 +25,8 @@ export default function MyData() {
 
       <Card>
         <Label color={c.accent}>{sample ? `What Lifekeeper read for ${SAMPLE_PERSON.split(' ')[0]}` : 'What Lifekeeper has read'}</Label>
-        {read ? (
-          // one count a line, in two columns: easier to take in than one long sentence
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
-            {read.split(', ').map((item) => (
-              <T key={item} kind="small" style={{ width: '50%', paddingRight: 8 }}>
-                {item}
-              </T>
-            ))}
-          </View>
+        {read.length ? (
+          <Counts items={read} />
         ) : (
           <T kind="small">Nothing yet.</T>
         )}
