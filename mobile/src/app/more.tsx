@@ -1,5 +1,5 @@
 // Add more: the services that hold the rest of your life. Plain steps and a button to where they start (the service's
-// app, or its download page), then "Add files" to bring the download in. Lifekeeper reads it on the phone and keeps
+// app, or its download page), then "Add files" to bring the download in. Selfkeeper reads it on the phone and keeps
 // only the text parts.
 
 import { useState } from 'react';
@@ -35,7 +35,7 @@ export default function More() {
     <Screen padTop={false}>
       <T soft>
         Your chats, posts and music are held by the services you use, and each one lets you download a copy. Ask for
-        yours, then add the file here. Lifekeeper reads it on this {PHONE}.
+        yours, then add the file here. Selfkeeper reads it on this {PHONE}.
       </T>
 
       <Card>
@@ -51,7 +51,7 @@ export default function More() {
         ) : (
           <T kind="small" soft>
             Pick the files from {android ? 'your Downloads or Google Drive' : 'Files or iCloud Drive'}: zips as they came, a WhatsApp chat, Telegram&apos;s result.json. You
-            can pick several at once. Lifekeeper keeps only the text parts, never the photos or videos inside.
+            can pick several at once. Selfkeeper keeps only the text parts, never the photos or videos inside.
           </T>
         )}
         {importing ? (
@@ -141,7 +141,7 @@ function MyName() {
     <Card>
       <T kind="subheading">My name in chats</T>
       <T kind="small" soft>
-        Lifekeeper usually works out which messages are yours. If it gets it wrong, write your name as it appears in your
+        Selfkeeper usually works out which messages are yours. If it gets it wrong, write your name as it appears in your
         chats. Several spellings can go with commas between them.
       </T>
       <TextInput

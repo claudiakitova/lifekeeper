@@ -1,4 +1,4 @@
-// The tab bar: the five places in Lifekeeper, always at the bottom. Before there's a life to show, the first screen
+// The tab bar: the five places in Selfkeeper, always at the bottom. Before there's a life to show, the first screen
 // or the photo reading takes the whole screen instead.
 
 import { NativeTabs } from 'expo-router/native-tabs';

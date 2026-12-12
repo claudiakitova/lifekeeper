@@ -12,9 +12,9 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            artifact: Lifekeeper-Windows.zip
+            artifact: Selfkeeper-Windows.zip
           - os: macos-latest
-            artifact: Lifekeeper-Mac.zip
+            artifact: Selfkeeper-Mac.zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -29,13 +29,13 @@ jobs:
       - name: build the Windows app
         if: runner.os == 'Windows'
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name "Lifekeeper" --icon toolkit/lifekeeper/icon.ico --add-data "toolkit/lifekeeper/cities.tsv.gz:lifekeeper" --add-data "toolkit/lifekeeper/icon.ico:lifekeeper" --paths toolkit toolkit/launch.py
-          Compress-Archive -Path "dist/Lifekeeper.exe" -DestinationPath ${{ matrix.artifact }}
+          pyinstaller --noconfirm --onefile --windowed --name "Selfkeeper" --icon toolkit/lifekeeper/icon.ico --add-data "toolkit/lifekeeper/cities.tsv.gz:lifekeeper" --add-data "toolkit/lifekeeper/icon.ico:lifekeeper" --paths toolkit toolkit/launch.py
+          Compress-Archive -Path "dist/Selfkeeper.exe" -DestinationPath ${{ matrix.artifact }}
       - name: build the Mac app
         if: runner.os == 'macOS'
         run: |
-          pyinstaller --noconfirm --windowed --name "Lifekeeper" --icon toolkit/lifekeeper/icon.png --add-data "toolkit/lifekeeper/cities.tsv.gz:lifekeeper" --add-data "toolkit/lifekeeper/icon.ico:lifekeeper" --paths toolkit toolkit/launch.py
-          ditto -c -k --keepParent "dist/Lifekeeper.app" ${{ matrix.artifact }}
+          pyinstaller --noconfirm --windowed --name "Selfkeeper" --icon toolkit/lifekeeper/icon.png --add-data "toolkit/lifekeeper/cities.tsv.gz:lifekeeper" --add-data "toolkit/lifekeeper/icon.ico:lifekeeper" --paths toolkit toolkit/launch.py
+          ditto -c -k --keepParent "dist/Selfkeeper.app" ${{ matrix.artifact }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}

@@ -1,6 +1,6 @@
 """Getting your data: where each service lets you ask for a copy, which exports have arrived in your Downloads folder,
 and moving them into your exports folder. Services don't let any app download your data for you, so you ask on their
-page and they email you a link; Lifekeeper only opens the page and keeps track. Nothing is sent anywhere.
+page and they email you a link; Selfkeeper only opens the page and keeps track. Nothing is sent anywhere.
 
     python collect.py                  # which exports are waiting in your Downloads folder
     python collect.py EXPORTS --move   # move them into EXPORTS, one folder per service and month
@@ -73,7 +73,7 @@ MOVING, MOVING_LOCK = set(), threading.Lock()  # exports being moved right now: 
 
 
 def data_folder():
-    """Where Lifekeeper keeps its own small files (what you asked for, and when), outside your exports."""
+    """Where Selfkeeper keeps its own small files (what you asked for, and when), outside your exports."""
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
     elif sys.platform == "darwin":
@@ -215,7 +215,7 @@ def move(path, exports, downloads=None):
         raise ValueError("This one is still downloading.")
     key = recognize(path)
     if key is None:
-        raise ValueError("This doesn't look like an export Lifekeeper knows.")
+        raise ValueError("This doesn't look like an export Selfkeeper knows.")
     exports = Path(exports)
     if not exports.is_dir():
         raise ValueError("Choose your exports folder first.")

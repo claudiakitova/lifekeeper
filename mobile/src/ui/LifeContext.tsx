@@ -268,7 +268,7 @@ export function LifeProvider({ children }: { children: ReactNode }) {
   }, [keepSettings, settings]);
 
   /** Takes in files: the text parts of each are kept on the phone, then everything is read again together. A newer
-   * file from Lifekeeper on a computer replaces the older one, so nothing is counted twice. */
+   * file from Selfkeeper on a computer replaces the older one, so nothing is counted twice. */
   const addThese = useCallback(async (picked: File[]) => {
     let list = downloads;
     const replaced = picked.some((file) => isLifeFile(file.name)) ? list.filter((d) => d.files.some((f) => isLifeFile(f.name))) : [];
@@ -288,8 +288,8 @@ export function LifeProvider({ children }: { children: ReactNode }) {
       const before = files.read;
       const life = await readDownloads(list, settings.me);
       const gained = [...life.read].filter(([key, n]) => n > (before.get(key) ?? 0));
-      if (!added.some((d) => d.files.length)) return 'Lifekeeper found nothing it reads in that file.';
-      return gained.length || replaced.length ? null : 'Lifekeeper kept the file, but found nothing with a date in it yet.';
+      if (!added.some((d) => d.files.length)) return 'Selfkeeper found nothing it reads in that file.';
+      return gained.length || replaced.length ? null : 'Selfkeeper kept the file, but found nothing with a date in it yet.';
     } catch (error) {
       return `That file couldn't be read. ${error instanceof Error ? error.message : ''}`.trim();
     } finally {

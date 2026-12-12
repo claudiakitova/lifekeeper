@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lifekeeper as a window: get your data, choose your exports folder, press one button, and your page opens in the
+"""Selfkeeper as a window: get your data, choose your exports folder, press one button, and your page opens in the
 browser. Then ask questions about your life in the same window. The window is a small web page (pywebview); without
 a web engine it falls back to a plain Tk window.
 
@@ -54,7 +54,7 @@ def tk_window():  # the plain window, for computers without a web engine
         import ask
 
     root = tk.Tk()
-    root.title("Lifekeeper")
+    root.title("Selfkeeper")
     try:  # the tree rings in the title bar and taskbar
         try:
             from . import icon_data
@@ -103,7 +103,7 @@ def tk_window():  # the plain window, for computers without a web engine
         make.config(state="normal")
         if isinstance(result, Exception):
             status.config(text="")
-            messagebox.showerror("Lifekeeper", str(result))
+            messagebox.showerror("Selfkeeper", str(result))
             return
         out, life = result
         state["records"] = ask.records(life)
@@ -393,7 +393,7 @@ def web_window():
     except ImportError:
         import webui
     api = Api()
-    api._window = webview.create_window("Lifekeeper", html=webui.PAGE, js_api=api, width=700, height=880,
+    api._window = webview.create_window("Selfkeeper", html=webui.PAGE, js_api=api, width=700, height=880,
                                        min_size=(560, 640))
     webview.start(windows_icon)
 
@@ -411,7 +411,7 @@ def windows_icon():
             return
         user32 = ctypes.windll.user32
         for _ in range(50):  # the window appears a moment after start
-            hwnd = user32.FindWindowW(None, "Lifekeeper")
+            hwnd = user32.FindWindowW(None, "Selfkeeper")
             if hwnd:
                 break
             time.sleep(0.1)

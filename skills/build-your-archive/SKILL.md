@@ -6,7 +6,7 @@ description: Build a personal life archive with the person, step by step, from t
 # Building a life archive
 
 The person wants one place that holds their life, that they can trust and read on a hard day. The approach is in
-`docs/approach.md` of the Lifekeeper repository; this skill is how to carry it out with them. Read their `facts.md` and
+`docs/approach.md` of the Selfkeeper repository; this skill is how to carry it out with them. Read their `facts.md` and
 `decisions.md` (templates in `../review-your-archive/`) before every session, and keep them up to date.
 
 ## Rules that always apply
@@ -55,7 +55,7 @@ known traps: Meta's exports store text as UTF-8 read as Latin-1 (re-encode it); 
 dates; the same photos sit in several folders.
 
 ### 5. First look
-Run Lifekeeper (`toolkit/lifekeeper/lifekeeper.py exports --out derived/life.html`). Show them the page. The gaps and
+Run Selfkeeper (`toolkit/lifekeeper/lifekeeper.py exports --out derived/life.html`). Show them the page. The gaps and
 surprises tell you where to go next.
 
 ### 6. Catalog everything

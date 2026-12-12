@@ -1,4 +1,4 @@
-// "Open in Lifekeeper" from Send to my phone on a computer: lifekeeper://add?from=<the file's link on the home Wi-Fi>.
+// "Open in Selfkeeper" from Send to my phone on a computer: lifekeeper://add?from=<the file's link on the home Wi-Fi>.
 // One tap brings everything the computer read straight in, as if picked under Add files.
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -31,7 +31,7 @@ export default function Add() {
             </T>
           </View>
           <T kind="small" soft>
-            Lifekeeper takes a file only from Lifekeeper on a computer on your own Wi-Fi. On the computer, make your page, press
+            Selfkeeper takes a file only from Selfkeeper on a computer on your own Wi-Fi. On the computer, make your page, press
             Send to my phone, and scan the code with your {PHONE}&apos;s camera.
           </T>
         </Card>
@@ -59,13 +59,13 @@ export default function Add() {
         </View>
         {state === 'done' ? (
           <T kind="small" soft>
-            Everything Lifekeeper read on your computer is on this {PHONE} now. Next time you add something there, press Send
+            Everything Selfkeeper read on your computer is on this {PHONE} now. Next time you add something there, press Send
             to my phone again: the newer file replaces this one.
           </T>
         ) : (
           <>
             <T kind="small" soft>
-              Lifekeeper on your computer is sending what it read: chats, posts, music, places and more. It comes over your
+              Selfkeeper on your computer is sending what it read: chats, posts, music, places and more. It comes over your
               Wi-Fi from {link.host} and stays on this {PHONE}.
             </T>
             {source !== 'mine' ? (

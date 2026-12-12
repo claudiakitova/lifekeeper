@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/lockup-dark.svg">
-    <img src="docs/images/lockup.svg" alt="Lifekeeper" width="380">
+    <img src="docs/images/lockup.svg" alt="Selfkeeper" width="380">
   </picture>
 </p>
 
@@ -13,13 +13,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/claudiakitova/lifekeeper" alt="MIT license"></a>
 </p>
 
-Your photos, chats and posts are held by a dozen companies, and you only see them through their apps. Lifekeeper is how you take them back and put them together into one archive that you own and can read, search and correct.
+Your photos, chats and posts are held by a dozen companies, and you only see them through their apps. Selfkeeper is how you take them back and put them together into one archive that you own and can read, search and correct.
 
 <p align="center"><img src="docs/images/demo.gif" alt="Getting the data, making the page and asking a question, with made-up data" width="520"></p>
 
 ## Make your page
 
-Lifekeeper reads a folder of exports and writes one HTML page: your life by year and month, with where you were, who you talked to, and what you posted, listened to, read and watched. This part works offline and sends nothing anywhere.
+Selfkeeper reads a folder of exports and writes one HTML page: your life by year and month, with where you were, who you talked to, and what you posted, listened to, read and watched. This part works offline and sends nothing anywhere.
 
 It reads photos, Telegram, WhatsApp, Messenger and Instagram chats, Android texts, iPhone messages, sent Gmail, Google location history, Facebook, Instagram and X posts, Instagram stories, your comments, calendars, Google Keep, LinkedIn, Spotify, YouTube, Netflix, Goodreads, Google searches, ChatGPT chats, time trackers, mood diaries, Flo, and notes you write yourself. Zips can stay zipped. [Details](toolkit/lifekeeper/).
 
@@ -37,7 +37,7 @@ The app isn't signed, so the first time your computer asks before running it:
 
 ### The script
 
-Install it with [pipx](https://pipx.pypa.io) (Python 3.10 or newer):
+Install it with [pipx](https://pipx.pypa.io) (Python 3.10 or newer). Selfkeeper was called Lifekeeper until December 2026, so the package and its commands still use that name.
 
 ```
 pipx install lifekeeper
@@ -69,11 +69,11 @@ A phone app is on the way, for iPhone and Android: your photos, chats, posts and
 
 ## People in your photos
 
-Lifekeeper can find the faces in your photos, group the same person across photos, and let you name each group once. After that, your page shows who is in your photos each month, and you can ask about them. It runs on your computer with OpenCV's face models; no photo leaves it. In the app, press **Find faces** after making your page. [Details](toolkit/lifekeeper/#people-in-your-photos).
+Selfkeeper can find the faces in your photos, group the same person across photos, and let you name each group once. After that, your page shows who is in your photos each month, and you can ask about them. It runs on your computer with OpenCV's face models; no photo leaves it. In the app, press **Find faces** after making your page. [Details](toolkit/lifekeeper/#people-in-your-photos).
 
 ## Places and trips
 
-Photos with a location, and Google location history, are named by town, using [GeoNames](https://www.geonames.org/). Lifekeeper works out where home was each month and lists the trips away from it, with the places, days and photos. If it gets home wrong, write where you lived in `my_homes.csv`. [Details](toolkit/lifekeeper/#places-and-trips).
+Photos with a location, and Google location history, are named by town, using [GeoNames](https://www.geonames.org/). Selfkeeper works out where home was each month and lists the trips away from it, with the places, days and photos. If it gets home wrong, write where you lived in `my_homes.csv`. [Details](toolkit/lifekeeper/#places-and-trips).
 
 ## Ask a question
 
@@ -89,7 +89,7 @@ With no AI, it shows the records that match, and nothing leaves your computer. F
 
 - In the app, Get your data opens each service's download page, moves each export from your Downloads folder into your folder when it arrives, and copies iMessage, texts and every WhatsApp chat from an iPhone backup on your computer. [Details](toolkit/lifekeeper/#getting-your-data).
 - [How to download it](docs/download-your-data/), step by step.
-- [Every source I know of](docs/sources.md), and which ones Lifekeeper reads.
+- [Every source I know of](docs/sources.md), and which ones Selfkeeper reads.
 - [How much to collect](docs/collecting.md). An afternoon is enough to start.
 
 ## The method
@@ -114,7 +114,7 @@ With no AI, it shows the records that match, and nothing leaves your computer. F
 
 ## Status
 
-Lifekeeper is the public part of the archive I use for my own life.
+Selfkeeper is the public part of the archive I use for my own life.
 
 ## About
 

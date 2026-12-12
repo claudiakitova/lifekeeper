@@ -27,7 +27,7 @@ Day 3: photos. Copy your phone's photos to the computer, folders and all. Don't 
 
 Day 4: put it together. Make one folder, say `my-archive/exports/`, and unpack everything into it, one subfolder per source.
 
-Day 5: first look. Run Lifekeeper on it:
+Day 5: first look. Run Selfkeeper on it:
 
 ```
 python toolkit/lifekeeper/lifekeeper.py my-archive/exports --out my-archive/life.html

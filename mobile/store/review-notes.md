@@ -4,7 +4,7 @@
 
 Paste into App Store Connect → the version → App Review Information → Notes.
 
-> Lifekeeper works entirely on the device. It has no account or sign-in and doesn't use the internet. The only network use is optional: Lifekeeper for Windows or Mac can send the person's own file to the app over their home Wi-Fi (Send to my phone). The app then downloads it from the computer's local address, after the person taps Add it.
+> Selfkeeper works entirely on the device. It has no account or sign-in and doesn't use the internet. The only network use is optional: Selfkeeper for Windows or Mac can send the person's own file to the app over their home Wi-Fi (Send to my phone). The app then downloads it from the computer's local address, after the person taps Add it.
 >
 > To review it without personal data, tap "Look around a made-up life first" on the first screen. It shows a made-up person's years, trips, chats, posts and music (her photos are shown as colored tiles).
 >

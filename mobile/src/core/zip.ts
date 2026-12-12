@@ -1,5 +1,5 @@
 // Reading files out of a zip without loading the whole zip. A zip lists its files at the end, and each file can be read
-// on its own, so a 5 GB Google Takeout costs only the few text files Lifekeeper reads. Zips over 4 GB, or with more than
+// on its own, so a 5 GB Google Takeout costs only the few text files Selfkeeper reads. Zips over 4 GB, or with more than
 // 65,535 files (ZIP64), work too. The phone and the tests give it a different way to read bytes (ZipSource).
 
 import { inflateSync } from 'fflate';
@@ -148,5 +148,5 @@ export async function readZipEntry(source: ZipSource, entry: ZipEntry): Promise<
   const data = await source.read(start, entry.compressedSize);
   if (entry.method === 0) return data;
   if (entry.method === 8) return inflateSync(data, { out: new Uint8Array(entry.size) });
-  throw new Error('This zip uses a kind of compression Lifekeeper can’t read.');
+  throw new Error('This zip uses a kind of compression Selfkeeper can’t read.');
 }

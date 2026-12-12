@@ -24,7 +24,7 @@ export default function People() {
           <View style={{ flex: 1, gap: 8 }}>
             <T kind="subheading">No chats yet</T>
             <T kind="small" soft>
-              Add your WhatsApp, Telegram, Messenger or Instagram chats. Lifekeeper reads who you talked to and when, not what
+              Add your WhatsApp, Telegram, Messenger or Instagram chats. Selfkeeper reads who you talked to and when, not what
               you wrote.
             </T>
             <Button title="Add my chats" icon="download" kind="plain" onPress={() => router.push('/more')} />

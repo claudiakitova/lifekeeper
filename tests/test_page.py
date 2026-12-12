@@ -1,4 +1,4 @@
-"""Lifekeeper reads each format right: one small made-up file per format, then the page.
+"""Selfkeeper reads each format right: one small made-up file per format, then the page.
 
     python -m unittest discover -s tests
 """

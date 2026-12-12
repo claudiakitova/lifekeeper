@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Lifekeeper",
+    "name": "Selfkeeper",
     "slug": "lifekeeper",
     "version": "0.1.0",
     "scheme": "lifekeeper",
@@ -14,7 +14,7 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSLocalNetworkUsageDescription": "Lifekeeper gets your life from Lifekeeper on your computer over your Wi-Fi, when you open the link your computer shows.",
+        "NSLocalNetworkUsageDescription": "Selfkeeper gets your life from Selfkeeper on your computer over your Wi-Fi, when you open the link your computer shows.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
@@ -42,7 +42,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Lifekeeper reads the day and place of your photos to put your life together month by month. Your photos stay on this iPhone and are never sent anywhere.",
+          "photosPermission": "Selfkeeper reads the day and place of your photos to put your life together month by month. Your photos stay on this iPhone and are never sent anywhere.",
           "savePhotosPermission": false,
           "preventAutomaticLimitedAccessAlert": true,
           "granularPermissions": [

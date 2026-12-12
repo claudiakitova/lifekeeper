@@ -1,4 +1,4 @@
-// My data: what Lifekeeper has read and keeps, adding more, dark mode, reading the photos again, and starting over.
+// My data: what Selfkeeper has read and keeps, adding more, dark mode, reading the photos again, and starting over.
 
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -21,10 +21,10 @@ export default function MyData() {
   const skipped = life ? counted(life.skipped) : '';
   return (
     <Screen tab>
-      <Title title="My data" sub="What Lifekeeper has read, and what it keeps on this phone." />
+      <Title title="My data" sub="What Selfkeeper has read, and what it keeps on this phone." />
 
       <Card>
-        <Label color={c.accent}>{sample ? `What Lifekeeper read for ${SAMPLE_PERSON.split(' ')[0]}` : 'What Lifekeeper has read'}</Label>
+        <Label color={c.accent}>{sample ? `What Selfkeeper read for ${SAMPLE_PERSON.split(' ')[0]}` : 'What Selfkeeper has read'}</Label>
         {read.length ? (
           <Counts items={read} />
         ) : (
@@ -69,12 +69,12 @@ export default function MyData() {
         {open === 'kept' ? (
           <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 8 }}>
             <T kind="small">
-              Lifekeeper keeps the day and place of each photo; the text parts of the downloads you add (chats, posts, lists),
+              Selfkeeper keeps the day and place of each photo; the text parts of the downloads you add (chats, posts, lists),
               never their photos or videos; and the notes, homes and plans you write.
             </T>
             <T kind="small">
-              It&apos;s all kept in Lifekeeper on this {PHONE}, and goes into your {PHONE}&apos;s own backup like every app&apos;s
-              data. Lifekeeper sends nothing anywhere. Your photos are never copied, changed or deleted.
+              It&apos;s all kept in Selfkeeper on this {PHONE}, and goes into your {PHONE}&apos;s own backup like every app&apos;s
+              data. Selfkeeper sends nothing anywhere. Your photos are never copied, changed or deleted.
             </T>
           </View>
         ) : null}
@@ -113,7 +113,7 @@ export default function MyData() {
           onPress={() =>
             Alert.alert(
               'Start again?',
-              'Lifekeeper forgets everything it kept: what it read from your photos and downloads, your notes, homes and plans. Your photos and files stay as they are.',
+              'Selfkeeper forgets everything it kept: what it read from your photos and downloads, your notes, homes and plans. Your photos and files stay as they are.',
               [
                 { text: 'Keep everything', style: 'cancel' },
                 { text: 'Forget everything', style: 'destructive', onPress: () => void startAgain() },
@@ -121,10 +121,10 @@ export default function MyData() {
             )
           }
         />
-        <Row icon="code" tint="plain" title="Lifekeeper on GitHub" onPress={() => Linking.openURL('https://github.com/claudiakitova/lifekeeper')} last />
+        <Row icon="code" tint="plain" title="Selfkeeper on GitHub" onPress={() => Linking.openURL('https://github.com/claudiakitova/lifekeeper')} last />
       </Group>
       <T kind="tiny" soft style={{ textAlign: 'center' }}>
-        Lifekeeper {Constants.expoConfig?.version ?? ''} · Free and open source (MIT)
+        Selfkeeper {Constants.expoConfig?.version ?? ''} · Free and open source (MIT)
       </T>
     </Screen>
   );
