@@ -1,4 +1,4 @@
-// "Open in Selfkeeper" from Send to my phone on a computer: lifekeeper://add?from=<the file's link on the home Wi-Fi>.
+// "Open in Selfkeeper" from Send to my phone on a computer: selfkeeper://add?from=<the file's link on the home Wi-Fi>.
 // One tap brings everything the computer read straight in, as if picked under Add files.
 
 import { router, useLocalSearchParams } from 'expo-router';

@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "Selfkeeper",
-    "slug": "lifekeeper",
+    "slug": "selfkeeper",
     "version": "0.1.0",
-    "scheme": "lifekeeper",
+    "scheme": "selfkeeper",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "io.github.claudiakitova.lifekeeper",
+      "bundleIdentifier": "io.github.claudiakitova.selfkeeper",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
@@ -21,7 +21,7 @@
       }
     },
     "android": {
-      "package": "io.github.claudiakitova.lifekeeper",
+      "package": "io.github.claudiakitova.selfkeeper",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

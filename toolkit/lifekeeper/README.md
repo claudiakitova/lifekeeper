@@ -4,7 +4,7 @@ Selfkeeper reads a folder of exports and writes one HTML page: your years, month
 
 ## The app (Windows, Mac)
 
-Download it from [Releases](https://github.com/claudiakitova/lifekeeper/releases), double-click it, choose your exports folder, and press "Make my page". The page is saved next to that folder as `my-life.html` and opens in your browser. The first card, Get your data, helps you collect your exports ([how](#getting-your-data)). After that you can find the people in your photos and ask questions in the same window.
+Download it from [Releases](https://github.com/claudiakitova/selfkeeper/releases), double-click it, choose your exports folder, and press "Make my page". The page is saved next to that folder as `my-life.html` and opens in your browser. The first card, Get your data, helps you collect your exports ([how](#getting-your-data)). After that you can find the people in your photos and ask questions in the same window.
 
 The app is not signed. The first time, Windows says "Windows protected your PC" (choose **More info** → **Run anyway**), and a Mac asks you to right-click the app and choose **Open**.
 
@@ -150,10 +150,10 @@ In the app: make your page, press **Find faces**, type a name under each group y
 With the script (from a copy of the repo, first `pip install opencv-python-headless numpy pillow`):
 
 ```
-lifekeeper-faces scan path/to/your/exports         # find faces; can be stopped and resumed
-lifekeeper-faces people path/to/your/exports       # a page with each group and its number
-lifekeeper-faces name path/to/your/exports 3 Anna  # name group 3
-lifekeeper-faces hide path/to/your/exports 7       # leave out group 7
+selfkeeper-faces scan path/to/your/exports         # find faces; can be stopped and resumed
+selfkeeper-faces people path/to/your/exports       # a page with each group and its number
+selfkeeper-faces name path/to/your/exports 3 Anna  # name group 3
+selfkeeper-faces hide path/to/your/exports 7       # leave out group 7
 ```
 
 What it finds and the names you give are kept in `lifekeeper-faces.sqlite3`, next to your exports folder (never inside it). Names belong to faces, so they stay when you scan new photos and the groups change. If one person ends up in two groups (as a child and as an adult, say), give both the same name and they become one person.

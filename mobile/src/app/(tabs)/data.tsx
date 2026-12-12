@@ -121,7 +121,7 @@ export default function MyData() {
             )
           }
         />
-        <Row icon="code" tint="plain" title="Selfkeeper on GitHub" onPress={() => Linking.openURL('https://github.com/claudiakitova/lifekeeper')} last />
+        <Row icon="code" tint="plain" title="Selfkeeper on GitHub" onPress={() => Linking.openURL('https://github.com/claudiakitova/selfkeeper')} last />
       </Group>
       <T kind="tiny" soft style={{ textAlign: 'center' }}>
         Selfkeeper {Constants.expoConfig?.version ?? ''} · Free and open source (MIT)

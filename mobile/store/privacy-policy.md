@@ -39,8 +39,8 @@ Selfkeeper collects nothing from anyone, children included.
 
 ## Changes
 
-If this policy changes, the new version will be posted on https://nubifere.com/lifekeeper/privacy/ with its date. Earlier versions stay in the history of this file on GitHub.
+If this policy changes, the new version will be posted on https://nubifere.com/selfkeeper/privacy/ with its date. Earlier versions stay in the history of this file on GitHub.
 
 ## Contact
 
-Open an issue at https://github.com/claudiakitova/lifekeeper/issues.
+Open an issue at https://github.com/claudiakitova/selfkeeper/issues.

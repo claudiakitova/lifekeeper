@@ -39,7 +39,7 @@ LOOK AROUND FIRST
 Not ready to share anything? Look around a made-up life first: her photos, chats, posts and music.
 
 FREE AND OPEN
-Selfkeeper is the phone version of a free, open-source toolkit for keeping your own life archive on your own devices: github.com/claudiakitova/lifekeeper
+Selfkeeper is the phone version of a free, open-source toolkit for keeping your own life archive on your own devices: github.com/claudiakitova/selfkeeper
 
 ## Keywords (100)
 
@@ -51,9 +51,9 @@ Primary: Lifestyle. Secondary: Photo & Video.
 
 ## URLs
 
-- Support: https://nubifere.com/lifekeeper/
-- Marketing: https://nubifere.com/lifekeeper/
-- Privacy policy: https://nubifere.com/lifekeeper/privacy/
+- Support: https://nubifere.com/selfkeeper/
+- Marketing: https://nubifere.com/selfkeeper/
+- Privacy policy: https://nubifere.com/selfkeeper/privacy/
 
 ## Copyright
 

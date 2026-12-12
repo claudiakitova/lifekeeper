@@ -17,7 +17,7 @@ This page is the way from here to the App Store, step by step. Steps 1 and 2 are
 - "Now" shows who you're in touch with lately and who you've drifted from, anniversaries coming up, and your plans, written as notes with a date ahead.
 - "People" lists who you wrote to most, the first and the last time, and your busiest year together.
 - Under Places, what you say about where you lived wins over the guess, as `my_homes.csv` does on a computer.
-- What Selfkeeper read on a computer, Gmail and very big exports included, comes to the phone with Send to my phone: the computer shows a QR code, the iPhone's camera opens it, and Open in Selfkeeper brings it in over the home Wi-Fi. The file (`lifekeeper exports --snapshot my-life.lifekeeper.json`) can also be added under Add files. Photos in it are counts by month and place. In months that have photos on the phone, the phone's photos count and the file's don't, so nothing is counted twice.
+- What Selfkeeper read on a computer, Gmail and very big exports included, comes to the phone with Send to my phone: the computer shows a QR code, the iPhone's camera opens it, and Open in Selfkeeper brings it in over the home Wi-Fi. The file (`selfkeeper exports --snapshot my-life.lifekeeper.json`) can also be added under Add files. Photos in it are counts by month and place. In months that have photos on the phone, the phone's photos count and the file's don't, so nothing is counted twice.
 - A made-up life (Mira, from the [demo](../demo/)) with her photos, chats, posts and music, to look around before sharing anything.
 
 The phone reads files exactly as the computer does. The app's tests replay every case the toolkit's own tests check, and the demo person's whole folder of exports, and compare the results with the Python code's: places, homes, trips, chats, posts, music and the rest.
@@ -30,7 +30,7 @@ You need a computer (Mac or Windows) and your iPhone on the same Wi-Fi.
 2. On the computer, install **Node.js** (the LTS version) from nodejs.org.
 3. Open a terminal and run:
    ```
-   git clone https://github.com/claudiakitova/lifekeeper.git
+   git clone https://github.com/claudiakitova/selfkeeper.git
    cd lifekeeper/mobile
    npm install
    npx expo start
@@ -86,8 +86,8 @@ In App Store Connect, open the app and fill in:
 | What | Where it is |
 |---|---|
 | Name, subtitle, description, keywords | [`mobile/store/listing.md`](../mobile/store/listing.md) |
-| Support and marketing URL | `https://nubifere.com/lifekeeper/` |
-| Privacy policy URL | `https://nubifere.com/lifekeeper/privacy/`, the same text as [`mobile/store/privacy-policy.md`](../mobile/store/privacy-policy.md) |
+| Support and marketing URL | `https://nubifere.com/selfkeeper/` |
+| Privacy policy URL | `https://nubifere.com/selfkeeper/privacy/`, the same text as [`mobile/store/privacy-policy.md`](../mobile/store/privacy-policy.md) |
 | App Privacy questions | "Data Not Collected" (details in [`review-notes.md`](../mobile/store/review-notes.md)) |
 | Notes for App Review | [`mobile/store/review-notes.md`](../mobile/store/review-notes.md) |
 | Age rating | Answer "None" to every question: 4+ |

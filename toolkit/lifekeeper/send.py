@@ -4,10 +4,10 @@ phone scans the code with its camera, opens the page, and "Open in Selfkeeper" b
 One download, then it stops, or after 15 minutes. The link has a random part no one can guess, and nothing goes
 beyond the home network.
 
-    lifekeeper-send my-life.lifekeeper.json   # a file made with: lifekeeper EXPORTS --snapshot my-life.lifekeeper.json
-    lifekeeper EXPORTS --phone                # make the page, then send it all to the phone
+    selfkeeper-send my-life.lifekeeper.json   # a file made with: selfkeeper EXPORTS --snapshot my-life.lifekeeper.json
+    selfkeeper EXPORTS --phone                # make the page, then send it all to the phone
 
-The app on the phone is opened with lifekeeper://add?from=<the file's link>. To try it in Expo Go instead, set
+The app on the phone is opened with selfkeeper://add?from=<the file's link>. To try it in Expo Go instead, set
 LIFEKEEPER_APP to the dev server's address, for example exp://192.168.1.10:8081/--/
 """
 import argparse
@@ -122,7 +122,7 @@ class Offer:
         self._server = http.server.ThreadingHTTPServer((address, 0), Handler)
         self.link = f"http://{address}:{self._server.server_address[1]}/{token}"
         self.file_link = f"{self.link}/{urllib.parse.quote(self.path.name)}"
-        app = app or os.environ.get("LIFEKEEPER_APP") or "lifekeeper://"
+        app = app or os.environ.get("LIFEKEEPER_APP") or "selfkeeper://"
         self.app_link = f"{app}add?from={urllib.parse.quote(self.file_link, safe='')}"
         threading.Thread(target=self._server.serve_forever, daemon=True).start()
         self._timer = threading.Timer(minutes * 60, self._end, args=("ended",))
@@ -213,7 +213,7 @@ def offer_in_terminal(path, minutes=MINUTES):
 def main():
     parser = argparse.ArgumentParser(description="Send a Selfkeeper file to your phone over the home Wi-Fi: scan the code with the "
                                                  "phone's camera. One download, then it stops.")
-    parser.add_argument("file", help="the file to send, for example my-life.lifekeeper.json (lifekeeper EXPORTS --snapshot FILE makes it)")
+    parser.add_argument("file", help="the file to send, for example my-life.lifekeeper.json (selfkeeper EXPORTS --snapshot FILE makes it)")
     parser.add_argument("--minutes", type=int, default=MINUTES, help=f"how long the link works (default: {MINUTES})")
     args = parser.parse_args()
     if not Path(args.file).is_file():

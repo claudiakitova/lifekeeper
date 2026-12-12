@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lifekeeper"
+name = "selfkeeper"
 version = "0.1.1"
 description = "Reclaim your data: one page of your life from your photos, chats and posts, and answers from your own records."
 readme = "docs/pypi.md"
@@ -22,19 +22,19 @@ classifiers = [
 dependencies = ["pillow>=10", "pywebview>=5", "opencv-python-headless>=4.8", "numpy>=1.24", "iphone_backup_decrypt>=0.11.2", "pillow-heif>=1.0"]
 
 [project.scripts]
-lifekeeper = "lifekeeper.lifekeeper:main"
-lifekeeper-ask = "lifekeeper.ask:main"
-lifekeeper-faces = "lifekeeper.faces:main"
-lifekeeper-collect = "lifekeeper.collect:main"
-lifekeeper-iphone = "lifekeeper.iphone:main"
-lifekeeper-send = "lifekeeper.send:main"
+selfkeeper = "lifekeeper.lifekeeper:main"
+selfkeeper-ask = "lifekeeper.ask:main"
+selfkeeper-faces = "lifekeeper.faces:main"
+selfkeeper-collect = "lifekeeper.collect:main"
+selfkeeper-iphone = "lifekeeper.iphone:main"
+selfkeeper-send = "lifekeeper.send:main"
 
 [project.gui-scripts]
-lifekeeper-app = "lifekeeper.app:main"
+selfkeeper-app = "lifekeeper.app:main"
 
 [project.urls]
-Homepage = "https://github.com/claudiakitova/lifekeeper"
-Source = "https://github.com/claudiakitova/lifekeeper"
+Homepage = "https://github.com/claudiakitova/selfkeeper"
+Source = "https://github.com/claudiakitova/selfkeeper"
 
 [tool.setuptools]
 package-dir = { "lifekeeper" = "toolkit/lifekeeper" }

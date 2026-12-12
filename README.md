@@ -8,9 +8,9 @@
 <h3 align="center">Reclaim your data and start your digital self: everything about you in one place, on your own computer</h3>
 
 <p align="center">
-  <a href="https://github.com/claudiakitova/lifekeeper/actions/workflows/tests.yml"><img src="https://github.com/claudiakitova/lifekeeper/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/claudiakitova/lifekeeper/releases/latest"><img src="https://img.shields.io/github/v/release/claudiakitova/lifekeeper?label=release" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/claudiakitova/lifekeeper" alt="MIT license"></a>
+  <a href="https://github.com/claudiakitova/selfkeeper/actions/workflows/tests.yml"><img src="https://github.com/claudiakitova/selfkeeper/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/claudiakitova/selfkeeper/releases/latest"><img src="https://img.shields.io/github/v/release/claudiakitova/selfkeeper?label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/claudiakitova/selfkeeper" alt="MIT license"></a>
 </p>
 
 Your photos, chats and posts are held by a dozen companies, and you only see them through their apps. Selfkeeper is how you take them back and put them together into one archive that you own and can read, search and correct.
@@ -25,7 +25,7 @@ It reads photos, Telegram, WhatsApp, Messenger and Instagram chats, Android text
 
 ### The app (Windows, Mac)
 
-1. Download it from [Releases](https://github.com/claudiakitova/lifekeeper/releases) and unzip.
+1. Download it from [Releases](https://github.com/claudiakitova/selfkeeper/releases) and unzip.
 2. Double-click it. Under **Get your data**, ask each service for a copy of your data. The app moves each export into your folder when it arrives, and copies your messages and photos from an iPhone backup.
 3. Choose the folder with your exports, and press "Make my page". The page opens in your browser.
 4. To find the people in your photos, press **Find faces**.
@@ -37,17 +37,19 @@ The app isn't signed, so the first time your computer asks before running it:
 
 ### The script
 
-Install it with [pipx](https://pipx.pypa.io) (Python 3.10 or newer). Selfkeeper was called Lifekeeper until December 2026, so the package and its commands still use that name.
+Install it with [pipx](https://pipx.pypa.io) (Python 3.10 or newer):
 
 ```
-pipx install lifekeeper
-lifekeeper path/to/your/exports --out my-life.html
-lifekeeper-ask path/to/your/exports "When did I meet Leo?"
-lifekeeper-app    # the window
-lifekeeper-faces scan path/to/your/exports    # find the people in your photos
-lifekeeper-collect    # the exports waiting in your Downloads folder
-lifekeeper-iphone path/to/your/exports    # copy your messages from an iPhone backup
+pipx install selfkeeper
+selfkeeper path/to/your/exports --out my-life.html
+selfkeeper-ask path/to/your/exports "When did I meet Leo?"
+selfkeeper-app    # the window
+selfkeeper-faces scan path/to/your/exports    # find the people in your photos
+selfkeeper-collect    # the exports waiting in your Downloads folder
+selfkeeper-iphone path/to/your/exports    # copy your messages from an iPhone backup
 ```
+
+Selfkeeper was called Lifekeeper until December 2026. Until version 0.2.0 is out, it's on PyPI under the old name: `pipx install lifekeeper`, with commands that start with `lifekeeper`.
 
 Or run it from a copy of this repository. It needs Python 3.10 or newer and nothing else. With Pillow and pillow-heif (`pip install pillow pillow-heif`), it also reads the dates and places stored inside photos, iPhone photos included.
 
