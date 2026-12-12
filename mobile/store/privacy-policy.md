@@ -1,12 +1,12 @@
-# Selfkeeper for iPhone: privacy policy
+# Selfkeeper for iPhone and Android: privacy policy
 
 Last updated: Dec 12, 2026
 
-Selfkeeper doesn't collect any information about you. Everything it reads and keeps stays on your iPhone.
+Selfkeeper doesn't collect any information about you. Everything it reads and keeps stays on your phone.
 
 ## What it reads
 
-With your permission, Selfkeeper reads the photos in your photo library, but only the day each photo was taken and the place, if your iPhone saved one. You can give it all your photos, only the ones you choose, or none. You can change this at any time in Settings → Selfkeeper → Photos.
+With your permission, Selfkeeper reads the photos in your photo library, but only the day each photo was taken and the place, if your phone saved one. You can give it all your photos, only the ones you choose, or none. You can change this at any time: on iPhone in Settings → Selfkeeper → Photos, on Android in Settings → Apps → Selfkeeper → Permissions.
 
 It also reads the files you choose to add under "Add chats, posts and music": the copies of your data that services such as Google, Instagram or WhatsApp let you download. It reads only the files you pick.
 
@@ -17,7 +17,7 @@ It also reads the files you choose to add under "Add chats, posts and music": th
 - the notes, homes and plans you write
 - what you ticked under "Add chats, posts and music"
 
-This is kept inside Selfkeeper on your iPhone. Like every app's data, it is included in your iPhone's own backup (iCloud or a computer), protected by your Apple account.
+This is kept inside Selfkeeper on your phone. Like every app's data, it is included in your phone's own backup if that's on: iCloud or a computer on iPhone, Google's backup on Android, protected by your Apple or Google account.
 
 Your photos are never copied, changed or deleted.
 
