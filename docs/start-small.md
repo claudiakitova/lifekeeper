@@ -19,7 +19,7 @@ From the most useful to the least, for most people:
 
 ## A one-week plan
 
-Day 1: request the slow exports. Google Takeout, Facebook and Instagram take hours to days to prepare, so request them first. ([How](download-your-data/))
+Day 1: the quick exports, and a request for the slow ones. ChatGPT, Netflix and Goodreads give you a copy within minutes. Google Takeout, Facebook and Instagram take hours to days to prepare, so request them today too. ([How](download-your-data/))
 
 Day 2: chats. Export Telegram from the desktop app (JSON format). Export your most important WhatsApp chats one by one.
 

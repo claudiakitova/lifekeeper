@@ -18,8 +18,18 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-# In the order to ask: the slow ones first. "how" says what to choose on the page; "wait" is how long the copy usually takes.
+# The quick ones first, then the ones that take days. "how" says what to choose on the page; "wait" is how long the copy usually takes.
 SERVICES = [
+    {"key": "chatgpt", "name": "ChatGPT", "url": "https://chatgpt.com/#settings/DataControls", "wait": "minutes",
+     "how": "Export data. The link in the email works for 24 hours."},
+    {"key": "netflix", "name": "Netflix", "url": "https://www.netflix.com/viewingactivity", "wait": "right away",
+     "how": "Choose your profile, then Download all at the bottom of the page."},
+    {"key": "goodreads", "name": "Goodreads", "url": "https://www.goodreads.com/review/import", "wait": "right away",
+     "how": "Export library, then the link that appears under the button."},
+    {"key": "telegram", "name": "Telegram", "url": None, "wait": "minutes to hours",
+     "how": "In Telegram Desktop: Settings → Advanced → Export Telegram data. Format: Machine-readable JSON."},
+    {"key": "whatsapp", "name": "WhatsApp", "url": None, "wait": "right away",
+     "how": "iPhone: every chat comes with the iPhone backup below. Android: open a chat → ⋮ → More → Export chat."},
     {"key": "google", "name": "Google", "url": "https://takeout.google.com/", "wait": "hours to days",
      "how": "Deselect all, then tick what you want: Photos, Calendar, Keep, YouTube, My Activity, Mail. Export once, as .zip."},
     {"key": "facebook", "name": "Facebook", "url": "https://accountscenter.facebook.com/info_and_permissions/dyi/", "wait": "hours to days",
@@ -32,16 +42,6 @@ SERVICES = [
      "how": "Request archive."},
     {"key": "linkedin", "name": "LinkedIn", "url": "https://www.linkedin.com/mypreferences/d/download-my-data", "wait": "within a day",
      "how": "Download larger data archive."},
-    {"key": "chatgpt", "name": "ChatGPT", "url": "https://chatgpt.com/#settings/DataControls", "wait": "minutes",
-     "how": "Export data. The link in the email works for 24 hours."},
-    {"key": "netflix", "name": "Netflix", "url": "https://www.netflix.com/viewingactivity", "wait": "right away",
-     "how": "Choose your profile, then Download all at the bottom of the page."},
-    {"key": "goodreads", "name": "Goodreads", "url": "https://www.goodreads.com/review/import", "wait": "right away",
-     "how": "Export library, then the link that appears under the button."},
-    {"key": "telegram", "name": "Telegram", "url": None, "wait": "minutes to hours",
-     "how": "In Telegram Desktop: Settings → Advanced → Export Telegram data. Format: Machine-readable JSON."},
-    {"key": "whatsapp", "name": "WhatsApp", "url": None, "wait": "right away",
-     "how": "iPhone: every chat comes with the iPhone backup below. Android: open a chat → ⋮ → More → Export chat."},
 ]
 NAMES = {service["key"]: service["name"] for service in SERVICES}
 

@@ -7,10 +7,10 @@ import { Alert, Linking, Pressable, StyleSheet, TextInput, View } from 'react-na
 import { count, localDay, thousands, when } from '../core/dates.ts';
 import { counted } from '../core/life.ts';
 import { SOURCES, type Source } from '../core/sources.ts';
-import { Button, Card, Chip, Screen, T } from '../ui/kit';
+import { Button, Card, Chip, Icon, IconTile, Screen, T, type IconName } from '../ui/kit';
 import { PHONE, android } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
-import { useColors } from '../ui/theme';
+import { hue, useColors, type Hue } from '../ui/theme';
 
 export default function More() {
   const { checklist, life, source, canAddFiles, addDownloads, importing, downloads, removeDownload, startWithDownloads } = useLife();
@@ -22,8 +22,8 @@ export default function More() {
   const skipped = SOURCES.filter((s) => checklist[s.id]?.status === 'skip' && !onTimeline(s));
   const shown = SOURCES.filter((s) => !skipped.includes(s));
   const groups: [string, Source[]][] = [
-    ['Ask first: these take days', shown.filter((s) => s.slow)],
     ['Quick ones', shown.filter((s) => !s.slow && !s.computer)],
+    ['These take days', shown.filter((s) => s.slow)],
     ['On a computer', shown.filter((s) => s.computer)],
   ];
   const add = async () => {
@@ -153,6 +153,22 @@ function MyName() {
   );
 }
 
+/** Each service's icon and color on its card. */
+const LOOK: Record<string, [IconName, Hue]> = {
+  google: ['globe', 'place'],
+  instagram: ['camera', 'mood'],
+  facebook: ['post', 'post'],
+  spotify: ['music', 'book'],
+  netflix: ['watch', 'watch'],
+  linkedin: ['work', 'work'],
+  x: ['post', 'plain'],
+  whatsapp: ['message', 'book'],
+  timeline: ['map', 'place'],
+  chatgpt: ['ai', 'time'],
+  goodreads: ['book', 'trip'],
+  telegram: ['message', 'post'],
+};
+
 function SourceCard({ source, read, add }: { source: Source; read: boolean; add?: () => void }) {
   const { checklist, mark } = useLife();
   const [open, setOpen] = useState(false);
@@ -167,20 +183,34 @@ function SourceCard({ source, read, add }: { source: Source; read: boolean; add?
         : state?.status === 'skip'
           ? "I don't use it"
           : `Ready in ${source.wait}`;
+  const [icon, tint] = LOOK[source.id] ?? (['download', 'plain'] as [IconName, Hue]);
+  const tone: Hue | null = read ? 'book' : state?.status === 'asked' ? 'trip' : state?.status === 'have' ? 'place' : null;
   return (
     <Card>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ gap: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <T kind="subheading" style={{ flex: 1 }}>
-            {read ? '✓ ' : ''}
-            {source.name}
-          </T>
-          <T soft>{open ? '⌃' : '⌄'}</T>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(!open)}
+        style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}
+      >
+        <IconTile name={icon} tint={tint} size={36} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <T kind="subheading" style={{ flex: 1 }}>
+              {source.name}
+            </T>
+            <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}>
+              <Icon name="chevron" size={13} color={hue.plain} />
+            </View>
+          </View>
+          <T kind="small">{source.gives}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            {tone ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: hue[tone] }} /> : null}
+            <T kind="tiny" style={tone ? { color: hue[tone], fontWeight: '700' } : undefined} soft={!tone}>
+              {status}
+            </T>
+          </View>
         </View>
-        <T kind="small">{source.gives}</T>
-        <T kind="small" soft>
-          {status}
-        </T>
       </Pressable>
       {open ? (
         <View style={{ gap: 10 }}>
