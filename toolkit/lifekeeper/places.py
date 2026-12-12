@@ -120,25 +120,47 @@ def visits(days_by_place):
     return sorted(result, key=lambda visit: visit["start"])
 
 
+# Home, month by month: each month a town earns HOME_MAIN if most of that month's photo days were there, HOME_SEEN if
+# some were, and every move costs MOVE. So another town becomes home after about three months as the main one (two at
+# the start or end of your photos), and a trip stays a trip even when it runs over into a second month.
+HOME_MAIN = 7
+HOME_SEEN = 5
+MOVE = 9
+
+
 def homes(days_by_place, told=()):
-    """month → home town. What you wrote in my_homes.csv wins. Otherwise home is the town you were in across the most
-    months of the year around it (a two-week trip has many days but only one month), then the one with more days."""
+    """month → home town. What you wrote in my_homes.csv wins. Otherwise home is the town your photos keep coming back
+    to, month after month: the run of homes that earns the most (see HOME_MAIN), found by trying every town in every month."""
     per_month = defaultdict(Counter)
     for place, by_day in days_by_place.items():
         for day in by_day:
             per_month[day[:7]][place] += 1
     months = sorted(per_month)
-    result = {}
+    months_in, days_in = Counter(), Counter()
     for month in months:
-        year, number = int(month[:4]), int(month[5:7])
-        present, days = Counter(), Counter()
-        for shift in range(-6, 7):
-            y, m = divmod(number - 1 + shift, 12)
-            seen = per_month.get(f"{year + y}-{m + 1:02d}", {})
-            present.update(seen.keys())
-            days.update(seen)
-        if present:
-            result[month] = max(present, key=lambda place: (present[place], days[place]))
+        for place, n in per_month[month].items():
+            months_in[place] += 1
+            days_in[place] += n
+    # the towns in more months first, then more days, so a tie goes to the more familiar town
+    towns = sorted(months_in, key=lambda place: (-months_in[place], -days_in[place]))
+    score = [0] * len(towns)  # the most a run of homes can earn, ending with each town
+    stayed, before = [], []  # month → town → whether that best run had the same home the month before; the best town the month before
+    for month in months:
+        seen = per_month[month]
+        most = max(seen.values())
+        best = max(range(len(towns)), key=lambda t: score[t])
+        keep = [total >= score[best] - MOVE for total in score]
+        score = [(0 if not seen.get(town) else HOME_MAIN if seen[town] == most else HOME_SEEN)
+                 + (score[t] if keep[t] else score[best] - MOVE) for t, town in enumerate(towns)]
+        stayed.append(keep)
+        before.append(best)
+    home = [None] * len(months)
+    t = max(range(len(towns)), key=lambda u: score[u]) if towns else 0
+    for i in range(len(months) - 1, -1, -1):
+        home[i] = towns[t]
+        if not stayed[i][t]:
+            t = before[i]
+    result = dict(zip(months, home))
     for place, start, end in told:
         last = end[:7] if len(end) >= 7 else (end + "-12" if end else "9999-12")
         for month in months:

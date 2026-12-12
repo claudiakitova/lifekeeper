@@ -45,8 +45,8 @@ export default function Homes() {
   return (
     <Screen padTop={false}>
       <T soft>
-        Lifekeeper guesses home from the town your photos were taken in across the most months. Days elsewhere become
-        trips. If it guessed wrong, say where you lived: that always wins.
+        Lifekeeper guesses home from the town your photos keep coming back to, month after month. A new town becomes home
+        after about three months there; shorter stays are trips. If it guessed wrong, say where you lived: that always wins.
       </T>
 
       {homes.length ? (
