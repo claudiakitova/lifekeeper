@@ -55,7 +55,7 @@ class QR(unittest.TestCase):
 class Link(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
-        self.file = Path(self.folder.name) / "my-life.lifekeeper.json"
+        self.file = Path(self.folder.name) / "my-life.selfkeeper.json"
         self.file.write_text('{"lifekeeper": "snapshot"}', encoding="utf-8")
         patch = mock.patch.object(send, "home_address", return_value="127.0.0.1")
         patch.start()
@@ -82,7 +82,7 @@ class Link(unittest.TestCase):
         offer = send.Offer(self.file)
         self.addCleanup(offer.stop)
         port = offer.link.rsplit(":", 1)[1].split("/")[0]
-        for path in ("/", "/aaaaaaaaaa", "/aaaaaaaaaa/my-life.lifekeeper.json"):
+        for path in ("/", "/aaaaaaaaaa", "/aaaaaaaaaa/my-life.selfkeeper.json"):
             with self.assertRaises(urllib.error.HTTPError) as caught:
                 self.get(f"http://127.0.0.1:{port}{path}")
             self.assertEqual(caught.exception.code, 404)

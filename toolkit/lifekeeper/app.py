@@ -358,7 +358,7 @@ class Api(FacesApi, CollectApi):
             return {"error": "Make your page first."}
         if self._offer:
             self._offer.stop()
-        path = self._out.with_name("my-life.lifekeeper.json")
+        path = self._out.with_name("my-life.selfkeeper.json")
         try:
             path.write_text(json.dumps(lifekeeper.snapshot(self._life), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             self._offer = send.Offer(path)

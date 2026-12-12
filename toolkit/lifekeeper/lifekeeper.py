@@ -1450,7 +1450,7 @@ def main():
     parser.add_argument("--json", help="also write what was found as JSON")
     parser.add_argument("--me", action="append", default=[], help="your name as it appears in chats (repeat for each spelling)")
     parser.add_argument("--title", default="My life at a glance")
-    parser.add_argument("--snapshot", help="also write a file for the phone app (for example my-life.lifekeeper.json)")
+    parser.add_argument("--snapshot", help="also write a file for the phone app (for example my-life.selfkeeper.json)")
     parser.add_argument("--phone", action="store_true", help="then send that file to your phone over the home Wi-Fi: scan the code with its camera")
     args = parser.parse_args()
     if not Path(args.exports).is_dir():
@@ -1467,7 +1467,7 @@ def main():
             "calendar": life.calendar, "kept": life.kept, "searches": life.searches, "asked_ai": life.asked,
             "hours": life.hours, "moods": life.moods, "diary": life.diary, "stories": life.stories, "comments": life.comments,
             "periods": life.periods, "read": life.read, "not_read": life.skipped}, ensure_ascii=False, indent=1), encoding="utf-8")
-    phone_file = args.snapshot or (Path(args.out).with_name("my-life.lifekeeper.json") if args.phone else None)
+    phone_file = args.snapshot or (Path(args.out).with_name("my-life.selfkeeper.json") if args.phone else None)
     if phone_file:
         Path(phone_file).write_text(json.dumps(snapshot(life), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {args.out}. Read: {counted(life.read)}" + (f". Not read: {counted(life.skipped)}" if life.skipped else ""))

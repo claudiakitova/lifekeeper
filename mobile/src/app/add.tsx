@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { fromComputer } from '../core/link.ts';
+import { fromComputer, isLifeFile } from '../core/link.ts';
 import { Button, Card, IconTile, Screen, T } from '../ui/kit';
 import { PHONE } from '../ui/device';
 import { useLife } from '../ui/LifeContext';
@@ -18,7 +18,7 @@ export default function Add() {
   const c = useColors();
   const [state, setState] = useState<'ready' | 'working' | 'done' | 'failed'>('ready');
   const [problem, setProblem] = useState<string | null>(null);
-  const before = downloads.some((d) => d.files.some((f) => f.name.endsWith('.lifekeeper.json')));
+  const before = downloads.some((d) => d.files.some((f) => isLifeFile(f.name)));
 
   if (!link || !canAddFiles) {
     return (

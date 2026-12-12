@@ -137,7 +137,7 @@ Most people have photos, a chat app or two, and not much else. The page handles 
 - `--json life.json` also saves what it found, for your own scripts.
 - `--title "Anna's life"` changes the page title.
 - `--phone` then sends everything on the page to Selfkeeper on your phone. It shows a QR code: scan it with the phone's camera, on the same Wi-Fi as the computer, and tap Open in Selfkeeper. The link works once, for 15 minutes, and only on your home network. In the window it's the Send to my phone button under Make my page. Everything the page shows goes with it, including what the phone can't read itself, such as Gmail. Photos go as counts by month and place, not as pictures. Sending again later replaces the older file on the phone.
-- `--snapshot my-life.lifekeeper.json` writes the same file without sending it. `lifekeeper-send my-life.lifekeeper.json` sends a file you made before, and on the phone you can also add it under My data, Add chats, posts and music, Add files.
+- `--snapshot my-life.selfkeeper.json` writes the same file without sending it. `selfkeeper-send my-life.selfkeeper.json` sends a file you made before, and on the phone you can also add it under My data, Add chats, posts and music, Add files.
 
 ## People in your photos
 
