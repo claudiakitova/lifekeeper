@@ -4,7 +4,7 @@ phone scans the code with its camera, opens the page, and "Open in Selfkeeper" b
 One download, then it stops, or after 15 minutes. The link has a random part no one can guess, and nothing goes
 beyond the home network.
 
-    selfkeeper-send my-life.lifekeeper.json   # a file made with: selfkeeper EXPORTS --snapshot my-life.lifekeeper.json
+    selfkeeper-send my-life.selfkeeper.json   # a file made with: selfkeeper EXPORTS --snapshot my-life.selfkeeper.json
     selfkeeper EXPORTS --phone                # make the page, then send it all to the phone
 
 The app on the phone is opened with selfkeeper://add?from=<the file's link>. To try it in Expo Go instead, set
@@ -213,7 +213,7 @@ def offer_in_terminal(path, minutes=MINUTES):
 def main():
     parser = argparse.ArgumentParser(description="Send a Selfkeeper file to your phone over the home Wi-Fi: scan the code with the "
                                                  "phone's camera. One download, then it stops.")
-    parser.add_argument("file", help="the file to send, for example my-life.lifekeeper.json (selfkeeper EXPORTS --snapshot FILE makes it)")
+    parser.add_argument("file", help="the file to send, for example my-life.selfkeeper.json (selfkeeper EXPORTS --snapshot FILE makes it)")
     parser.add_argument("--minutes", type=int, default=MINUTES, help=f"how long the link works (default: {MINUTES})")
     args = parser.parse_args()
     if not Path(args.file).is_file():

@@ -15,7 +15,7 @@ export function homeNetwork(host: string): boolean {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.local$/i.test(host);
 }
 
-/** The file's link, checked: http://<home address>:<port>/<random part>/<name>.lifekeeper.json */
+/** The file's link, checked: http://<home address>:<port>/<random part>/<name>.selfkeeper.json */
 export function fromComputer(link: string | undefined | null): ComputerLink | null {
   if (!link) return null;
   const url = link.trim();
@@ -27,11 +27,12 @@ export function fromComputer(link: string | undefined | null): ComputerLink | nu
   } catch {
     return null;
   }
-  if (!/^[^/\\]+\.lifekeeper\.json$/i.test(name)) return null;
+  if (/[/\\]/.test(name) || !isLifeFile(name)) return null;
   return { url, host: parts[1], name };
 }
 
-/** A file made by Selfkeeper on a computer: a newer one replaces the older, so nothing is counted twice. */
+/** A file made by Selfkeeper on a computer: a newer one replaces the older, so nothing is counted twice. Files from
+ * before the name changed end in .lifekeeper.json and still count. */
 export function isLifeFile(name: string): boolean {
-  return /\.lifekeeper\.json$/i.test(name);
+  return /^.+\.(selfkeeper|lifekeeper)\.json$/i.test(name);
 }

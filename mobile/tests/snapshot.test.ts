@@ -18,7 +18,7 @@ const SAME = ['me', 'visits', 'sent', 'talk', 'people', 'posts', 'notes', 'work'
 
 async function opened(): Promise<FileLife> {
   const bytes = new Uint8Array(read('fixtures/demo-snapshot.json'));
-  return readFiles([{ name: 'my-life.lifekeeper.json', read: () => bytes }], [], towns);
+  return readFiles([{ name: 'my-life.selfkeeper.json', read: () => bytes }], [], towns);
 }
 
 test('a snapshot holds what the computer read', async () => {
